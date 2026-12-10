@@ -36,6 +36,39 @@ describe("KanbanBoard", () => {
     expect(within(abierta).getAllByRole("listitem")).toHaveLength(2);
     const cerrada = screen.getByRole("region", { name: "Cerrada (0)" });
     expect(within(cerrada).getByText(/Sin elementos/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Mostrar más/ })).toBeNull();
+  });
+
+  it("muestra las primeras 20 tarjetas por columna y 'Mostrar más' revela 20 más", () => {
+    const items = Array.from({ length: 45 }, (_, i) => `i${i + 1}`);
+    render(
+      <KanbanBoard
+        ariaLabel="Tablero de prueba"
+        columnas={[
+          { id: "a", titulo: "Abierta", badgeClassName: "", items },
+          { id: "b", titulo: "Cerrada", badgeClassName: "", items: ["z"] },
+        ]}
+        getKey={(i) => i}
+        renderItem={(i) => <span>item {i}</span>}
+      />
+    );
+    // El conteo del encabezado es el total, no lo visible
+    const abierta = screen.getByRole("region", { name: "Abierta (45)" });
+    expect(within(abierta).getByText("45")).toBeInTheDocument();
+    expect(within(abierta).getAllByRole("listitem")).toHaveLength(20);
+    expect(within(abierta).queryByText("item i21")).toBeNull();
+
+    fireEvent.click(within(abierta).getByRole("button", { name: "Mostrar más (25)" }));
+    expect(within(abierta).getAllByRole("listitem")).toHaveLength(40);
+    expect(within(abierta).getByText("item i21")).toBeInTheDocument();
+
+    fireEvent.click(within(abierta).getByRole("button", { name: "Mostrar más (5)" }));
+    expect(within(abierta).getAllByRole("listitem")).toHaveLength(45);
+    expect(within(abierta).queryByRole("button", { name: /Mostrar más/ })).toBeNull();
+
+    // Cada columna lleva su propio límite
+    const cerrada = screen.getByRole("region", { name: "Cerrada (1)" });
+    expect(within(cerrada).queryByRole("button", { name: /Mostrar más/ })).toBeNull();
   });
 });
 

@@ -8,7 +8,43 @@ vi.mock("next/navigation", async () => {
   return { useSearchParams: useSearchParamsDeVentana };
 });
 
-import { useFiltrosUrl } from "./use-filtros-url";
+import { useFiltrosUrl, usePaginaUrl } from "./use-filtros-url";
+
+describe("usePaginaUrl", () => {
+  it("lee ?pagina y lo escribe con replaceState conservando los filtros", () => {
+    fijarUrl("/dashboard/visitas?tipo=CT&pagina=2");
+    const push = vi.spyOn(window.history, "pushState");
+    const { result } = renderHook(() => usePaginaUrl());
+    expect(result.current[0]).toBe(2);
+
+    act(() => result.current[1](3));
+    expect(window.location.search).toBe("?tipo=CT&pagina=3");
+    expect(result.current[0]).toBe(3);
+
+    // La página 1 es el valor por defecto: no se escribe en la URL
+    act(() => result.current[1](1));
+    expect(window.location.search).toBe("?tipo=CT");
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("valor inválido en la URL → página 1", () => {
+    fijarUrl("/dashboard/visitas?pagina=abc");
+    const { result } = renderHook(() => usePaginaUrl());
+    expect(result.current[0]).toBe(1);
+  });
+
+  it("cualquier cambio de filtros vuelve a la página 1", () => {
+    fijarUrl("/dashboard/visitas?tipo=CT&pagina=4");
+    const { result } = renderHook(() => ({
+      filtros: useFiltrosUrl(parseFiltrosVisitas, serializarFiltrosVisitas),
+      pagina: usePaginaUrl(),
+    }));
+    expect(result.current.pagina[0]).toBe(4);
+    act(() => result.current.filtros[1]({ q: "norte" }));
+    expect(window.location.search).toBe("?q=norte&tipo=CT");
+    expect(result.current.pagina[0]).toBe(1);
+  });
+});
 
 describe("useFiltrosUrl", () => {
   it("lee los filtros desde la URL", () => {

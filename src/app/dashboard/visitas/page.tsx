@@ -11,7 +11,9 @@ import { RouteLoading } from "@/components/route-loading";
 import { VistaToggle } from "@/components/listas/vista-toggle";
 import { FiltrosBar, type CampoFiltro } from "@/components/listas/filtros-bar";
 import { KanbanBoard, KanbanCardLink } from "@/components/listas/kanban-board";
-import { useFiltrosUrl } from "@/hooks/use-filtros-url";
+import { Paginacion } from "@/components/listas/paginacion";
+import { useFiltrosUrl, usePaginaUrl } from "@/hooks/use-filtros-url";
+import { paginar } from "@/lib/listas/paginacion";
 import {
   FILTROS_VISITAS_VACIOS,
   TABS_VISITAS,
@@ -63,6 +65,8 @@ function VisitasLista() {
   const { role } = useRole();
   const esTecnico = role?.cargo === "tecnico";
   const [filtrosUrl, actualizar] = useFiltrosUrl(parseFiltrosVisitas, serializarFiltrosVisitas);
+  // `actualizar` descarta ?pagina: cualquier cambio de filtro vuelve a la página 1.
+  const [pagina, setPagina] = usePaginaUrl();
   // El técnico solo ve sus visitas: un filtro de técnico en la URL no aplica.
   const filtros = useMemo(
     () => (esTecnico ? { ...filtrosUrl, tecnicos: [] } : filtrosUrl),
@@ -172,6 +176,7 @@ function VisitasLista() {
   // Búsqueda + filtros del panel (sin estado): base de los contadores y del kanban.
   const sinEstado = aplicarFiltrosVisitas(visitas, filtros, { ignorarEstado: true });
   const filteredVisitas = aplicarFiltrosVisitas(sinEstado, filtros);
+  const pag = paginar(filteredVisitas, pagina);
   const hayFiltros = !!filtros.q.trim() || contarFiltrosVisitasActivos(filtros) > 0;
 
   // Contadores por pestaña: reflejan búsqueda y filtros, no la pestaña activa.
@@ -414,7 +419,7 @@ function VisitasLista() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {filteredVisitas.map(
+                      {pag.items.map(
                         ({ visita, equipo, ubicacion, sede, cliente, tecnico, completeness }) => {
                           const estado = ESTADO_CONFIG[visita.estado_visita];
                           const muestraProgreso =
@@ -496,7 +501,7 @@ function VisitasLista() {
 
               {/* Tarjetas (móvil) */}
               <div className="space-y-3 md:hidden">
-                {filteredVisitas.map(
+                {pag.items.map(
                   ({ visita, equipo, ubicacion, sede, cliente, tecnico, completeness }) => {
                     const estado = ESTADO_CONFIG[visita.estado_visita];
                     return (
@@ -569,6 +574,8 @@ function VisitasLista() {
                   }
                 )}
               </div>
+
+              <Paginacion {...pag} onCambiar={setPagina} />
             </>
           )}
         </>

@@ -30,6 +30,8 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { fechaIsoColombia } from "@/lib/fecha-informe";
+import { Paginacion } from "@/components/listas/paginacion";
+import { paginar } from "@/lib/listas/paginacion";
 
 // ============================================================
 //  Lista de informes con filtros
@@ -50,6 +52,7 @@ export default function InformesPage() {
   const { hasPermission } = useRole();
   const [activeFilter, setActiveFilter] = useState<FilterTab>("todos");
   const [search, setSearch] = useState("");
+  const [pagina, setPagina] = useState(1);
 
   const informes = useLiveQuery(async () => {
     if (!isReady) return undefined;
@@ -115,6 +118,7 @@ export default function InformesPage() {
         ].some((c) => c && normalizar(c).includes(q))
       )
     : porTab;
+  const pag = paginar(filtered, pagina);
 
   const counts = {
     todos: informes.length,
@@ -139,7 +143,10 @@ export default function InformesPage() {
           className="rounded-lg border-slate-200 focus:border-primary font-medium h-11 pl-10"
           placeholder="Buscar por número, cliente, marca, modelo o serie..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPagina(1);
+          }}
         />
       </div>
 
@@ -156,7 +163,10 @@ export default function InformesPage() {
             key={tab.id}
             role="tab"
             aria-selected={activeFilter === tab.id}
-            onClick={() => setActiveFilter(tab.id)}
+            onClick={() => {
+              setActiveFilter(tab.id);
+              setPagina(1);
+            }}
             className={`px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
               activeFilter === tab.id
                 ? "bg-primary text-white shadow-md"
@@ -208,7 +218,7 @@ export default function InformesPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filtered.map(({ informe, equipo, cliente, vigente }) => (
+                  {pag.items.map(({ informe, equipo, cliente, vigente }) => (
                     <TableRow
                       key={informe.id}
                       className="cursor-pointer group"
@@ -271,7 +281,7 @@ export default function InformesPage() {
 
           {/* Tarjetas (móvil) */}
           <div className="space-y-3 md:hidden">
-            {filtered.map(({ informe, equipo, cliente, vigente }) => (
+            {pag.items.map(({ informe, equipo, cliente, vigente }) => (
               <Link key={informe.id} href={`/dashboard/informes/${informe.id}`}>
                 <Card className="border border-slate-200 shadow-none hover:border-slate-300 transition-all duration-300 rounded-lg bg-white group cursor-pointer overflow-hidden mb-3">
                   <CardContent className="p-4 sm:p-5 md:p-6">
@@ -345,6 +355,8 @@ export default function InformesPage() {
               </Link>
             ))}
           </div>
+
+          <Paginacion {...pag} onCambiar={setPagina} />
         </>
       )}
     </div>

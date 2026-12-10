@@ -28,6 +28,8 @@ import { ContactoFormDialog, CARGO_LABELS } from "@/components/contacto-form-dia
 import { SedeFormDialog } from "@/components/sede-form-dialog";
 import { UbicacionFormDialog } from "@/components/ubicacion-form-dialog";
 import { EquipoFormDialog } from "@/components/equipo-form-dialog";
+import { HistorialCambiosCliente } from "@/components/historial-cambios-cliente";
+import { puedeVerAuditoria } from "@/lib/auditoria/historial";
 import type { Sede, UbicacionRx, Equipo, Contacto } from "@/lib/db/types";
 
 // ============================================================
@@ -58,7 +60,8 @@ export default function ClienteDetailPage({ params }: { params: Promise<{ id: st
   const { id } = use(params);
   const clienteId = id;
   const { isReady } = useDb();
-  const { hasPermission } = useRole();
+  const { hasPermission, role } = useRole();
+  const canVerHistorial = puedeVerAuditoria(role?.cargo);
   const canCreateCliente = hasPermission("clientes", "crear");
   const canEditCliente = hasPermission("clientes", "editar");
   const canCreateEquipo = hasPermission("equipos", "crear");
@@ -172,6 +175,16 @@ export default function ClienteDetailPage({ params }: { params: Promise<{ id: st
     0
   );
 
+  // Registros cuya auditoría se muestra en "Historial", con su nombre visible.
+  const nombresHistorial: Record<string, string> = { [cliente.id!]: cliente.nombre_cliente };
+  for (const c of contactos) nombresHistorial[c.id!] = c.nombre;
+  for (const { sede, ubicaciones } of sedes) {
+    nombresHistorial[sede.id!] = sede.nombre_sede;
+    for (const { ubicacion } of ubicaciones) {
+      nombresHistorial[ubicacion.id!] = ubicacion.nombre_servicio;
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* Navegación */}
@@ -254,6 +267,11 @@ export default function ClienteDetailPage({ params }: { params: Promise<{ id: st
           <TabsTrigger value="sedes" className="font-medium text-sm">
             Sedes ({sedes.length})
           </TabsTrigger>
+          {canVerHistorial && (
+            <TabsTrigger value="historial" className="font-medium text-sm">
+              Historial
+            </TabsTrigger>
+          )}
         </TabsList>
 
         {/* ─── Tab: Info ─── */}
@@ -615,6 +633,16 @@ export default function ClienteDetailPage({ params }: { params: Promise<{ id: st
             })
           )}
         </TabsContent>
+
+        {/* ─── Tab: Historial (solo coordinador / programador) ─── */}
+        {canVerHistorial && (
+          <TabsContent value="historial" className="pt-4">
+            <HistorialCambiosCliente
+              registroIds={Object.keys(nombresHistorial)}
+              nombres={nombresHistorial}
+            />
+          </TabsContent>
+        )}
       </Tabs>
 
       {/* Dialogs */}

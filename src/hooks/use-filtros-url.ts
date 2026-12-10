@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
+import { parsePagina } from "@/lib/listas/paginacion";
 
 /**
  * Estado de filtros/vista de un listado guardado en los query params.
@@ -38,4 +39,27 @@ export function useFiltrosUrl<T>(
   );
 
   return [filtros, actualizar];
+}
+
+/**
+ * Página actual de un listado en `?pagina=N`, junto a los filtros de
+ * `useFiltrosUrl`. No hace falta resetearla a mano: `actualizar` reescribe la
+ * query solo con lo que devuelve `serializar` (que no conoce `pagina`), así
+ * que cualquier cambio de filtro, búsqueda, pestaña o vista vuelve a la 1.
+ * La página 1 no se escribe en la URL.
+ */
+export function usePaginaUrl(): [number, (pagina: number) => void] {
+  const searchParams = useSearchParams();
+  const pagina = parsePagina(searchParams);
+
+  const setPagina = useCallback((nueva: number) => {
+    const params = new URLSearchParams(window.location.search);
+    if (nueva > 1) params.set("pagina", String(nueva));
+    else params.delete("pagina");
+    const qs = params.toString();
+    const { pathname, hash } = window.location;
+    window.history.replaceState(null, "", `${pathname}${qs ? `?${qs}` : ""}${hash}`);
+  }, []);
+
+  return [pagina, setPagina];
 }

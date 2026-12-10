@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, noBorrado } from "@/lib/db";
 import { useDb } from "@/components/db-provider";
@@ -18,6 +19,8 @@ import {
   Loader2,
 } from "lucide-react";
 import Link from "next/link";
+import { Paginacion } from "@/components/listas/paginacion";
+import { paginar } from "@/lib/listas/paginacion";
 
 // ============================================================
 //  Dashboard de revisión para ingenieros
@@ -28,6 +31,8 @@ import Link from "next/link";
 export default function RevisionPage() {
   const { isReady } = useDb();
   const { role, hasPermission } = useRole();
+  // Sin filtros: la página solo se acota (paginar) si la cola se achica al aprobar.
+  const [pagina, setPagina] = useState(1);
 
   const visitas = useLiveQuery(async () => {
     if (!isReady) return undefined;
@@ -87,6 +92,8 @@ export default function RevisionPage() {
     );
   }
 
+  const pag = paginar(visitas, pagina);
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -115,7 +122,7 @@ export default function RevisionPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {visitas.map(({ visita, equipo, ubicacion, sede, cliente, tecnico, completeness }) => {
+          {pag.items.map(({ visita, equipo, ubicacion, sede, cliente, tecnico, completeness }) => {
             const estado = ESTADO_CONFIG[visita.estado_visita];
             return (
               <Link key={visita.id} href={`/dashboard/revision/${visita.id}`}>
@@ -171,6 +178,7 @@ export default function RevisionPage() {
               </Link>
             );
           })}
+          <Paginacion {...pag} onCambiar={setPagina} />
         </div>
       )}
     </div>

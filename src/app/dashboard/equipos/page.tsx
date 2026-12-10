@@ -33,6 +33,8 @@ import { TIPOS_EQUIPO } from "@/lib/db/types";
 import type { Equipo } from "@/lib/db/types";
 import { formatFechaParcial } from "@/lib/fecha-parcial";
 import { EquipoFormDialog } from "@/components/equipo-form-dialog";
+import { Paginacion } from "@/components/listas/paginacion";
+import { paginar } from "@/lib/listas/paginacion";
 
 // ============================================================
 //  Inventario general de equipos — vista consolidada
@@ -48,8 +50,14 @@ export default function EquiposPage() {
   const canEditEquipo = hasPermission("equipos", "editar");
   const [search, setSearch] = useState("");
   const [tipoFilter, setTipoFilter] = useState<FilterType>("todos");
+  const [pagina, setPagina] = useState(1);
   const [editEquipo, setEditEquipo] = useState<Equipo | undefined>();
   const [equipoDialogOpen, setEquipoDialogOpen] = useState(false);
+
+  const cambiarTipo = (tipo: FilterType) => {
+    setTipoFilter(tipo);
+    setPagina(1);
+  };
 
   const data = useLiveQuery(async () => {
     if (!isReady) return undefined;
@@ -99,6 +107,7 @@ export default function EquiposPage() {
     }
     return true;
   });
+  const pag = paginar(filtered, pagina);
 
   // Conteo por tipo
   const tipoCountMap = new Map<string, number>();
@@ -127,7 +136,10 @@ export default function EquiposPage() {
           className="pl-10 rounded-lg border-slate-200 focus:border-primary font-medium h-11"
           placeholder="Buscar por marca, modelo, serie, cliente..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPagina(1);
+          }}
         />
       </div>
 
@@ -135,7 +147,7 @@ export default function EquiposPage() {
       {activeTipos.length > 0 && (
         <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
           <button
-            onClick={() => setTipoFilter("todos")}
+            onClick={() => cambiarTipo("todos")}
             className={`px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${
               tipoFilter === "todos"
                 ? "bg-primary text-white shadow-md"
@@ -154,7 +166,7 @@ export default function EquiposPage() {
           {activeTipos.map((tipo) => (
             <button
               key={tipo}
-              onClick={() => setTipoFilter(tipoFilter === tipo ? "todos" : tipo)}
+              onClick={() => cambiarTipo(tipoFilter === tipo ? "todos" : tipo)}
               className={`px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${
                 tipoFilter === tipo
                   ? "bg-primary text-white shadow-md"
@@ -206,7 +218,7 @@ export default function EquiposPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filtered.map(({ equipo, ubicacion, sede, cliente }) => (
+                  {pag.items.map(({ equipo, ubicacion, sede, cliente }) => (
                     <TableRow
                       key={equipo.id}
                       className="cursor-pointer group"
@@ -283,7 +295,7 @@ export default function EquiposPage() {
 
           {/* Tarjetas (móvil) */}
           <div className="space-y-3 md:hidden">
-            {filtered.map(({ equipo, ubicacion, sede, cliente }) => (
+            {pag.items.map(({ equipo, ubicacion, sede, cliente }) => (
               <Link key={equipo.id} href={`/dashboard/equipos/${equipo.id}`}>
                 <Card className="border border-slate-200 shadow-none hover:border-slate-300 transition-all duration-300 rounded-lg bg-white group cursor-pointer overflow-hidden mb-3">
                   <CardContent className="p-4 sm:p-5 md:p-6">
@@ -375,6 +387,8 @@ export default function EquiposPage() {
               </Link>
             ))}
           </div>
+
+          <Paginacion {...pag} onCambiar={setPagina} />
         </>
       )}
 

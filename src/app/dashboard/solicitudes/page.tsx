@@ -35,7 +35,9 @@ import { RouteLoading } from "@/components/route-loading";
 import { VistaToggle } from "@/components/listas/vista-toggle";
 import { FiltrosBar, type CampoFiltro } from "@/components/listas/filtros-bar";
 import { KanbanBoard, KanbanCardLink } from "@/components/listas/kanban-board";
-import { useFiltrosUrl } from "@/hooks/use-filtros-url";
+import { Paginacion } from "@/components/listas/paginacion";
+import { useFiltrosUrl, usePaginaUrl } from "@/hooks/use-filtros-url";
+import { paginar } from "@/lib/listas/paginacion";
 import {
   FILTROS_SOLICITUDES_VACIOS,
   PIPELINE_BADGE,
@@ -90,6 +92,8 @@ function SolicitudesLista() {
     parseFiltrosSolicitudes,
     serializarFiltrosSolicitudes
   );
+  // `actualizar` descarta ?pagina: cualquier cambio de filtro vuelve a la página 1.
+  const [pagina, setPagina] = usePaginaUrl();
   const activeTab = filtros.estado;
   const esKanban = filtros.vista === "kanban";
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -132,6 +136,7 @@ function SolicitudesLista() {
   const sinEstado = aplicarFiltrosSolicitudes(data, filtros, { ignorarEstado: true });
   // "Todas" excluye las canceladas — viven en su propia pestaña.
   const filtered = aplicarFiltrosSolicitudes(sinEstado, filtros);
+  const pag = paginar(filtered, pagina);
   const activos = contarFiltrosSolicitudesActivos(filtros);
   const hayFiltros = !!filtros.q.trim() || activos > 0;
 
@@ -397,7 +402,7 @@ function SolicitudesLista() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {filtered.map(({ solicitud, cliente, ubicacion, tecnico }) => {
+                      {pag.items.map(({ solicitud, cliente, ubicacion, tecnico }) => {
                         const estado = estadoPipeline(solicitud);
                         const badge = PIPELINE_BADGE[estado];
 
@@ -460,7 +465,7 @@ function SolicitudesLista() {
 
               {/* Tarjetas (móvil) */}
               <div className="space-y-3 md:hidden">
-                {filtered.map(({ solicitud, cliente, ubicacion, tecnico }) => {
+                {pag.items.map(({ solicitud, cliente, ubicacion, tecnico }) => {
                   const estado = estadoPipeline(solicitud);
                   const badge = PIPELINE_BADGE[estado];
 
@@ -534,6 +539,8 @@ function SolicitudesLista() {
                   );
                 })}
               </div>
+
+              <Paginacion {...pag} onCambiar={setPagina} />
             </>
           )}
         </>

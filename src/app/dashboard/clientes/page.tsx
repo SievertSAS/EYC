@@ -20,6 +20,8 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
+import { Paginacion } from "@/components/listas/paginacion";
+import { paginar } from "@/lib/listas/paginacion";
 
 // ============================================================
 //  Lista de clientes con búsqueda
@@ -31,6 +33,7 @@ export default function ClientesPage() {
   const { hasPermission } = useRole();
   const canCreate = hasPermission("clientes", "crear");
   const [search, setSearch] = useState("");
+  const [pagina, setPagina] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const data = useLiveQuery(async () => {
@@ -91,6 +94,7 @@ export default function ClientesPage() {
           cliente.nit.includes(search)
       )
     : data;
+  const pag = paginar(filtered, pagina);
 
   return (
     <div className="space-y-6">
@@ -122,7 +126,10 @@ export default function ClientesPage() {
           className="rounded-lg border-slate-200 focus:border-primary font-medium h-11 pl-10"
           placeholder="Buscar por nombre o NIT..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPagina(1);
+          }}
         />
       </div>
 
@@ -158,7 +165,7 @@ export default function ClientesPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filtered.map(({ cliente, sedes, equipos }) => (
+                  {pag.items.map(({ cliente, sedes, equipos }) => (
                     <TableRow
                       key={cliente.id}
                       className="cursor-pointer group"
@@ -198,7 +205,7 @@ export default function ClientesPage() {
 
           {/* Tarjetas (móvil) */}
           <div className="space-y-3 md:hidden">
-            {filtered.map(({ cliente, sedes, equipos }) => (
+            {pag.items.map(({ cliente, sedes, equipos }) => (
               <Link key={cliente.id} href={`/dashboard/clientes/${cliente.id}`}>
                 <Card className="border border-slate-200 shadow-none hover:border-slate-300 transition-all duration-300 rounded-lg bg-white group cursor-pointer overflow-hidden mb-3">
                   <CardContent className="p-4 sm:p-5 md:p-6">
@@ -236,6 +243,8 @@ export default function ClientesPage() {
               </Link>
             ))}
           </div>
+
+          <Paginacion {...pag} onCambiar={setPagina} />
         </>
       )}
 

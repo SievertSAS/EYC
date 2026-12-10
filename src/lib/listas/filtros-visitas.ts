@@ -7,6 +7,8 @@
 import {
   TIPOS_EQUIPO,
   TIPO_LABELS,
+  etiquetaTipoEquipo,
+  tipoEquipoVisible,
   type Cliente,
   type EstadoVisita,
   type Equipo,
@@ -73,7 +75,7 @@ export const FILTROS_VISITAS_VACIOS: FiltrosVisitas = {
 /** Forma mínima de una fila del listado que necesitan los filtros. */
 export interface FilaVisitaFiltrable {
   visita: Pick<VisitaEjecucion, "estado_visita" | "tecnico_id" | "fecha_visita">;
-  equipo?: Pick<Equipo, "gen_marca" | "gen_modelo" | "tipo_equipo">;
+  equipo?: Pick<Equipo, "gen_marca" | "gen_modelo" | "tipo_equipo" | "tipo_instalacion">;
   cliente?: Pick<Cliente, "id" | "nombre_cliente">;
   sede?: Pick<Sede, "ciudad">;
   tecnico?: Pick<Usuario, "id" | "nombre">;
@@ -92,14 +94,15 @@ export function aplicarFiltrosVisitas<T extends FilaVisitaFiltrable>(
     if (estados && !estados.includes(fila.visita.estado_visita)) return false;
     if (f.tecnicos.length && !f.tecnicos.includes(fila.visita.tecnico_id ?? "")) return false;
     if (f.clientes.length && !f.clientes.includes(fila.cliente?.id ?? "")) return false;
-    if (f.tipos.length && !f.tipos.includes(fila.equipo?.tipo_equipo as TipoEquipo)) return false;
+    if (f.tipos.length && !f.tipos.includes(tipoEquipoVisible(fila.equipo) as TipoEquipo))
+      return false;
     if (f.ciudades.length && !incluyeNormalizado(f.ciudades, fila.sede?.ciudad)) return false;
     if (!dentroDeRango(fila.visita.fecha_visita, f.desde, f.hasta)) return false;
     return coincideBusqueda(q, [
       fila.cliente?.nombre_cliente,
       fila.equipo?.gen_marca,
       fila.equipo?.gen_modelo,
-      fila.equipo?.tipo_equipo?.replace(/_/g, " "),
+      etiquetaTipoEquipo(fila.equipo),
       fila.tecnico?.nombre,
     ]);
   });
@@ -172,7 +175,7 @@ export function opcionesFiltrosVisitas(filas: FilaVisitaFiltrable[]): OpcionesFi
     ),
     tipos: opcionesDistintas(
       filas.map((f) => {
-        const t = f.equipo?.tipo_equipo as TipoEquipo | undefined;
+        const t = tipoEquipoVisible(f.equipo);
         return t ? { value: t, label: TIPO_LABELS[t] ?? t } : undefined;
       })
     ),

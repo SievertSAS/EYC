@@ -3,6 +3,7 @@
 import { use, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, noBorrado } from "@/lib/db";
+import { etiquetaTipoEquipo } from "@/lib/db/types";
 import { useDb } from "@/components/db-provider";
 import { useRole } from "@/components/role-provider";
 import { Card, CardContent } from "@/components/ui/card";
@@ -200,7 +201,7 @@ export default function EquipoDetailPage({ params }: { params: Promise<{ id: str
               <div className="space-y-1">
                 <p className="text-xs font-medium text-slate-400">Tipo</p>
                 <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
-                  {equipo.tipo_equipo.replace(/_/g, " ")}
+                  {etiquetaTipoEquipo(equipo)}
                 </span>
               </div>
             )}

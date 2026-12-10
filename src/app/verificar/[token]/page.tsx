@@ -9,6 +9,7 @@ import {
   Download,
 } from "lucide-react";
 import { fechaIsoColombia } from "@/lib/fecha-informe";
+import { etiquetaTipoEquipo, type TipoEquipo, type TipoInstalacion } from "@/lib/db/types";
 
 // ============================================================
 //  Página pública de verificación de informes (escaneada vía QR)
@@ -35,7 +36,8 @@ interface VersionRow {
 interface EquipoRow {
   gen_marca: string | null;
   gen_modelo: string | null;
-  tipo_equipo: string | null;
+  tipo_equipo: TipoEquipo | null;
+  tipo_instalacion: TipoInstalacion | null;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -89,7 +91,7 @@ export default async function VerificarPage({ params }: { params: Promise<{ toke
       .maybeSingle<VersionRow>(),
     supabase
       .from("equipos")
-      .select("gen_marca, gen_modelo, tipo_equipo")
+      .select("gen_marca, gen_modelo, tipo_equipo, tipo_instalacion")
       .eq("id", informe.equipo_id)
       .maybeSingle<EquipoRow>(),
   ]);
@@ -133,7 +135,7 @@ export default async function VerificarPage({ params }: { params: Promise<{ toke
               </h2>
               <p className="text-sm text-slate-500 font-medium">
                 {equipo?.gen_marca} {equipo?.gen_modelo}
-                {equipo?.tipo_equipo ? ` — ${equipo.tipo_equipo.replace(/_/g, " ")}` : ""}
+                {equipo?.tipo_equipo ? ` — ${etiquetaTipoEquipo(equipo)}` : ""}
               </p>
             </div>
             <span

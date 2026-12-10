@@ -98,7 +98,7 @@ export const TIPO_LABELS: Record<TipoEquipo, string> = {
   PANORAMICO: "Panorámico",
   PERIAPICAL: "Periapical",
   PERIAPICAL_PORTATIL: "Periapical Portátil",
-  RX_PORTATIL: "RX Portátil",
+  RX_PORTATIL: "Rayos X Portátil",
   ARCOENC: "Arco en C",
   FLUOROSCOPIOS: "Fluoroscopio",
   DENSITOMETRO: "Densitómetro",
@@ -123,8 +123,31 @@ export const TIPO_INSTALACION_LABELS: Record<TipoInstalacion, string> = {
 };
 
 /** `true` si el equipo está marcado como portátil (sin marca = fijo). */
-export function esPortatil(equipo: { tipo_instalacion?: TipoInstalacion } | undefined): boolean {
+export function esPortatil(
+  equipo: { tipo_instalacion?: TipoInstalacion | null } | undefined
+): boolean {
   return equipo?.tipo_instalacion === "portatil";
+}
+
+type EquipoConTipo = {
+  tipo_equipo?: TipoEquipo | null;
+  tipo_instalacion?: TipoInstalacion | null;
+};
+
+/**
+ * Tipo con el que se agrupa/filtra un equipo en listados: un CONVENCIONAL
+ * portátil se muestra como `RX_PORTATIL` (junto a los legacy de ese tipo).
+ */
+export function tipoEquipoVisible(equipo: EquipoConTipo | undefined): TipoEquipo | undefined {
+  if (equipo?.tipo_equipo === "CONVENCIONAL" && esPortatil(equipo)) return "RX_PORTATIL";
+  return equipo?.tipo_equipo ?? undefined;
+}
+
+/** Texto del tipo de equipo en UI e informe ("RAYOS X PORTÁTIL" para el portátil). */
+export function etiquetaTipoEquipo(equipo: EquipoConTipo | undefined): string | undefined {
+  const tipo = tipoEquipoVisible(equipo);
+  if (tipo === "RX_PORTATIL") return "RAYOS X PORTÁTIL";
+  return tipo?.replace(/_/g, " ");
 }
 
 // ─── Parámetros nominales que muestra la consola (#189) ───

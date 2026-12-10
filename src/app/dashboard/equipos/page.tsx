@@ -29,7 +29,7 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
-import { TIPOS_EQUIPO } from "@/lib/db/types";
+import { TIPOS_EQUIPO, etiquetaTipoEquipo, tipoEquipoVisible } from "@/lib/db/types";
 import type { Equipo } from "@/lib/db/types";
 import { formatFechaParcial } from "@/lib/fecha-parcial";
 import { EquipoFormDialog } from "@/components/equipo-form-dialog";
@@ -87,7 +87,7 @@ export default function EquiposPage() {
 
   // Filtrar por búsqueda y tipo
   const filtered = data.filter((d) => {
-    if (tipoFilter !== "todos" && d.equipo.tipo_equipo !== tipoFilter) return false;
+    if (tipoFilter !== "todos" && tipoEquipoVisible(d.equipo) !== tipoFilter) return false;
 
     if (search) {
       const q = search.toLowerCase();
@@ -95,7 +95,7 @@ export default function EquiposPage() {
         d.equipo.gen_marca,
         d.equipo.gen_modelo,
         d.equipo.gen_numero_serie,
-        d.equipo.tipo_equipo,
+        etiquetaTipoEquipo(d.equipo),
         d.cliente?.nombre_cliente,
         d.ubicacion?.nombre_servicio,
         d.sede?.nombre_sede,
@@ -112,7 +112,7 @@ export default function EquiposPage() {
   // Conteo por tipo
   const tipoCountMap = new Map<string, number>();
   data.forEach((d) => {
-    const t = d.equipo.tipo_equipo ?? "SIN_TIPO";
+    const t = tipoEquipoVisible(d.equipo) ?? "SIN_TIPO";
     tipoCountMap.set(t, (tipoCountMap.get(t) ?? 0) + 1);
   });
 
@@ -173,7 +173,7 @@ export default function EquiposPage() {
                   : "bg-white text-slate-500 border border-slate-200 hover:bg-primary/5"
               }`}
             >
-              {tipo.replace(/_/g, " ")}
+              {etiquetaTipoEquipo({ tipo_equipo: tipo })}
               <span
                 className={`ml-1.5 px-1.5 py-0.5 rounded-full text-xs ${
                   tipoFilter === tipo ? "bg-white/20" : "bg-slate-100"
@@ -260,7 +260,7 @@ export default function EquiposPage() {
                       <TableCell>
                         {equipo.tipo_equipo ? (
                           <span className="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-primary/10 text-primary border border-primary/20">
-                            {equipo.tipo_equipo.replace(/_/g, " ")}
+                            {etiquetaTipoEquipo(equipo)}
                           </span>
                         ) : (
                           <span className="text-slate-400">—</span>
@@ -346,7 +346,7 @@ export default function EquiposPage() {
                         <div className="flex flex-wrap items-center gap-2 pt-0.5">
                           {equipo.tipo_equipo && (
                             <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
-                              {equipo.tipo_equipo.replace(/_/g, " ")}
+                              {etiquetaTipoEquipo(equipo)}
                             </span>
                           )}
                           {equipo.gen_fase && (

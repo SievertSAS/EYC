@@ -1,0 +1,4964 @@
+(Sievert) Tj
+(Protección Radiológica) Tj
+(Informe Técnico:) Tj
+(FT-LEC-6c CONTROL DE CALIDAD Y) Tj
+T* (ESTUDIO AMBIENTAL EN UNIDADES DE) Tj
+T* (RADIOGRAFÍA GENERAL) Tj
+(Fecha de Informe:) Tj
+(No reporta) Tj
+(Versión:) Tj
+(PRE-INFORME) Tj
+(Identificación de la Instalación) Tj
+(Razón social:) Tj
+(CLINICA-PARIDAD) Tj
+(NIT:) Tj
+(900123456-) Tj
+(Sede:) Tj
+(Sede Principal) Tj
+(Área - servicio:) Tj
+(Radiología Convencional) Tj
+(Dirección:) Tj
+(No reporta) Tj
+(Ciudad - Departamento:) Tj
+(Bogotá - Cundinamarca) Tj
+(Identificación de la Unidad evaluada) Tj
+(CONVENCIONAL) Tj
+(Marca: Siemens    Modelo: Multix    Serie: SERIE-PARIDAD-portatil) Tj
+(Vigencia del Informe: Dos \(2\) años contados a partir de la fecha de emisión, conforme a la Resolución 1811 de 2025) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 1 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(CONTENIDO) Tj
+(INTRODUCCIÓN) Tj
+(3) Tj
+(1. INFORMACIÓN DE LA PRÁCTICA) Tj
+(4) Tj
+(2. PRUEBAS DE CONTROL DE CALIDAD EN RADIOLOGÍA GENERAL) Tj
+(6) Tj
+(2.1 Evaluación de las condiciones ambientales / Levantamiento radiométrico) Tj
+(6) Tj
+(2.2 Inspección visual, descripción de la instalación y blindajes) Tj
+(8) Tj
+(2.3 Sistema de colimación del haz y perpendicularidad del rayo central) Tj
+(9) Tj
+(2.4 Exactitud y repetibilidad del tiempo de exposición) Tj
+(10) Tj
+(2.5 Exactitud y repetibilidad de la tensión del tubo de rayos X) Tj
+(11) Tj
+(2.6 Capa hemirreductora \(CHR\)) Tj
+(12) Tj
+(2.7 Valor del rendimiento del tubo de rayos X, repetibilidad y linealidad) Tj
+(13) Tj
+(2.8 Determinación del factor de corrección del producto kerma-área \(PKA\)) Tj
+(15) Tj
+(2.9 Control de calidad del DDI/EI) Tj
+(16) Tj
+(2.10 Repetibilidad del DDI/EI) Tj
+(17) Tj
+(2.11 Uniformidad y artefactos del detector) Tj
+(17) Tj
+(2.12 Resolución espacial de alto contraste) Tj
+(19) Tj
+(2.13 Umbral de sensibilidad a bajo contraste) Tj
+(20) Tj
+(2.14 Integridad y limpieza de cassettes y pantallas IP) Tj
+(20) Tj
+(2.15 Uniformidad de sensibilidad de pantallas IP CR) Tj
+(21) Tj
+(2.16 Función de transferencia de modulación \(MTF\)) Tj
+(22) Tj
+(2.17 Sensibilidad del control automático de exposición \(CAE\)) Tj
+(23) Tj
+(2.18 Consistencia entre los sensores del CAE) Tj
+(23) Tj
+(2.19 Repetibilidad del CAE) Tj
+(23) Tj
+(2.20 Compensación del CAE para diferentes valores de kVp y espesores) Tj
+(24) Tj
+(2.21 Dosis al receptor de imagen) Tj
+(24) Tj
+(3. RESUMEN DE RESULTADOS) Tj
+(25) Tj
+(4. CONCEPTO) Tj
+(26) Tj
+(5. FIRMAS) Tj
+(26) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 2 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(INTRODUCCIÓN) Tj
+(El) Tj
+(presente) Tj
+(informe) Tj
+(técnico) Tj
+(documenta) Tj
+(los) Tj
+(resultados) Tj
+(del) Tj
+(control) Tj
+(de) Tj
+(calidad) Tj
+(realizado) Tj
+(al) Tj
+(equipo) Tj
+(portátil) Tj
+(de) Tj
+(rayos) Tj
+(X) Tj
+(destinado) Tj
+(a) Tj
+(la) Tj
+(práctica) Tj
+(de) Tj
+(radiología) Tj
+(general,) Tj
+(con) Tj
+(el) Tj
+(propósito) Tj
+(de) Tj
+(evaluar) Tj
+(su) Tj
+(desempeño) Tj
+(técnico) Tj
+(y) Tj
+(emitir) Tj
+(el) Tj
+(correspondiente) Tj
+(concepto,) Tj
+(de) Tj
+(conformidad) Tj
+(con) Tj
+(la) Tj
+(Resolución) Tj
+(1811) Tj
+(de) Tj
+(2025) Tj
+(del) Tj
+(Ministerio) Tj
+(de) Tj
+(Salud) Tj
+(y) Tj
+(Protección) Tj
+(Social) Tj
+(y) Tj
+(demás disposiciones aplicables.) Tj
+(Las) Tj
+(pruebas) Tj
+(fueron) Tj
+(realizadas) Tj
+(conforme) Tj
+(a) Tj
+(los) Tj
+(lineamientos) Tj
+(establecidos) Tj
+(en) Tj
+(el) Tj
+(documento) Tj
+(IAEA-TECDOC-1958:) Tj
+(Protocolos) Tj
+(de) Tj
+(Control) Tj
+(de) Tj
+(Calidad) Tj
+(para) Tj
+(Radiodiagnóstico) Tj
+(en) Tj
+(América) Tj
+(Latina) Tj
+(y) Tj
+(el) Tj
+(Caribe,) Tj
+(específicamente) Tj
+(en) Tj
+(el) Tj
+(capítulo) Tj
+(correspondiente a Radiología General, aplicando la estructura metodológica definida para cada ensayo técnico.) Tj
+(El) Tj
+(control) Tj
+(de) Tj
+(calidad) Tj
+(se) Tj
+(ejecutó) Tj
+(mediante) Tj
+(un) Tj
+(procedimiento) Tj
+(técnico) Tj
+(no) Tj
+(invasivo,) Tj
+(desarrollado) Tj
+(bajo) Tj
+(condiciones) Tj
+(normales) Tj
+(de) Tj
+(operación) Tj
+(del) Tj
+(equipo) Tj
+(y) Tj
+(sin) Tj
+(intervención) Tj
+(física) Tj
+(sobre) Tj
+(sus) Tj
+(componentes) Tj
+(internos,) Tj
+(con) Tj
+(el) Tj
+(fin) Tj
+(de) Tj
+(verificar) Tj
+(que) Tj
+(los) Tj
+(parámetros) Tj
+(físicos) Tj
+(y) Tj
+(operacionales) Tj
+(del) Tj
+(sistema) Tj
+(radiográfico) Tj
+(se) Tj
+(encuentren) Tj
+(dentro) Tj
+(de) Tj
+(los) Tj
+(criterios) Tj
+(de) Tj
+(aceptación) Tj
+(establecidos.) Tj
+(La) Tj
+(selección) Tj
+(de) Tj
+(las) Tj
+(pruebas) Tj
+(consideró) Tj
+(las) Tj
+(funcionalidades) Tj
+(disponibles) Tj
+(y) Tj
+(las) Tj
+(particularidades) Tj
+(de) Tj
+(operación) Tj
+(del) Tj
+(sistema) Tj
+(portátil, aplicando los procedimientos y criterios de aceptación pertinentes.) Tj
+(El) Tj
+(presente) Tj
+(informe) Tj
+(tendrá) Tj
+(una) Tj
+(vigencia) Tj
+(máxima) Tj
+(de) Tj
+(dos) Tj
+(\(2\)) Tj
+(años,) Tj
+(contados) Tj
+(a) Tj
+(partir) Tj
+(de) Tj
+(la) Tj
+(fecha) Tj
+(de) Tj
+(su) Tj
+(emisión,) Tj
+(siempre) Tj
+(que no se presenten modificaciones técnicas, estructurales u operativas que alteren las condiciones evaluadas.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 3 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(1. INFORMACIÓN DE LA PRÁCTICA) Tj
+( Datos Generales) Tj
+(Fecha de Informe) Tj
+(No reporta) Tj
+(Nombre de la Institución) Tj
+(CLINICA-PARIDAD) Tj
+(Sede de ubicación de la unidad de RX) Tj
+(Sede Principal) Tj
+(Dirección) Tj
+(No reporta) Tj
+(Teléfono\(s\)) Tj
+(No reporta) Tj
+(Naturaleza de la Institución) Tj
+(No reporta) Tj
+(Nombre del Representante Legal) Tj
+(No reporta) Tj
+(Nombre del Servicio) Tj
+(Radiología Convencional) Tj
+(Médico Responsable) Tj
+(No reporta) Tj
+(Tecnólogo Responsable del Servicio) Tj
+(No reporta) Tj
+(Correo Electrónico Tecnólogo) Tj
+(No reporta) Tj
+(Información de Contacto Tecnólogo) Tj
+(No reporta) Tj
+(Oficial o encargado de protección) Tj
+T* (radiológica) Tj
+(No reporta) Tj
+(Correo Electrónico Institución) Tj
+(No reporta) Tj
+(Responsable de la Visita) Tj
+(No reporta) Tj
+(Cédula Responsable de la Visita) Tj
+(No reporta) Tj
+( Datos de la Instalación) Tj
+(Número de la licencia para) Tj
+T* (funcionamiento de equipos de RX) Tj
+(No reporta) Tj
+(Fecha de expiración de la licencia) Tj
+(No reporta) Tj
+(Código de habilitación del servicio) Tj
+(No reporta) Tj
+(Días Laborados por Semana) Tj
+(No reporta) Tj
+(No. de Pacientes por Semana) Tj
+(No reporta) Tj
+(KV máximo usado) Tj
+(No reporta) Tj
+(% de rechazo de Radiografías) Tj
+(No reporta) Tj
+(Horas por día) Tj
+(No reporta) Tj
+(Máximo de disparos/Paciente) Tj
+(No reporta) Tj
+(mAs máximo usado) Tj
+(No reporta) Tj
+(No. de radiografías/semana) Tj
+(No reporta) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 4 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+( Características del Generador) Tj
+(Marca) Tj
+(Siemens) Tj
+(Modelo) Tj
+(Multix) Tj
+(No. de Serie) Tj
+(SERIE-PARIDAD-portatil) Tj
+(Fecha de fabricación) Tj
+(No reporta) Tj
+(Fase del generador) Tj
+(No reporta) Tj
+(Energía fotones / electrones \(MeV\)) Tj
+(No aplica) Tj
+( Especificaciones del Tubo) Tj
+(Marca) Tj
+(Siemens) Tj
+(Modelo) Tj
+(Opti 150) Tj
+(No. Serie) Tj
+(TUBO-0001) Tj
+(Tipo) Tj
+(No reporta) Tj
+(mAs máximo) Tj
+(No reporta) Tj
+(kV máx) Tj
+(No reporta) Tj
+(mA máx) Tj
+(No reporta) Tj
+(Foco fino \(mm\)) Tj
+(No reporta) Tj
+(Foco grueso \(mm\)) Tj
+(No aplica) Tj
+( Características del Colimador y del Sistema de Adquisición de Imágenes) Tj
+(Distancia Foco / Paciente \(cm\)) Tj
+(No reporta) Tj
+(Bucky) Tj
+(No reporta) Tj
+(Sistema de Adquisición de Imágenes) Tj
+(Digitalizado) Tj
+(Filtración Inherente \(mm Al\)) Tj
+(No reporta) Tj
+(Filtración Añadida \(mm Al\)) Tj
+(No reporta) Tj
+( Condiciones ambientales) Tj
+(Temperatura \(°C\): No reporta) Tj
+(Presión \(hPa\): No reporta) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 5 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2. PRUEBAS DE CONTROL DE CALIDAD EN RADIOLOGÍA GENERAL) Tj
+(2.1 Evaluación de las condiciones ambientales / Levantamiento radiométrico) Tj
+(2.1.1. Objetivo) Tj
+(Realizar) Tj
+(el) Tj
+(levantamiento) Tj
+(radiométrico) Tj
+(para) Tj
+(evaluar) Tj
+(las) Tj
+(condiciones) Tj
+(ambientales) Tj
+(del) Tj
+(servicio) Tj
+(en) Tj
+(términos) Tj
+(de) Tj
+(protección) Tj
+(radiológica y verificar los niveles de exposición ocupacional y del público.) Tj
+(2.1.2. Instrumentación) Tj
+(Sistema) Tj
+(dosimétrico) Tj
+(calibrado) Tj
+(para) Tj
+(mediciones) Tj
+(en) Tj
+(protección) Tj
+(radiológica) Tj
+(\(cámara) Tj
+(de) Tj
+(ionización) Tj
+(o) Tj
+(detector) Tj
+(de) Tj
+(estado) Tj
+(sólido\), material equivalente simulador de radiación dispersa y cinta métrica.) Tj
+(2.1.3. Metodología) Tj
+(Se) Tj
+(realizó) Tj
+(el) Tj
+(levantamiento) Tj
+(radiométrico) Tj
+(del) Tj
+(equipo) Tj
+(portátil) Tj
+(de) Tj
+(rayos) Tj
+(X) Tj
+(mediante) Tj
+(mediciones) Tj
+(de) Tj
+(radiación) Tj
+(dispersa) Tj
+(en) Tj
+(puntos) Tj
+(representativos) Tj
+(de) Tj
+(las) Tj
+(posiciones) Tj
+(que) Tj
+(pueden) Tj
+(ocupar) Tj
+(el) Tj
+(operador) Tj
+(y) Tj
+(otras) Tj
+(personas) Tj
+(durante) Tj
+(la) Tj
+(ejecución) Tj
+(de) Tj
+(procedimientos radiográficos.) Tj
+(Para) Tj
+(las) Tj
+(mediciones) Tj
+(se) Tj
+(dispuso) Tj
+(el) Tj
+(equipo) Tj
+(en) Tj
+(una) Tj
+(configuración) Tj
+(de) Tj
+(ensayo) Tj
+(representativa) Tj
+(de) Tj
+(su) Tj
+(utilización) Tj
+(clínica,) Tj
+(posicionando un simulador de dispersión en la trayectoria del haz primario de radiación.) Tj
+(Se) Tj
+(seleccionaron) Tj
+(parámetros) Tj
+(de) Tj
+(exposición) Tj
+(representativos) Tj
+(de) Tj
+(las) Tj
+(condiciones) Tj
+(máximas) Tj
+(de) Tj
+(utilización) Tj
+(clínica) Tj
+(reportadas) Tj
+(para) Tj
+(el) Tj
+(equipo) Tj
+(y) Tj
+(se) Tj
+(realizaron) Tj
+(mediciones) Tj
+(en) Tj
+(diferentes) Tj
+(posiciones) Tj
+(y) Tj
+(distancias) Tj
+(respecto) Tj
+(al) Tj
+(conjunto) Tj
+(formado) Tj
+(por) Tj
+(el) Tj
+(tubo) Tj
+(de rayos X y el simulador.) Tj
+(En) Tj
+(cada) Tj
+(punto) Tj
+(se) Tj
+(efectuaron) Tj
+(mediciones) Tj
+(consecutivas,) Tj
+(registrando) Tj
+(la) Tj
+(mayor) Tj
+(lectura) Tj
+(obtenida) Tj
+(de) Tj
+(tasa) Tj
+(de) Tj
+(dosis) Tj
+(equivalente) Tj
+(ambiental) Tj
+(H*\(10\).) Tj
+(Asimismo,) Tj
+(se) Tj
+(registraron) Tj
+(las) Tj
+(condiciones) Tj
+(de) Tj
+(irradiación,) Tj
+(la) Tj
+(disposición) Tj
+(geométrica) Tj
+(del) Tj
+(montaje y las condiciones de protección radiológica correspondientes a cada medición.) Tj
+(Las) Tj
+(lecturas) Tj
+(obtenidas) Tj
+(se) Tj
+(emplearon) Tj
+(para) Tj
+(estimar) Tj
+(la) Tj
+(dosis) Tj
+(equivalente) Tj
+(ambiental) Tj
+(anual,) Tj
+(considerando) Tj
+(la) Tj
+(carga) Tj
+(de) Tj
+(trabajo) Tj
+(adoptada,) Tj
+(los) Tj
+(factores) Tj
+(de) Tj
+(uso) Tj
+(y) Tj
+(ocupación) Tj
+(correspondientes) Tj
+(y) Tj
+(las) Tj
+(condiciones) Tj
+(de) Tj
+(exposición) Tj
+(representadas) Tj
+(por) Tj
+(cada punto de medición.) Tj
+(Los) Tj
+(resultados) Tj
+(se) Tj
+(presentan) Tj
+(en) Tj
+(la) Tj
+(siguiente) Tj
+(tabla) Tj
+(y) Tj
+(las) Tj
+(posiciones) Tj
+(de) Tj
+(medición) Tj
+(se) Tj
+(identifican) Tj
+(en) Tj
+(el) Tj
+(diagrama) Tj
+(radiométrico) Tj
+(correspondiente.) Tj
+(2.1.4. Resultados) Tj
+(Se) Tj
+(registraron) Tj
+(las) Tj
+(lecturas) Tj
+(de) Tj
+(tasa) Tj
+(de) Tj
+(dosis) Tj
+(equivalente) Tj
+(ambiental) Tj
+(H*\(10\)) Tj
+(en) Tj
+(los) Tj
+(puntos) Tj
+(de) Tj
+(medición) Tj
+(definidos) Tj
+(en) Tj
+(el) Tj
+(diagrama) Tj
+(radiométrico.) Tj
+(Las) Tj
+(mediciones) Tj
+(se) Tj
+(realizaron) Tj
+(utilizando) Tj
+(la) Tj
+(técnica) Tj
+(radiográfica) Tj
+(máxima) Tj
+(empleada) Tj
+(en) Tj
+(la) Tj
+(práctica) Tj
+(clínica del equipo evaluado.) Tj
+(Técnica radiográfica utilizada en la prueba) Tj
+(Tensión \(kV\)) Tj
+() Tj
+(Tiempo \(s\)) Tj
+() Tj
+(Corriente \(mA\)) Tj
+() Tj
+(Exposición \(mAs\)) Tj
+() Tj
+(Fondo natural \(mSv/h\)) Tj
+() Tj
+(En) Tj
+(cada) Tj
+(punto) Tj
+(se) Tj
+(realizaron) Tj
+(varias) Tj
+(mediciones) Tj
+(consecutivas,) Tj
+(registrándose) Tj
+(el) Tj
+(valor) Tj
+(máximo) Tj
+(obtenido) Tj
+(para) Tj
+(su) Tj
+(posterior) Tj
+(análisis. Los resultados se presentan a continuación.) Tj
+(Tabla 2.1.1. Registro de lecturas de tasa de dosis equivalente ambiental H*\(10\)) Tj
+(Sitio) Tj
+(Punto de Medición) Tj
+(Lectura \(mSv/h\)) Tj
+(1) Tj
+(Puerta) Tj
+() Tj
+(2) Tj
+(Control) Tj
+() Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 6 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.1.5. Análisis) Tj
+(Las) Tj
+(lecturas) Tj
+(de) Tj
+(tasa) Tj
+(de) Tj
+(dosis) Tj
+(equivalente) Tj
+(ambiental) Tj
+(H*\(10\)) Tj
+(obtenidas) Tj
+(en) Tj
+(los) Tj
+(puntos) Tj
+(de) Tj
+(medición) Tj
+(fueron) Tj
+(utilizadas) Tj
+(para) Tj
+(estimar) Tj
+(la) Tj
+(dosis) Tj
+(equivalente) Tj
+(anual) Tj
+(en) Tj
+(cada) Tj
+(una) Tj
+(de) Tj
+(las) Tj
+(áreas) Tj
+(evaluadas.) Tj
+(La) Tj
+(estimación) Tj
+(se) Tj
+(realizó) Tj
+(considerando) Tj
+(la) Tj
+(carga) Tj
+(de) Tj
+(trabajo) Tj
+(del) Tj
+(equipo,) Tj
+(el) Tj
+(factor) Tj
+(de) Tj
+(uso) Tj
+(del) Tj
+(haz) Tj
+(y) Tj
+(el) Tj
+(factor) Tj
+(de) Tj
+(ocupación) Tj
+(de) Tj
+(cada) Tj
+(área,) Tj
+(siguiendo) Tj
+(la) Tj
+(metodología) Tj
+(descrita) Tj
+(en el documento IAEA-TECDOC-1958.) Tj
+(Carga de trabajo) Tj
+(Parámetro) Tj
+(Valor) Tj
+(Radiografías por semana \(NR\)) Tj
+(0) Tj
+(Exposición máxima clínica \(mAs\)) Tj
+(0) Tj
+(Carga de trabajo W estimada \(mA·min/sem\)) Tj
+(0,0) Tj
+(Carga de trabajo estándar \(mA·min/sem\)) Tj
+(160) Tj
+(Carga de trabajo W usada = max\(estimada, estándar\)) Tj
+(160,0) Tj
+(Corriente utilizada en la prueba I \(mA\)) Tj
+() Tj
+(Factor de uso \(U\)) Tj
+(Según punto de medición \(Tabla 2.1.2\)) Tj
+(Semanas laborales) Tj
+(50) Tj
+(Tabla 2.1.2. Cálculo de la dosis equivalente anual \(mSv/año\)) Tj
+(Sitio) Tj
+(Punto de Medición) Tj
+(T) Tj
+(U) Tj
+(Dosis Anual \(mSv/año\)) Tj
+(Tipo de área) Tj
+(Concepto) Tj
+(1) Tj
+(Puerta) Tj
+() Tj
+() Tj
+() Tj
+() Tj
+(Conforme) Tj
+(2) Tj
+(Control) Tj
+() Tj
+() Tj
+() Tj
+() Tj
+(No conforme) Tj
+(2.1.6. Criterio de aceptación) Tj
+(Área controlada \(trabajadores\): H*\(10\) <= 5 mSv/año. Área supervisada \(público\): H*\(10\) <= 0.5 mSv/año.) Tj
+(2.1.7. Diagrama radiométrico) Tj
+(No se adjuntó el plano radiométrico de la instalación.) Tj
+(2.1.8. Concepto) Tj
+(NO FAVORABLE) Tj
+(Las) Tj
+(dosis) Tj
+(equivalentes) Tj
+(anuales) Tj
+(estimadas) Tj
+(en) Tj
+(algunas) Tj
+(áreas) Tj
+(evaluadas) Tj
+(superan) Tj
+(los) Tj
+(niveles) Tj
+(de) Tj
+(restricción) Tj
+(de) Tj
+(dosis) Tj
+(establecidos) Tj
+(para) Tj
+(áreas) Tj
+(supervisadas,) Tj
+(por) Tj
+(lo) Tj
+(que) Tj
+(las) Tj
+(condiciones) Tj
+(radiológicas) Tj
+(de) Tj
+(la) Tj
+(instalación) Tj
+(requieren) Tj
+(evaluación) Tj
+(y) Tj
+(adopción de medidas correctivas.) Tj
+(2.1.9. Acciones Correctivas) Tj
+(Se) Tj
+(recomienda) Tj
+(evaluar) Tj
+(las) Tj
+(condiciones) Tj
+(de) Tj
+(blindaje) Tj
+(de) Tj
+(la) Tj
+(instalación,) Tj
+(revisar) Tj
+(la) Tj
+(carga) Tj
+(de) Tj
+(trabajo) Tj
+(del) Tj
+(equipo) Tj
+(y) Tj
+(adoptar) Tj
+(las) Tj
+(medidas) Tj
+(de) Tj
+(protección) Tj
+(radiológica) Tj
+(necesarias) Tj
+(para) Tj
+(garantizar) Tj
+(el) Tj
+(cumplimiento) Tj
+(de) Tj
+(los) Tj
+(niveles) Tj
+(de) Tj
+(restricción) Tj
+(de) Tj
+(dosis) Tj
+(establecidos.) Tj
+(Una) Tj
+(vez) Tj
+(subsanada) Tj
+(la) Tj
+(condición) Tj
+(identificada,) Tj
+(se) Tj
+(deberá) Tj
+(repetir) Tj
+(el) Tj
+(estudio) Tj
+(radiométrico) Tj
+(para) Tj
+(verificar) Tj
+(el) Tj
+(cumplimiento de los criterios establecidos.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 7 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.2 Inspección visual, descripción de la instalación y blindajes) Tj
+(2.2.1. Objetivo) Tj
+(Verificar) Tj
+(mediante) Tj
+(inspección) Tj
+(visual) Tj
+(el) Tj
+(estado) Tj
+(físico) Tj
+(y) Tj
+(las) Tj
+(condiciones) Tj
+(de) Tj
+(seguridad) Tj
+(aplicables) Tj
+(a) Tj
+(la) Tj
+(operación) Tj
+(de) Tj
+(un) Tj
+(equipo) Tj
+(portátil,) Tj
+(con) Tj
+(el) Tj
+(fin) Tj
+(de) Tj
+(identificar) Tj
+(posibles) Tj
+(deterioros,) Tj
+(defectos) Tj
+(mecánicos) Tj
+(o) Tj
+(condiciones) Tj
+(que) Tj
+(puedan) Tj
+(afectar) Tj
+(la) Tj
+(protección radiológica del operador, los pacientes o el público.) Tj
+(2.2.2. Instrumentación) Tj
+(Inspección visual directa del equipo y de la instalación, utilizando herramientas básicas de verificación cuando aplica.) Tj
+(2.2.3. Metodología) Tj
+(Se) Tj
+(realizó) Tj
+(una) Tj
+(inspección) Tj
+(visual) Tj
+(del) Tj
+(equipo) Tj
+(y) Tj
+(de) Tj
+(las) Tj
+(condiciones) Tj
+(de) Tj
+(operación) Tj
+(de) Tj
+(la) Tj
+(instalación) Tj
+(mediante) Tj
+(una) Tj
+(lista) Tj
+(de) Tj
+(verificación) Tj
+(basada) Tj
+(en) Tj
+(los) Tj
+(lineamientos) Tj
+(del) Tj
+(IAEA-TECDOC-1958) Tj
+(y) Tj
+(en) Tj
+(los) Tj
+(criterios) Tj
+(de) Tj
+(seguridad) Tj
+(aplicables) Tj
+(a) Tj
+(equipos) Tj
+(de) Tj
+(radiología general.) Tj
+(2.2.4. Descripción de la instalación y blindajes) Tj
+(Al) Tj
+(tratarse) Tj
+(de) Tj
+(una) Tj
+(unidad) Tj
+(de) Tj
+(radiología) Tj
+(general) Tj
+(portátil) Tj
+(de) Tj
+(uso) Tj
+(en) Tj
+(diferentes) Tj
+(áreas) Tj
+(de) Tj
+(las) Tj
+(instalaciones,) Tj
+(se) Tj
+(establece) Tj
+(una) Tj
+(metodología) Tj
+(de) Tj
+(operación) Tj
+(general) Tj
+(con) Tj
+(posiciones) Tj
+(generales) Tj
+(de) Tj
+(pacientes) Tj
+(adyacentes) Tj
+(y) Tj
+(posiciones) Tj
+(tentativas) Tj
+(del) Tj
+(operario como se ilustra en el diagrama radiométrico mostrado en la Figura 1.) Tj
+(Dimensiones de la sala) Tj
+(Ancho) Tj
+(Largo) Tj
+(Altura) Tj
+(Área) Tj
+(4 m) Tj
+(5 m) Tj
+(3 m) Tj
+(20,00 m²) Tj
+(2.2.5. Resultados) Tj
+(Tabla 2.2.1. Inspección visual del equipo) Tj
+(No.) Tj
+(Descripción) Tj
+(Concepto) Tj
+(Observaciones) Tj
+(1) Tj
+(Inspección del estado de los componentes y accesorios del equipo:) Tj
+T* (sistema de soporte y posicionamiento, consola del generador y) Tj
+T* (cables de alimentación y control, verificando ausencia de desgaste o) Tj
+T* (deterioro.) Tj
+(Conforme) Tj
+(Ninguna.) Tj
+(2) Tj
+(Verificación de la estabilidad del cabezal del tubo y del) Tj
+T* (funcionamiento mecánico del sistema de colimación, así como de los) Tj
+T* (movimientos, sistemas de soporte, posicionamiento y frenos del) Tj
+T* (equipo, cuando aplique.) Tj
+(Conforme) Tj
+(Ninguna.) Tj
+(Tabla 2.2.3. Elementos de protección radiológica) Tj
+(No.) Tj
+(Descripción) Tj
+(Cantidad) Tj
+(Tipo) Tj
+(Concepto) Tj
+(Observaciones) Tj
+(1) Tj
+(Delantal plomado) Tj
+(2) Tj
+() Tj
+(Conforme) Tj
+(Ninguna.) Tj
+(2.2.6. Análisis) Tj
+(La) Tj
+(inspección) Tj
+(visual) Tj
+(permitió) Tj
+(verificar) Tj
+(que) Tj
+(los) Tj
+(componentes) Tj
+(del) Tj
+(equipo) Tj
+(portátil) Tj
+(de) Tj
+(rayos) Tj
+(X) Tj
+(evaluados) Tj
+(se) Tj
+(encuentran) Tj
+(en) Tj
+(adecuado) Tj
+(estado) Tj
+(físico) Tj
+(y) Tj
+(funcional,) Tj
+(sin) Tj
+(evidencias) Tj
+(de) Tj
+(deterioro,) Tj
+(fugas) Tj
+(de) Tj
+(aceite) Tj
+(o) Tj
+(anomalías) Tj
+(mecánicas) Tj
+(visibles.) Tj
+(Asimismo,) Tj
+(se) Tj
+(verificaron) Tj
+(las) Tj
+(condiciones) Tj
+(de) Tj
+(funcionamiento) Tj
+(de) Tj
+(los) Tj
+(sistemas) Tj
+(de) Tj
+(soporte,) Tj
+(posicionamiento,) Tj
+(movilidad) Tj
+(e) Tj
+(inmovilización,) Tj
+(así) Tj
+(como) Tj
+(los) Tj
+(indicadores) Tj
+(y) Tj
+(controles) Tj
+(del) Tj
+(generador) Tj
+(y) Tj
+(los) Tj
+(elementos) Tj
+(de) Tj
+(protección) Tj
+(radiológica) Tj
+(disponibles) Tj
+(durante la evaluación.) Tj
+(2.2.7. Criterio de aceptación) Tj
+(La) Tj
+(inspección) Tj
+(visual) Tj
+(se) Tj
+(considera) Tj
+(aceptable) Tj
+(cuando) Tj
+(los) Tj
+(componentes) Tj
+(visibles) Tj
+(del) Tj
+(equipo) Tj
+(y) Tj
+(las) Tj
+(condiciones) Tj
+(de) Tj
+(operación) Tj
+(de) Tj
+(la) Tj
+(instalación) Tj
+(se) Tj
+(encuentran) Tj
+(en) Tj
+(buen) Tj
+(estado) Tj
+(físico,) Tj
+(sin) Tj
+(deterioros,) Tj
+(fugas) Tj
+(o) Tj
+(defectos) Tj
+(que) Tj
+(puedan) Tj
+(comprometer) Tj
+(la) Tj
+(protección radiológica del operador, los pacientes o el público.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 8 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.2.8. Evidencia gráfica) Tj
+(No se adjuntó evidencia gráfica de la inspección visual.) Tj
+(2.2.9. Concepto) Tj
+(FAVORABLE) Tj
+(La) Tj
+(inspección) Tj
+(visual) Tj
+(evidenció) Tj
+(que) Tj
+(el) Tj
+(estado) Tj
+(físico) Tj
+(del) Tj
+(equipo,) Tj
+(las) Tj
+(condiciones) Tj
+(de) Tj
+(operación) Tj
+(de) Tj
+(la) Tj
+(instalación) Tj
+(y) Tj
+(los) Tj
+(elementos) Tj
+(de) Tj
+(protección) Tj
+(radiológica) Tj
+(cumplen) Tj
+(con) Tj
+(los) Tj
+(criterios) Tj
+(establecidos) Tj
+(para) Tj
+(la) Tj
+(operación) Tj
+(segura) Tj
+(del) Tj
+(equipo) Tj
+(evaluado.) Tj
+(2.2.10. Acciones Correctivas) Tj
+(No se requieren acciones correctivas.) Tj
+(2.3 Sistema de colimación del haz y perpendicularidad del rayo central) Tj
+(2.3.1. Objetivo) Tj
+(Evaluar) Tj
+(la) Tj
+(desviación) Tj
+(entre) Tj
+(el) Tj
+(campo) Tj
+(luminoso) Tj
+(y) Tj
+(el) Tj
+(campo) Tj
+(real) Tj
+(de) Tj
+(radiación) Tj
+(y) Tj
+(la) Tj
+(perpendicularidad) Tj
+(del) Tj
+(eje) Tj
+(central) Tj
+(del) Tj
+(haz) Tj
+(de radiación con relación al plano del receptor de imagen.) Tj
+(2.3.2. Instrumentación) Tj
+(Detector CR o DR, dispositivo de verificación de colimación y alineación del rayo central y cinta métrica.) Tj
+(2.3.3. Metodología) Tj
+(Se) Tj
+(ubicó) Tj
+(el) Tj
+(dispositivo) Tj
+(de) Tj
+(verificación) Tj
+(de) Tj
+(colimación) Tj
+(sobre) Tj
+(el) Tj
+(receptor) Tj
+(de) Tj
+(imagen) Tj
+(y) Tj
+(se) Tj
+(ajustó) Tj
+(el) Tj
+(campo) Tj
+(luminoso) Tj
+(de) Tj
+(manera) Tj
+(que) Tj
+(coincidiera) Tj
+(con) Tj
+(las) Tj
+(marcas) Tj
+(de) Tj
+(referencia) Tj
+(del) Tj
+(objeto) Tj
+(de) Tj
+(prueba.) Tj
+(Posteriormente,) Tj
+(se) Tj
+(realizó) Tj
+(una) Tj
+(exposición) Tj
+(radiográfica) Tj
+(con) Tj
+(una) Tj
+(técnica) Tj
+(adecuada) Tj
+(para) Tj
+(visualizar) Tj
+(el) Tj
+(campo) Tj
+(irradiado) Tj
+(y) Tj
+(la) Tj
+(posición) Tj
+(del) Tj
+(rayo) Tj
+(central.) Tj
+(A) Tj
+(partir) Tj
+(de) Tj
+(la) Tj
+(imagen) Tj
+(obtenida) Tj
+(se) Tj
+(evaluó) Tj
+(la) Tj
+(coincidencia) Tj
+(entre) Tj
+(el) Tj
+(campo) Tj
+(luminoso) Tj
+(y) Tj
+(el) Tj
+(campo) Tj
+(de) Tj
+(radiación,) Tj
+(así) Tj
+(como) Tj
+(la) Tj
+(perpendicularidad) Tj
+(del) Tj
+(rayo) Tj
+(central) Tj
+(respecto) Tj
+(al) Tj
+(plano) Tj
+(del) Tj
+(receptor,) Tj
+(de) Tj
+(acuerdo) Tj
+(con) Tj
+(los) Tj
+(criterios) Tj
+(establecidos) Tj
+(en) Tj
+(el) Tj
+(IAEA-TECDOC-1958.) Tj
+(2.3.4. Resultados) Tj
+(La prueba se llevó a cabo bajo las siguientes condiciones de medición:) Tj
+(Tensión \(kV\)) Tj
+() Tj
+(Exposición \(mAs\)) Tj
+() Tj
+(Distancia foco-receptor, SID \(cm\)) Tj
+(100) Tj
+(Tabla 2.3.1. Registro de mediciones para la coincidencia del campo luminoso con el campo de radiación) Tj
+(Dirección) Tj
+(Campo luminoso) Tj
+T* (\(cm\)) Tj
+(Campo de) Tj
+T* (radiación \(cm\)) Tj
+(Diferencia) Tj
+T* (\(cm\)) Tj
+(Variación) Tj
+T* (\(%\)) Tj
+(Tolerancia) Tj
+(Concepto) Tj
+(Ánodo \(cabeza\)) Tj
+(10) Tj
+(10,5) Tj
+(0,5) Tj
+(0,5 %) Tj
+(< 2 %) Tj
+(Conforme) Tj
+(Cátodo \(pies\)) Tj
+(10) Tj
+(10,2) Tj
+(0,2) Tj
+(0,2 %) Tj
+(< 2 %) Tj
+(Conforme) Tj
+(Izquierda) Tj
+(10) Tj
+(10,3) Tj
+(0,3) Tj
+(0,3 %) Tj
+(< 2 %) Tj
+(Conforme) Tj
+(Derecha) Tj
+(10) Tj
+(10,1) Tj
+(0,1) Tj
+(0,1 %) Tj
+(< 2 %) Tj
+(Conforme) Tj
+(Total \(suma de) Tj
+T* (desviaciones opuestas\)) Tj
+() Tj
+() Tj
+() Tj
+(1,1 %) Tj
+(< 4 %) Tj
+(Conforme) Tj
+(Tabla 2.3.2. Registro de mediciones para la perpendicularidad del campo de radiación) Tj
+(Campo) Tj
+(Valor) Tj
+(Posición observada de la esfera) Tj
+(Centro) Tj
+(Criterio de interpretación) Tj
+(Perpendicularidad del rayo central menor a 3°) Tj
+(Concepto) Tj
+(Conforme) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 9 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.3.5. Análisis) Tj
+(Los) Tj
+(resultados) Tj
+(obtenidos) Tj
+(evidencian) Tj
+(que) Tj
+(la) Tj
+(coincidencia) Tj
+(entre) Tj
+(el) Tj
+(campo) Tj
+(luminoso) Tj
+(y) Tj
+(el) Tj
+(campo) Tj
+(de) Tj
+(radiación) Tj
+(cumple) Tj
+(con) Tj
+(los) Tj
+(criterios) Tj
+(de) Tj
+(aceptación) Tj
+(establecidos,) Tj
+(ya) Tj
+(que) Tj
+(las) Tj
+(desviaciones) Tj
+(individuales) Tj
+(fueron) Tj
+(inferiores) Tj
+(al) Tj
+(2) Tj
+(%) Tj
+(y) Tj
+(la) Tj
+(desviación) Tj
+(total) Tj
+(fue) Tj
+(de) Tj
+(1,1) Tj
+(%.) Tj
+(Adicionalmente,) Tj
+(la) Tj
+(perpendicularidad) Tj
+(del) Tj
+(rayo) Tj
+(central) Tj
+(presentó) Tj
+(una) Tj
+(desviación) Tj
+(angular) Tj
+(menor) Tj
+(o) Tj
+(igual) Tj
+(a 3°, por lo que la prueba se considera conforme.) Tj
+(2.3.6. Criterio de aceptación) Tj
+(La) Tj
+(desviación) Tj
+(entre) Tj
+(el) Tj
+(campo) Tj
+(luminoso) Tj
+(y) Tj
+(el) Tj
+(campo) Tj
+(de) Tj
+(radiación) Tj
+(no) Tj
+(debe) Tj
+(exceder) Tj
+(el) Tj
+(2) Tj
+(%) Tj
+(de) Tj
+(la) Tj
+(distancia) Tj
+(foco-receptor) Tj
+(en) Tj
+(cada) Tj
+(borde) Tj
+(ni) Tj
+(el) Tj
+(4) Tj
+(%) Tj
+(en) Tj
+(total.) Tj
+(La) Tj
+(perpendicularidad) Tj
+(del) Tj
+(rayo) Tj
+(central) Tj
+(debe) Tj
+(presentar) Tj
+(una) Tj
+(desviación) Tj
+(angular) Tj
+(menor) Tj
+(o) Tj
+(igual) Tj
+(a 3°.) Tj
+(2.3.7. Evidencia gráfica) Tj
+(No se adjuntó evidencia gráfica del montaje experimental.) Tj
+(2.3.8. Concepto) Tj
+(FAVORABLE) Tj
+(La) Tj
+(prueba) Tj
+(del) Tj
+(sistema) Tj
+(de) Tj
+(colimación) Tj
+(del) Tj
+(haz) Tj
+(y) Tj
+(perpendicularidad) Tj
+(del) Tj
+(rayo) Tj
+(central) Tj
+(se) Tj
+(considera) Tj
+(conforme,) Tj
+(debido) Tj
+(a) Tj
+(que) Tj
+(la) Tj
+(coincidencia) Tj
+(entre) Tj
+(el) Tj
+(campo) Tj
+(luminoso) Tj
+(y) Tj
+(el) Tj
+(campo) Tj
+(de) Tj
+(radiación) Tj
+(se) Tj
+(encontró) Tj
+(dentro) Tj
+(de) Tj
+(las) Tj
+(tolerancias) Tj
+(establecidas) Tj
+(y) Tj
+(la) Tj
+(perpendicularidad del rayo central presentó una desviación angular aceptable.) Tj
+(2.3.9. Acciones Correctivas) Tj
+(No) Tj
+(se) Tj
+(requieren) Tj
+(acciones) Tj
+(correctivas.) Tj
+(Se) Tj
+(recomienda) Tj
+(mantener) Tj
+(las) Tj
+(condiciones) Tj
+(actuales) Tj
+(de) Tj
+(operación) Tj
+(del) Tj
+(equipo) Tj
+(y) Tj
+(continuar con el seguimiento periódico dentro del programa de control de calidad.) Tj
+(2.4 Exactitud y repetibilidad del tiempo de exposición) Tj
+(2.4.1. Objetivo) Tj
+(Evaluar la exactitud y la repetibilidad del indicador del tiempo de exposición del generador de rayos X.) Tj
+(2.4.2. Instrumentación) Tj
+(Analizador de rayos X RaySafe X2 con detector para radiodiagnóstico.) Tj
+(2.4.3. Metodología) Tj
+(Se) Tj
+(posicionó) Tj
+(el) Tj
+(medidor) Tj
+(no) Tj
+(invasivo) Tj
+(sobre) Tj
+(la) Tj
+(mesa,) Tj
+(en) Tj
+(el) Tj
+(centro) Tj
+(del) Tj
+(haz) Tj
+(de) Tj
+(radiación,) Tj
+(ajustando) Tj
+(el) Tj
+(tamaño) Tj
+(del) Tj
+(campo) Tj
+(al) Tj
+(volumen) Tj
+(sensible) Tj
+(del) Tj
+(instrumento.) Tj
+(En) Tj
+(sistemas) Tj
+(digitales) Tj
+(se) Tj
+(protegió) Tj
+(el) Tj
+(detector) Tj
+(mediante) Tj
+(una) Tj
+(lámina) Tj
+(de) Tj
+(cobre) Tj
+(\(Cu\)) Tj
+(de) Tj
+(1) Tj
+(mm de espesor.) Tj
+(Se) Tj
+(seleccionó) Tj
+(una) Tj
+(combinación) Tj
+(representativa) Tj
+(de) Tj
+(tensión) Tj
+(y) Tj
+(corriente) Tj
+(del) Tj
+(generador) Tj
+(y) Tj
+(se) Tj
+(realizaron) Tj
+(al) Tj
+(menos) Tj
+(tres) Tj
+(exposiciones) Tj
+(para) Tj
+(un) Tj
+(tiempo) Tj
+(de) Tj
+(exposición) Tj
+(determinado,) Tj
+(registrando) Tj
+(el) Tj
+(tiempo) Tj
+(medido) Tj
+(en) Tj
+(cada) Tj
+(exposición.) Tj
+(El) Tj
+(procedimiento) Tj
+(se) Tj
+(repitió) Tj
+(para) Tj
+(otros) Tj
+(dos) Tj
+(tiempos) Tj
+(de) Tj
+(exposición) Tj
+(seleccionados,) Tj
+(manteniendo) Tj
+(constantes) Tj
+(los) Tj
+(demás) Tj
+(parámetros de irradiación.) Tj
+(2.4.4. Resultados) Tj
+(La prueba se llevó a cabo bajo las siguientes condiciones de medición:) Tj
+(Tabla 2.4.1. Registro de mediciones para la exactitud y repetibilidad del tiempo de exposición) Tj
+(Tiempo nominal \(s\)) Tj
+(Tiempo promedio) Tj
+T* (medido \(s\)) Tj
+(Desviación) Tj
+T* (máxima \(%\)) Tj
+(Desviación) Tj
+T* (estándar \(s\)) Tj
+(CV \(%\)) Tj
+(Concepto) Tj
+(0,8) Tj
+(0,800) Tj
+(0,00 %) Tj
+(0,01000) Tj
+(1,25 %) Tj
+(Conforme) Tj
+(0,5) Tj
+(0,500) Tj
+(0,00 %) Tj
+(0,00000) Tj
+(0,00 %) Tj
+(Conforme) Tj
+(La) Tj
+(exactitud) Tj
+(del) Tj
+(tiempo) Tj
+(de) Tj
+(exposición) Tj
+(se) Tj
+(evaluó) Tj
+(mediante) Tj
+(la) Tj
+(desviación) Tj
+(máxima) Tj
+(porcentual) Tj
+(entre) Tj
+(el) Tj
+(tiempo) Tj
+(nominal) Tj
+(seleccionado y el tiempo medido con mayor desviación.) Tj
+(La) Tj
+(repetibilidad) Tj
+(del) Tj
+(sistema) Tj
+(de) Tj
+(temporización) Tj
+(se) Tj
+(evaluó) Tj
+(mediante) Tj
+(el) Tj
+(coeficiente) Tj
+(de) Tj
+(variación) Tj
+(\(CV\)) Tj
+(calculado) Tj
+(a) Tj
+(partir) Tj
+(de) Tj
+(las mediciones repetidas para cada tiempo nominal.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 10 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.4.5. Análisis) Tj
+(Los) Tj
+(resultados) Tj
+(obtenidos) Tj
+(evidencian) Tj
+(que) Tj
+(el) Tj
+(tiempo) Tj
+(de) Tj
+(exposición) Tj
+(medido) Tj
+(presenta) Tj
+(desviaciones) Tj
+(máximas) Tj
+(de) Tj
+(hasta) Tj
+(0,00) Tj
+(% respecto al valor seleccionado, dentro del criterio de aceptación establecido \(desviación <= 10 %\).) Tj
+(En) Tj
+(cuanto) Tj
+(a) Tj
+(la) Tj
+(repetibilidad,) Tj
+(las) Tj
+(mediciones) Tj
+(presentan) Tj
+(coeficientes) Tj
+(de) Tj
+(variación) Tj
+(máximos) Tj
+(de) Tj
+(1,25) Tj
+(%,) Tj
+(dentro) Tj
+(del) Tj
+(criterio) Tj
+(de) Tj
+(aceptación) Tj
+(establecido) Tj
+(\(CV) Tj
+(<=) Tj
+(10) Tj
+(%\),) Tj
+(lo) Tj
+(que) Tj
+(indica) Tj
+(una) Tj
+(adecuada) Tj
+(estabilidad) Tj
+(del) Tj
+(sistema) Tj
+(de) Tj
+(temporización) Tj
+(del) Tj
+(generador de rayos X para los tiempos de exposición evaluados.) Tj
+(2.4.6. Criterio de aceptación) Tj
+(La) Tj
+(desviación) Tj
+(entre) Tj
+(el) Tj
+(tiempo) Tj
+(de) Tj
+(exposición) Tj
+(seleccionado) Tj
+(y) Tj
+(el) Tj
+(tiempo) Tj
+(medido) Tj
+(no) Tj
+(debe) Tj
+(exceder) Tj
+(+/-10) Tj
+(%.) Tj
+(La repetibilidad de las mediciones debe presentar un coeficiente de variación \(CV\) <= 10 %.) Tj
+(2.4.7. Evidencia gráfica) Tj
+(No se adjuntó evidencia gráfica del montaje experimental.) Tj
+(2.4.8. Concepto) Tj
+(FAVORABLE) Tj
+(La) Tj
+(exactitud) Tj
+(del) Tj
+(tiempo) Tj
+(de) Tj
+(exposición) Tj
+(se) Tj
+(considera) Tj
+(conforme,) Tj
+(ya) Tj
+(que) Tj
+(las) Tj
+(desviaciones) Tj
+(respecto) Tj
+(al) Tj
+(tiempo) Tj
+(nominal) Tj
+(seleccionado se encuentran dentro del criterio de aceptación establecido.) Tj
+(La) Tj
+(repetibilidad) Tj
+(del) Tj
+(tiempo) Tj
+(de) Tj
+(exposición) Tj
+(se) Tj
+(considera) Tj
+(conforme,) Tj
+(ya) Tj
+(que) Tj
+(la) Tj
+(variabilidad) Tj
+(entre) Tj
+(las) Tj
+(mediciones) Tj
+(repetidas) Tj
+(se) Tj
+(encuentra dentro del criterio de aceptación establecido.) Tj
+(2.4.9. Acciones Correctivas) Tj
+(No) Tj
+(se) Tj
+(requieren) Tj
+(acciones) Tj
+(correctivas.) Tj
+(Se) Tj
+(recomienda) Tj
+(mantener) Tj
+(las) Tj
+(condiciones) Tj
+(actuales) Tj
+(de) Tj
+(operación) Tj
+(del) Tj
+(equipo) Tj
+(y) Tj
+(continuar con el seguimiento periódico dentro del programa de control de calidad.) Tj
+(2.5 Exactitud y repetibilidad de la tensión del tubo de rayos X) Tj
+(2.5.1. Objetivo) Tj
+(Evaluar la exactitud y la repetibilidad del indicador de la tensión del tubo de rayos X del generador.) Tj
+(2.5.2. Instrumentación) Tj
+(Analizador de rayos X RaySafe X2 con detector para radiodiagnóstico.) Tj
+(2.5.3. Metodología) Tj
+(Se) Tj
+(posicionó) Tj
+(el) Tj
+(medidor) Tj
+(no) Tj
+(invasivo,) Tj
+(en) Tj
+(el) Tj
+(centro) Tj
+(del) Tj
+(haz) Tj
+(de) Tj
+(radiación,) Tj
+(ajustando) Tj
+(el) Tj
+(tamaño) Tj
+(del) Tj
+(campo) Tj
+(al) Tj
+(volumen) Tj
+(sensible) Tj
+(del) Tj
+(instrumento.) Tj
+(En) Tj
+(sistemas) Tj
+(digitales) Tj
+(se) Tj
+(protegió) Tj
+(el) Tj
+(detector) Tj
+(mediante) Tj
+(una) Tj
+(lámina) Tj
+(de) Tj
+(cobre) Tj
+(\(Cu\)) Tj
+(de) Tj
+(1) Tj
+(mm) Tj
+(de) Tj
+(espesor.) Tj
+(Se) Tj
+(seleccionaron) Tj
+(al) Tj
+(menos) Tj
+(tres) Tj
+(valores) Tj
+(representativos) Tj
+(de) Tj
+(tensión) Tj
+(del) Tj
+(tubo) Tj
+(de) Tj
+(rayos) Tj
+(X) Tj
+(y) Tj
+(se) Tj
+(realizaron) Tj
+(al) Tj
+(menos) Tj
+(tres) Tj
+(exposiciones) Tj
+(para) Tj
+(cada) Tj
+(valor) Tj
+(seleccionado,) Tj
+(registrando) Tj
+(la) Tj
+(tensión) Tj
+(medida) Tj
+(en) Tj
+(cada) Tj
+(irradiación.) Tj
+(Durante) Tj
+(las) Tj
+(mediciones) Tj
+(se mantuvieron constantes los demás parámetros de irradiación.) Tj
+(2.5.4. Resultados) Tj
+(La prueba se llevó a cabo bajo las siguientes condiciones de medición:) Tj
+(Tabla 2.5.1. Registro de mediciones para la exactitud y repetibilidad de la tensión del tubo de rayos X) Tj
+(Tensión nominal) Tj
+T* (\(kV\)) Tj
+(Tensión promedio) Tj
+T* (medida \(kV\)) Tj
+(Desviación) Tj
+T* (máxima \(%\)) Tj
+(Desviación) Tj
+T* (estándar \(kV\)) Tj
+(CV \(%\)) Tj
+(Concepto) Tj
+(70) Tj
+(70,5) Tj
+(0,71 %) Tj
+(0,00) Tj
+(0,00 %) Tj
+(Conforme) Tj
+(80) Tj
+(89,0) Tj
+(11,25 %) Tj
+(1,00) Tj
+(1,12 %) Tj
+(No conforme) Tj
+(La) Tj
+(exactitud) Tj
+(de) Tj
+(la) Tj
+(tensión) Tj
+(del) Tj
+(tubo) Tj
+(se) Tj
+(evaluó) Tj
+(mediante) Tj
+(la) Tj
+(desviación) Tj
+(máxima) Tj
+(porcentual) Tj
+(entre) Tj
+(la) Tj
+(tensión) Tj
+(nominal) Tj
+(seleccionada y la tensión medida con mayor desviación.) Tj
+(La) Tj
+(repetibilidad) Tj
+(del) Tj
+(sistema) Tj
+(de) Tj
+(generación) Tj
+(de) Tj
+(alta) Tj
+(tensión) Tj
+(se) Tj
+(evaluó) Tj
+(mediante) Tj
+(el) Tj
+(coeficiente) Tj
+(de) Tj
+(variación) Tj
+(\(CV\)) Tj
+(calculado) Tj
+(a partir de las mediciones repetidas para cada valor de tensión nominal.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 11 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.5.5. Análisis) Tj
+(Los) Tj
+(resultados) Tj
+(obtenidos) Tj
+(evidencian) Tj
+(que) Tj
+(una) Tj
+(o) Tj
+(más) Tj
+(tensiones) Tj
+(evaluadas) Tj
+(presentaron) Tj
+(desviaciones) Tj
+(de) Tj
+(hasta) Tj
+(11,25) Tj
+(%) Tj
+(y) Tj
+(coeficientes) Tj
+(de) Tj
+(variación) Tj
+(de) Tj
+(hasta) Tj
+(1,12) Tj
+(%,) Tj
+(superiores) Tj
+(a) Tj
+(los) Tj
+(criterios) Tj
+(de) Tj
+(aceptación) Tj
+(establecidos) Tj
+(\(desviación) Tj
+(<=) Tj
+(10) Tj
+(%,) Tj
+(CV) Tj
+(<= 5 %\), indicando inestabilidad en el generador de alta tensión.) Tj
+(2.5.6. Criterio de aceptación) Tj
+(La desviación entre la tensión seleccionada y la tensión medida no debe exceder +/-10 %.) Tj
+(La repetibilidad de las mediciones debe presentar un coeficiente de variación \(CV\) <= 5 %.) Tj
+(2.5.7. Evidencia gráfica) Tj
+(No se adjuntó evidencia gráfica del montaje experimental.) Tj
+(2.5.8. Concepto) Tj
+(NO FAVORABLE) Tj
+(La) Tj
+(prueba) Tj
+(de) Tj
+(exactitud) Tj
+(y) Tj
+(repetibilidad) Tj
+(de) Tj
+(la) Tj
+(tensión) Tj
+(del) Tj
+(tubo) Tj
+(de) Tj
+(rayos) Tj
+(X) Tj
+(se) Tj
+(considera) Tj
+(no) Tj
+(conforme,) Tj
+(ya) Tj
+(que) Tj
+(una) Tj
+(o) Tj
+(más) Tj
+(tensiones evaluadas presentaron desviaciones o variabilidad fuera de los criterios de aceptación establecidos.) Tj
+(2.5.9. Acciones Correctivas) Tj
+(Se) Tj
+(recomienda) Tj
+(verificar) Tj
+(el) Tj
+(sistema) Tj
+(generador) Tj
+(de) Tj
+(alta) Tj
+(tensión) Tj
+(y) Tj
+(realizar) Tj
+(los) Tj
+(ajustes) Tj
+(necesarios.) Tj
+(Posteriormente,) Tj
+(deberá) Tj
+(repetirse la prueba para confirmar el cumplimiento de los criterios de aceptación.) Tj
+(2.6 Capa hemirreductora \(CHR\)) Tj
+(2.6.1. Objetivo) Tj
+(Verificar si el valor de la capa hemirreductora está de acuerdo con los requisitos mínimos.) Tj
+(2.6.2. Instrumentación) Tj
+(Analizador de rayos X RaySafe X2 con detector para radiodiagnóstico.) Tj
+(2.6.3. Metodología) Tj
+(Se) Tj
+(posicionó) Tj
+(el) Tj
+(medidor) Tj
+(no) Tj
+(invasivo) Tj
+(sobre) Tj
+(la) Tj
+(mesa,) Tj
+(en) Tj
+(el) Tj
+(centro) Tj
+(del) Tj
+(haz) Tj
+(de) Tj
+(radiación,) Tj
+(ajustando) Tj
+(el) Tj
+(tamaño) Tj
+(del) Tj
+(campo) Tj
+(al) Tj
+(volumen) Tj
+(sensible) Tj
+(del) Tj
+(instrumento.) Tj
+(En) Tj
+(sistemas) Tj
+(digitales) Tj
+(se) Tj
+(protegió) Tj
+(el) Tj
+(detector) Tj
+(mediante) Tj
+(una) Tj
+(lámina) Tj
+(de) Tj
+(cobre) Tj
+(\(Cu\)) Tj
+(de) Tj
+(1) Tj
+(mm de espesor.) Tj
+(Se) Tj
+(realizaron) Tj
+(exposiciones) Tj
+(utilizando) Tj
+(valores) Tj
+(representativos) Tj
+(de) Tj
+(tensión) Tj
+(del) Tj
+(tubo) Tj
+(de) Tj
+(rayos) Tj
+(X,) Tj
+(registrando) Tj
+(la) Tj
+(capa) Tj
+(hemirreductora) Tj
+(\(CHR\)) Tj
+(reportada) Tj
+(por) Tj
+(el) Tj
+(analizador) Tj
+(para) Tj
+(cada) Tj
+(condición) Tj
+(de) Tj
+(irradiación.) Tj
+(Los) Tj
+(valores) Tj
+(obtenidos) Tj
+(se) Tj
+(compararon) Tj
+(con) Tj
+(los) Tj
+(valores) Tj
+(mínimos) Tj
+(de) Tj
+(referencia) Tj
+(establecidos) Tj
+(para) Tj
+(radiodiagnóstico) Tj
+(según) Tj
+(la) Tj
+(tensión) Tj
+(del) Tj
+(tubo) Tj
+(utilizada.) Tj
+(2.6.4. Resultados) Tj
+(La prueba se llevó a cabo bajo las siguientes condiciones de medición:) Tj
+(Tabla 2.6.1. Registro de mediciones para la capa hemirreductora del haz de rayos X) Tj
+(Tensión nominal \(kV\)) Tj
+(CHR promedio medida \(mm Al\)) Tj
+(CHR mínima \(mm Al\)) Tj
+(Concepto) Tj
+(70) Tj
+(2,4) Tj
+(2,1) Tj
+(Conforme) Tj
+(80) Tj
+(2,6) Tj
+(2,3) Tj
+(Conforme) Tj
+(Para) Tj
+(la) Tj
+(evaluación) Tj
+(del) Tj
+(cumplimiento) Tj
+(se) Tj
+(compararon) Tj
+(los) Tj
+(valores) Tj
+(medidos) Tj
+(con) Tj
+(los) Tj
+(valores) Tj
+(mínimos) Tj
+(de) Tj
+(referencia) Tj
+(de) Tj
+(capa) Tj
+(hemirreductora correspondientes a cada nivel de tensión.) Tj
+(2.6.5. Análisis) Tj
+(Los) Tj
+(resultados) Tj
+(obtenidos) Tj
+(evidencian) Tj
+(que) Tj
+(la) Tj
+(capa) Tj
+(hemirreductora) Tj
+(\(CHR\)) Tj
+(medida) Tj
+(presenta) Tj
+(valores) Tj
+(de) Tj
+(2,4) Tj
+(mm) Tj
+(Al) Tj
+(a) Tj
+(70) Tj
+(kV,) Tj
+(2,6) Tj
+(mm) Tj
+(Al) Tj
+(a) Tj
+(80) Tj
+(kV,) Tj
+(respectivamente.) Tj
+(Al) Tj
+(comparar) Tj
+(estos) Tj
+(valores) Tj
+(con) Tj
+(los) Tj
+(mínimos) Tj
+(de) Tj
+(referencia) Tj
+(establecidos) Tj
+(para) Tj
+(radiodiagnóstico,) Tj
+(se) Tj
+(observa) Tj
+(que) Tj
+(todas) Tj
+(las) Tj
+(mediciones) Tj
+(se) Tj
+(encuentran) Tj
+(por) Tj
+(encima) Tj
+(del) Tj
+(mínimo) Tj
+(requerido,) Tj
+(lo) Tj
+(que) Tj
+(indica) Tj
+(que el haz de rayos X presenta una filtración adecuada para las condiciones de operación evaluadas.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 12 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.6.6. Criterio de aceptación) Tj
+(La) Tj
+(capa) Tj
+(hemirreductora) Tj
+(del) Tj
+(haz) Tj
+(de) Tj
+(rayos) Tj
+(X) Tj
+(debe) Tj
+(ser) Tj
+(igual) Tj
+(o) Tj
+(mayor) Tj
+(que) Tj
+(los) Tj
+(valores) Tj
+(mínimos) Tj
+(de) Tj
+(referencia) Tj
+(establecidos) Tj
+(para cada nivel de tensión del tubo.) Tj
+(Tensión \(kV\)) Tj
+(CHR mínima \(mm Al\)) Tj
+(60) Tj
+(1,8) Tj
+(70) Tj
+(2,1) Tj
+(80) Tj
+(2,3) Tj
+(90) Tj
+(2,5) Tj
+(100) Tj
+(2,7) Tj
+(110) Tj
+(3,0) Tj
+(120) Tj
+(3,2) Tj
+(130) Tj
+(3,5) Tj
+(2.6.7. Evidencia gráfica) Tj
+(No se adjuntó evidencia gráfica del montaje experimental.) Tj
+(2.6.8. Concepto) Tj
+(FAVORABLE) Tj
+(La) Tj
+(prueba) Tj
+(de) Tj
+(capa) Tj
+(hemirreductora) Tj
+(\(CHR\)) Tj
+(se) Tj
+(considera) Tj
+(conforme,) Tj
+(ya) Tj
+(que) Tj
+(los) Tj
+(valores) Tj
+(medidos) Tj
+(para) Tj
+(los) Tj
+(niveles) Tj
+(de) Tj
+(tensión evaluados son iguales o superiores a los valores mínimos de referencia establecidos para radiodiagnóstico.) Tj
+(2.6.9. Acciones Correctivas) Tj
+(No) Tj
+(se) Tj
+(requieren) Tj
+(acciones) Tj
+(correctivas.) Tj
+(Se) Tj
+(recomienda) Tj
+(mantener) Tj
+(las) Tj
+(condiciones) Tj
+(actuales) Tj
+(de) Tj
+(operación) Tj
+(del) Tj
+(equipo) Tj
+(y) Tj
+(continuar con el seguimiento periódico dentro del programa de control de calidad.) Tj
+(2.7 Valor del rendimiento del tubo de rayos X, repetibilidad y linealidad) Tj
+(2.7.1. Objetivo) Tj
+(Evaluar el valor, la repetibilidad y la linealidad del rendimiento del tubo de rayos X.) Tj
+(2.7.2. Instrumentación) Tj
+(Analizador de rayos X RaySafe X2 con detector para radiodiagnóstico.) Tj
+(2.7.3. Metodología) Tj
+(Se) Tj
+(posicionó) Tj
+(el) Tj
+(medidor) Tj
+(no) Tj
+(invasivo) Tj
+(en) Tj
+(el) Tj
+(centro) Tj
+(del) Tj
+(haz) Tj
+(de) Tj
+(radiación,) Tj
+(ajustando) Tj
+(el) Tj
+(tamaño) Tj
+(del) Tj
+(campo) Tj
+(al) Tj
+(volumen) Tj
+(sensible) Tj
+(del) Tj
+(instrumento.) Tj
+(En) Tj
+(sistemas) Tj
+(digitales) Tj
+(se) Tj
+(protegió) Tj
+(el) Tj
+(detector) Tj
+(mediante) Tj
+(una) Tj
+(lámina) Tj
+(de) Tj
+(cobre) Tj
+(\(Cu\)) Tj
+(de) Tj
+(1) Tj
+(mm) Tj
+(de) Tj
+(espesor.) Tj
+(El) Tj
+(detector) Tj
+(del) Tj
+(sistema) Tj
+(dosimétrico) Tj
+(se) Tj
+(ubicó) Tj
+(aproximadamente) Tj
+(a) Tj
+(100) Tj
+(cm) Tj
+(del) Tj
+(foco) Tj
+(del) Tj
+(tubo) Tj
+(de) Tj
+(rayos) Tj
+(X.) Tj
+(Se) Tj
+(seleccionó) Tj
+(un) Tj
+(valor) Tj
+(de) Tj
+(80) Tj
+(kV) Tj
+(como) Tj
+(tensión) Tj
+(de) Tj
+(referencia.) Tj
+(Posteriormente) Tj
+(se) Tj
+(realizaron) Tj
+(exposiciones) Tj
+(utilizando) Tj
+(diferentes) Tj
+(valores) Tj
+(de) Tj
+(mAs, registrando el kerma en aire reportado por el analizador en cada irradiación.) Tj
+(A) Tj
+(partir) Tj
+(de) Tj
+(las) Tj
+(mediciones) Tj
+(obtenidas) Tj
+(se) Tj
+(calculó) Tj
+(el) Tj
+(rendimiento) Tj
+(del) Tj
+(tubo) Tj
+(de) Tj
+(rayos) Tj
+(X,) Tj
+(expresado) Tj
+(como) Tj
+(kerma) Tj
+(en) Tj
+(aire) Tj
+(por) Tj
+(unidad) Tj
+(de) Tj
+(carga) Tj
+(\(µGy/mAs\).) Tj
+(La) Tj
+(repetibilidad) Tj
+(se) Tj
+(evaluó) Tj
+(mediante) Tj
+(el) Tj
+(cálculo) Tj
+(del) Tj
+(coeficiente) Tj
+(de) Tj
+(variación) Tj
+(\(CV\)) Tj
+(para) Tj
+(exposiciones) Tj
+(repetidas) Tj
+(bajo) Tj
+(las) Tj
+(mismas) Tj
+(condiciones) Tj
+(de) Tj
+(irradiación,) Tj
+(mientras) Tj
+(que) Tj
+(la) Tj
+(linealidad) Tj
+(se) Tj
+(evaluó) Tj
+(mediante) Tj
+(la) Tj
+(comparación del rendimiento obtenido para los diferentes valores de mAs.) Tj
+(2.7.4. Resultados) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 13 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(La prueba se llevó a cabo bajo las siguientes condiciones de medición:) Tj
+(Tensión programada: 80 kVp) Tj
+(Distancia foco-detector: 100 cm) Tj
+(Estimación del rendimiento: normalizado a 80 kVp y 100 centímetros) Tj
+(Factor de corrección por presión y temperatura del analizador: 1,0) Tj
+(Las) Tj
+(mediciones) Tj
+(obtenidas) Tj
+(se) Tj
+(utilizaron) Tj
+(para) Tj
+(evaluar) Tj
+(el) Tj
+(valor) Tj
+(del) Tj
+(rendimiento) Tj
+(del) Tj
+(tubo) Tj
+(de) Tj
+(rayos) Tj
+(X,) Tj
+(la) Tj
+(repetibilidad) Tj
+(de) Tj
+(la) Tj
+(radiación de salida y la linealidad del rendimiento con respecto al mAs.) Tj
+(a\) Evaluación del rendimiento del tubo de rayos X y linealidad) Tj
+(Tabla 2.7.1. Rendimiento del tubo de rayos X y linealidad) Tj
+(Exposición nominal) Tj
+T* (\(mAs\)) Tj
+(Kerma en aire promedio \(mGy\)) Tj
+(Rendimiento \(µGy/mAs\)) Tj
+(Linealidad \(%\)) Tj
+(10) Tj
+(0,500) Tj
+(50,0) Tj
+(-%) Tj
+(20) Tj
+(1,000) Tj
+(50,0) Tj
+(0,00 %) Tj
+(El) Tj
+(rendimiento) Tj
+(del) Tj
+(tubo) Tj
+(se) Tj
+(calculó) Tj
+(como) Tj
+(el) Tj
+(cociente) Tj
+(entre) Tj
+(el) Tj
+(kerma) Tj
+(en) Tj
+(aire) Tj
+(medido) Tj
+(y) Tj
+(la) Tj
+(carga) Tj
+(utilizada) Tj
+(\(mAs\).) Tj
+(La) Tj
+(linealidad se evaluó mediante la comparación del rendimiento obtenido para los diferentes valores de carga.) Tj
+(b\) Evaluación de la repetibilidad de la radiación de salida) Tj
+(La) Tj
+(repetibilidad) Tj
+(se) Tj
+(evaluó) Tj
+(a) Tj
+(partir) Tj
+(de) Tj
+(exposiciones) Tj
+(repetidas) Tj
+(bajo) Tj
+(las) Tj
+(mismas) Tj
+(condiciones) Tj
+(de) Tj
+(irradiación) Tj
+(\(80) Tj
+(kV) Tj
+(y) Tj
+(aproximadamente 10 mAs\).) Tj
+(Tabla 2.7.2. Repetibilidad de la radiación de salida) Tj
+(Medición) Tj
+(Kerma en aire medido \(mGy\)) Tj
+(1) Tj
+(0,5) Tj
+(2) Tj
+(0,5) Tj
+(3) Tj
+(0,5) Tj
+(Promedio) Tj
+(0,5000) Tj
+(Desviación estándar \(mGy\)) Tj
+(0,0000) Tj
+(CV\(%\)) Tj
+(0,00 %) Tj
+(2.7.5. Análisis) Tj
+(Los) Tj
+(resultados) Tj
+(obtenidos) Tj
+(evidencian) Tj
+(que) Tj
+(el) Tj
+(rendimiento) Tj
+(del) Tj
+(tubo) Tj
+(de) Tj
+(rayos) Tj
+(X) Tj
+(presenta) Tj
+(valores) Tj
+(entre) Tj
+(50,0) Tj
+(y) Tj
+(50,0) Tj
+(µGy/mAs) Tj
+(para) Tj
+(los) Tj
+(diferentes) Tj
+(valores) Tj
+(de) Tj
+(carga) Tj
+(evaluados) Tj
+(a) Tj
+(80) Tj
+(kV,) Tj
+(lo) Tj
+(que) Tj
+(indica) Tj
+(un) Tj
+(comportamiento) Tj
+(consistente) Tj
+(del) Tj
+(sistema) Tj
+(de) Tj
+(generación) Tj
+(de) Tj
+(radiación.) Tj
+(La) Tj
+(repetibilidad) Tj
+(de) Tj
+(la) Tj
+(radiación) Tj
+(de) Tj
+(salida) Tj
+(presenta) Tj
+(un) Tj
+(coeficiente) Tj
+(de) Tj
+(variación) Tj
+(\(CV\)) Tj
+(de) Tj
+(0,00) Tj
+(%,) Tj
+(valor) Tj
+(inferior) Tj
+(al) Tj
+(límite) Tj
+(establecido.) Tj
+(Asimismo,) Tj
+(la) Tj
+(linealidad) Tj
+(del) Tj
+(rendimiento) Tj
+(con) Tj
+(respecto) Tj
+(al) Tj
+(mAs) Tj
+(presenta) Tj
+(una) Tj
+(desviación) Tj
+(máxima) Tj
+(de) Tj
+(0,00) Tj
+(%,) Tj
+(lo) Tj
+(que) Tj
+(indica) Tj
+(un) Tj
+(comportamiento) Tj
+(proporcional) Tj
+(entre) Tj
+(la) Tj
+(radiación) Tj
+(de) Tj
+(salida) Tj
+(y) Tj
+(la) Tj
+(carga) Tj
+(seleccionada.) Tj
+(En) Tj
+(conjunto,) Tj
+(los) Tj
+(resultados) Tj
+(indican) Tj
+(que) Tj
+(el) Tj
+(generador) Tj
+(de) Tj
+(rayos) Tj
+(X) Tj
+(presenta) Tj
+(un) Tj
+(comportamiento) Tj
+(estable,) Tj
+(reproducible) Tj
+(y) Tj
+(lineal bajo las condiciones de irradiación evaluadas.) Tj
+(2.7.6. Criterio de aceptación) Tj
+(El coeficiente de variación \(CV\) para exposiciones repetidas no debe exceder 5 %.) Tj
+(La desviación en la linealidad del rendimiento con respecto al mAs no debe exceder +/-10 %.) Tj
+(2.7.7. Evidencia gráfica) Tj
+(No se adjuntó evidencia gráfica del montaje experimental.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 14 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.7.8. Concepto) Tj
+(FAVORABLE) Tj
+(La) Tj
+(prueba) Tj
+(de) Tj
+(rendimiento) Tj
+(del) Tj
+(tubo) Tj
+(de) Tj
+(rayos) Tj
+(X,) Tj
+(repetibilidad) Tj
+(y) Tj
+(linealidad) Tj
+(se) Tj
+(considera) Tj
+(conforme,) Tj
+(ya) Tj
+(que) Tj
+(el) Tj
+(coeficiente) Tj
+(de) Tj
+(variación) Tj
+(obtenido) Tj
+(para) Tj
+(las) Tj
+(exposiciones) Tj
+(repetidas) Tj
+(y) Tj
+(las) Tj
+(desviaciones) Tj
+(observadas) Tj
+(en) Tj
+(la) Tj
+(linealidad) Tj
+(del) Tj
+(rendimiento) Tj
+(se) Tj
+(encuentran dentro de los criterios de aceptación establecidos.) Tj
+(2.7.9. Acciones Correctivas) Tj
+(No) Tj
+(se) Tj
+(requieren) Tj
+(acciones) Tj
+(correctivas.) Tj
+(Se) Tj
+(recomienda) Tj
+(mantener) Tj
+(las) Tj
+(condiciones) Tj
+(actuales) Tj
+(de) Tj
+(operación) Tj
+(del) Tj
+(equipo) Tj
+(y) Tj
+(continuar con el seguimiento periódico dentro del programa de control de calidad.) Tj
+(2.8 Determinación del factor de corrección del producto kerma-área \(PKA\)) Tj
+(2.8.1. Objetivo) Tj
+(Determinar el factor de corrección del sistema medidor de PKA.) Tj
+(2.8.2. Instrumentación) Tj
+(Analizador de rayos X RaySafe X2 con detector para radiodiagnóstico.) Tj
+(2.8.3. Metodología) Tj
+(Se) Tj
+(posicionó) Tj
+(el) Tj
+(detector) Tj
+(del) Tj
+(sistema) Tj
+(dosimétrico) Tj
+(en) Tj
+(el) Tj
+(centro) Tj
+(del) Tj
+(haz) Tj
+(de) Tj
+(radiación,) Tj
+(manteniendo) Tj
+(una) Tj
+(distancia) Tj
+(conocida) Tj
+(entre el foco del tubo de rayos X y el detector.) Tj
+(Se) Tj
+(realizó) Tj
+(una) Tj
+(exposición) Tj
+(con) Tj
+(parámetros) Tj
+(técnicos) Tj
+(representativos) Tj
+(de) Tj
+(la) Tj
+(práctica) Tj
+(clínica) Tj
+(y) Tj
+(se) Tj
+(registró) Tj
+(el) Tj
+(kerma) Tj
+(en) Tj
+(aire) Tj
+(mediante el sistema dosimétrico.) Tj
+(Posteriormente,) Tj
+(se) Tj
+(estimó) Tj
+(el) Tj
+(producto) Tj
+(kerma-área) Tj
+(\(PkA\)) Tj
+(multiplicando) Tj
+(el) Tj
+(kerma) Tj
+(en) Tj
+(aire) Tj
+(medido) Tj
+(por) Tj
+(el) Tj
+(área) Tj
+(del) Tj
+(campo) Tj
+(de) Tj
+(irradiación corregida a la distancia del detector.) Tj
+(Finalmente,) Tj
+(el) Tj
+(valor) Tj
+(obtenido) Tj
+(se) Tj
+(comparó) Tj
+(con) Tj
+(el) Tj
+(PkA) Tj
+(reportado) Tj
+(por) Tj
+(el) Tj
+(sistema) Tj
+(del) Tj
+(equipo,) Tj
+(calculando) Tj
+(el) Tj
+(factor) Tj
+(de) Tj
+(corrección del indicador de PkA.) Tj
+(2.8.4. Resultados) Tj
+(Sin datos registrados para esta prueba.) Tj
+(2.8.5. Criterio de aceptación) Tj
+(De) Tj
+(acuerdo) Tj
+(con) Tj
+(el) Tj
+(protocolo) Tj
+(IAEA-TECDOC-1958,) Tj
+(esta) Tj
+(prueba) Tj
+(tiene) Tj
+(como) Tj
+(objetivo) Tj
+(determinar) Tj
+(el) Tj
+(factor) Tj
+(de) Tj
+(corrección) Tj
+(del indicador de producto kerma-área \(PKA\) o DAP del equipo.) Tj
+(Por) Tj
+(lo) Tj
+(tanto,) Tj
+(no) Tj
+(se) Tj
+(establece) Tj
+(un) Tj
+(criterio) Tj
+(de) Tj
+(aceptación) Tj
+(ni) Tj
+(tolerancia) Tj
+(para) Tj
+(emitir) Tj
+(concepto) Tj
+(de) Tj
+(conformidad) Tj
+(o) Tj
+(no) Tj
+(conformidad.) Tj
+(El) Tj
+(resultado) Tj
+(de) Tj
+(esta) Tj
+(prueba) Tj
+(es) Tj
+(el) Tj
+(factor) Tj
+(de) Tj
+(corrección) Tj
+(obtenido,) Tj
+(el) Tj
+(cual) Tj
+(deberá) Tj
+(aplicarse) Tj
+(en) Tj
+(las) Tj
+(evaluaciones dosimétricas posteriores del equipo.) Tj
+(2.8.6. Evidencia gráfica) Tj
+(No se adjuntó evidencia gráfica del montaje experimental.) Tj
+(2.8.7. Concepto) Tj
+(REFERENCIA) Tj
+(La prueba no define tolerancias, debido a que es de carácter descriptivo y de referencia técnica.) Tj
+(2.8.8. Acciones Correctivas) Tj
+(No Aplica) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 15 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.9 Control de calidad del DDI/EI) Tj
+(2.9.1. Objetivo) Tj
+(Determinar) Tj
+(la) Tj
+(desviación) Tj
+(de) Tj
+(los) Tj
+(índices) Tj
+(de) Tj
+(dosis) Tj
+(para) Tj
+(DR) Tj
+(\(DDI:) Tj
+(detector) Tj
+(dose) Tj
+(index\)) Tj
+(y) Tj
+(en) Tj
+(los) Tj
+(índices) Tj
+(de) Tj
+(exposición) Tj
+(para) Tj
+(CR \(EI: exposure index\), respecto a sus valores base.) Tj
+(2.9.2. Instrumentación) Tj
+(Cassette CR, lámina de cobre 1 mm Cu, software de procesamiento de imagen.) Tj
+(2.9.3. Metodología) Tj
+(De) Tj
+(acuerdo) Tj
+(con) Tj
+(el) Tj
+(protocolo) Tj
+(IAEA-TECDOC-1958,) Tj
+(esta) Tj
+(prueba) Tj
+(consiste) Tj
+(en) Tj
+(registrar) Tj
+(el) Tj
+(valor) Tj
+(del) Tj
+(indicador) Tj
+(de) Tj
+(exposición) Tj
+(\(EI) Tj
+(o) Tj
+(DDI\)) Tj
+(del) Tj
+(sistema) Tj
+(bajo) Tj
+(condiciones) Tj
+(de) Tj
+(exposición) Tj
+(reproducibles) Tj
+(y) Tj
+(compararlo) Tj
+(con) Tj
+(el) Tj
+(valor) Tj
+(base) Tj
+(definido) Tj
+(por) Tj
+(el) Tj
+(fabricante o por el programa de control de calidad.) Tj
+(2.9.4. Resultados) Tj
+(Tabla 2.9.1. Resultado de la medición del indicador de exposición.) Tj
+(Tensión \(kVp\)) Tj
+(Carga \(mAs\)) Tj
+(EI) Tj
+(D.I.) Tj
+() Tj
+() Tj
+(300) Tj
+() Tj
+(2.9.5. Análisis) Tj
+(Los) Tj
+(valores) Tj
+(del) Tj
+(indicador) Tj
+(de) Tj
+(exposición) Tj
+(\(EI\)) Tj
+(y) Tj
+(de) Tj
+(la) Tj
+(desviación) Tj
+(del) Tj
+(indicador) Tj
+(\(D.I.\)) Tj
+(presentan) Tj
+(variaciones) Tj
+(dentro) Tj
+(del) Tj
+(rango) Tj
+(de) Tj
+(tolerancia) Tj
+(establecido) Tj
+(\(±) Tj
+(20) Tj
+(%\),) Tj
+(evidenciando) Tj
+(una) Tj
+(adecuada) Tj
+(consistencia) Tj
+(en) Tj
+(la) Tj
+(respuesta) Tj
+(del) Tj
+(sistema) Tj
+(de) Tj
+(adquisición de imagen bajo condiciones de exposición reproducibles.) Tj
+(Tabla 2.9.2. Análisis de los indicadores de exposición) Tj
+(Parámetro) Tj
+(Valor) Tj
+(Valor Base) Tj
+(Desviación \(%\)) Tj
+(Concepto) Tj
+(EI) Tj
+(300) Tj
+(300) Tj
+(0,0%) Tj
+(Conforme) Tj
+(D.I.) Tj
+() Tj
+() Tj
+() Tj
+() Tj
+(2.9.6. Criterio de aceptación) Tj
+(La desviación no debe exceder ± 20 % de los valores base.) Tj
+(Valores base de referencia) Tj
+(Tensión \(kVp\)) Tj
+(Carga \(mAs\)) Tj
+(EI) Tj
+(D.I.) Tj
+() Tj
+() Tj
+(300) Tj
+() Tj
+(2.9.7. Evidencia gráfica) Tj
+(No se adjuntó evidencia gráfica del montaje experimental.) Tj
+(2.9.8. Concepto) Tj
+(FAVORABLE) Tj
+(Los) Tj
+(indicadores) Tj
+(de) Tj
+(exposición) Tj
+(evaluados) Tj
+(cumplen) Tj
+(con) Tj
+(el) Tj
+(criterio) Tj
+(de) Tj
+(aceptación) Tj
+(establecido,) Tj
+(presentando) Tj
+(desviaciones) Tj
+(dentro del límite del ± 20 % respecto a los valores base.) Tj
+(2.9.9. Acciones Correctivas) Tj
+(No) Tj
+(se) Tj
+(requieren) Tj
+(acciones) Tj
+(correctivas.) Tj
+(Se) Tj
+(recomienda) Tj
+(mantener) Tj
+(las) Tj
+(condiciones) Tj
+(actuales) Tj
+(de) Tj
+(operación) Tj
+(del) Tj
+(equipo) Tj
+(y) Tj
+(continuar con el seguimiento periódico dentro del programa de control de calidad.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 16 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.10 Repetibilidad del DDI/EI) Tj
+(2.10.1. Objetivo) Tj
+(Determinar) Tj
+(la) Tj
+(desviación) Tj
+(de) Tj
+(los) Tj
+(índices) Tj
+(de) Tj
+(dosis) Tj
+(para) Tj
+(DR) Tj
+(\(DDI:) Tj
+(detector) Tj
+(dose) Tj
+(index\)) Tj
+(y) Tj
+(en) Tj
+(los) Tj
+(índices) Tj
+(de) Tj
+(exposición) Tj
+(para) Tj
+(CR \(EI: exposure index\), respecto a sus valores base.) Tj
+(2.10.2. Instrumentación) Tj
+(Cassette CR, lámina de cobre 1 mm Cu, software de procesamiento de imagen.) Tj
+(2.10.3. Metodología) Tj
+(De) Tj
+(acuerdo) Tj
+(con) Tj
+(el) Tj
+(protocolo) Tj
+(IAEA-TECDOC-1958,) Tj
+(la) Tj
+(repetibilidad) Tj
+(del) Tj
+(indicador) Tj
+(de) Tj
+(exposición) Tj
+(se) Tj
+(evalúa) Tj
+(realizando) Tj
+(varias) Tj
+(exposiciones) Tj
+(consecutivas) Tj
+(bajo) Tj
+(las) Tj
+(mismas) Tj
+(condiciones) Tj
+(de) Tj
+(irradiación) Tj
+(y) Tj
+(registrando) Tj
+(el) Tj
+(valor) Tj
+(del) Tj
+(indicador) Tj
+(de) Tj
+(exposición \(DDI o EI\) reportado por el sistema.) Tj
+(2.10.4. Resultados) Tj
+(Tabla 2.10.1. Análisis de la repetibilidad del indicador de exposición.) Tj
+(Parámetro) Tj
+(Valor Promedio) Tj
+(Desviación estándar) Tj
+(CV \(%\)) Tj
+(Concepto) Tj
+(EI) Tj
+(305,0) Tj
+(5,00) Tj
+(1,6) Tj
+(Conforme) Tj
+(D.I.) Tj
+() Tj
+() Tj
+() Tj
+() Tj
+(2.10.5. Análisis) Tj
+(Los) Tj
+(valores) Tj
+(del) Tj
+(indicador) Tj
+(de) Tj
+(exposición) Tj
+(presentan) Tj
+(baja) Tj
+(dispersión) Tj
+(bajo) Tj
+(condiciones) Tj
+(de) Tj
+(exposición) Tj
+(reproducibles.) Tj
+(Los) Tj
+(coeficientes) Tj
+(de) Tj
+(variación) Tj
+(obtenidos) Tj
+(se) Tj
+(encuentran) Tj
+(dentro) Tj
+(del) Tj
+(criterio) Tj
+(de) Tj
+(aceptación) Tj
+(establecido,) Tj
+(evidenciando) Tj
+(una) Tj
+(adecuada repetibilidad del sistema de adquisición de imagen.) Tj
+(2.10.6. Criterio de aceptación) Tj
+(El valor del coeficiente de variación debe ser <= 20 %.) Tj
+(2.10.7. Evidencia gráfica) Tj
+(No se adjuntó evidencia gráfica del montaje experimental.) Tj
+(2.10.8. Concepto) Tj
+(FAVORABLE) Tj
+(El) Tj
+(sistema) Tj
+(presenta) Tj
+(adecuada) Tj
+(repetibilidad) Tj
+(del) Tj
+(indicador) Tj
+(de) Tj
+(exposición) Tj
+(bajo) Tj
+(condiciones) Tj
+(de) Tj
+(irradiación) Tj
+(reproducibles,) Tj
+(con un coeficiente de variación dentro del límite del 20 %.) Tj
+(2.10.9. Acciones Correctivas) Tj
+(No) Tj
+(se) Tj
+(requieren) Tj
+(acciones) Tj
+(correctivas.) Tj
+(Se) Tj
+(recomienda) Tj
+(mantener) Tj
+(las) Tj
+(condiciones) Tj
+(actuales) Tj
+(de) Tj
+(operación) Tj
+(del) Tj
+(equipo) Tj
+(y) Tj
+(continuar con el seguimiento periódico dentro del programa de control de calidad.) Tj
+(2.11 Uniformidad y artefactos del detector) Tj
+(2.11.1. Objetivo) Tj
+(Evaluar) Tj
+(e) Tj
+(identificar) Tj
+(la) Tj
+(fuente) Tj
+(de) Tj
+(los) Tj
+(artefactos) Tj
+(visualizados) Tj
+(en) Tj
+(las) Tj
+(imágenes) Tj
+(radiográficas) Tj
+(digitales.) Tj
+(Verificar) Tj
+(la) Tj
+(uniformidad de la imagen.) Tj
+(2.11.2. Instrumentación) Tj
+(Detector de imagen CR o DR, lámina de cobre 1 mm Cu, software de procesamiento de imagen.) Tj
+(2.11.3. Metodología) Tj
+(La) Tj
+(evaluación) Tj
+(de) Tj
+(uniformidad) Tj
+(del) Tj
+(detector) Tj
+(se) Tj
+(realizó) Tj
+(siguiendo) Tj
+(el) Tj
+(procedimiento) Tj
+(descrito) Tj
+(en) Tj
+(el) Tj
+(IAEA-TECDOC-1958,) Tj
+(obteniendo) Tj
+(imágenes) Tj
+(uniformes) Tj
+(del) Tj
+(detector) Tj
+(mediante) Tj
+(la) Tj
+(interposición) Tj
+(de) Tj
+(una) Tj
+(lámina) Tj
+(de) Tj
+(cobre) Tj
+(y) Tj
+(registrando) Tj
+(el) Tj
+(valor) Tj
+(medio) Tj
+(de) Tj
+(píxel) Tj
+(en) Tj
+(diferentes) Tj
+(regiones) Tj
+(de) Tj
+(interés) Tj
+(\(ROI\)) Tj
+(distribuidas) Tj
+(en) Tj
+(la) Tj
+(imagen.) Tj
+(Adicionalmente,) Tj
+(se) Tj
+(realizó) Tj
+(inspección) Tj
+(visual para identificar la presencia de píxeles defectuosos o artefactos.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 17 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.11.4. Resultados) Tj
+(Se) Tj
+(obtuvieron) Tj
+(imágenes) Tj
+(uniformes) Tj
+(con) Tj
+(el) Tj
+(detector) Tj
+(orientado) Tj
+(en) Tj
+(las) Tj
+(direcciones) Tj
+(ánodocátodo) Tj
+(\(AC,) Tj
+(posición) Tj
+(inicial\)) Tj
+(y) Tj
+(cátodoánodo) Tj
+(\(CA,) Tj
+(rotación) Tj
+(de) Tj
+(180°\).) Tj
+(En) Tj
+(cada) Tj
+(imagen) Tj
+(se) Tj
+(evaluaron) Tj
+(cinco) Tj
+(regiones) Tj
+(de) Tj
+(interés) Tj
+(\(ROI\)) Tj
+(distribuidas) Tj
+(sobre) Tj
+(el detector.) Tj
+(Tabla 2.11.1. Orientación AC 0° 1) Tj
+(ROI) Tj
+(VMP) Tj
+(Desviación) Tj
+(Uniformidad \(%\)) Tj
+(ROI 1 \(central\)) Tj
+(100,00) Tj
+() Tj
+() Tj
+(ROI 2) Tj
+(102,00) Tj
+() Tj
+(2,00 %) Tj
+(ROI 3) Tj
+(99,00) Tj
+() Tj
+(1,00 %) Tj
+(ROI 4) Tj
+(101,00) Tj
+() Tj
+(1,00 %) Tj
+(ROI 5) Tj
+(100,00) Tj
+() Tj
+(0,00 %) Tj
+(Tabla 2.11.2. Orientación CA 180° 1) Tj
+(ROI) Tj
+(VMP) Tj
+(Desviación) Tj
+(Uniformidad \(%\)) Tj
+(ROI 1 \(central\)) Tj
+() Tj
+() Tj
+() Tj
+(ROI 2) Tj
+() Tj
+() Tj
+() Tj
+(ROI 3) Tj
+() Tj
+() Tj
+() Tj
+(ROI 4) Tj
+() Tj
+() Tj
+() Tj
+(ROI 5) Tj
+() Tj
+() Tj
+() Tj
+(2.11.5. Análisis) Tj
+(En) Tj
+(la) Tj
+(evaluación) Tj
+(de) Tj
+(uniformidad) Tj
+(y) Tj
+(artefactos) Tj
+(del) Tj
+(detector) Tj
+(no) Tj
+(se) Tj
+(evidencian) Tj
+(píxeles) Tj
+(defectuosos) Tj
+(en) Tj
+(el) Tj
+(detector) Tj
+(ni) Tj
+(artefactos) Tj
+(en) Tj
+(la) Tj
+(imagen.) Tj
+(El) Tj
+(valor) Tj
+(máximo) Tj
+(de) Tj
+(desviación) Tj
+(de) Tj
+(uniformidad) Tj
+(obtenido) Tj
+(fue) Tj
+(de) Tj
+(2,00) Tj
+(%,) Tj
+(el) Tj
+(cual) Tj
+(se) Tj
+(encuentra) Tj
+(dentro de la tolerancia establecida de 10 %. En consecuencia, la prueba cumple con el criterio de aceptación.) Tj
+(2.11.6. Criterio de aceptación) Tj
+(La) Tj
+(imagen) Tj
+(uniforme) Tj
+(obtenida) Tj
+(debe) Tj
+(presentar) Tj
+(una) Tj
+(respuesta) Tj
+(homogénea) Tj
+(del) Tj
+(detector) Tj
+(y) Tj
+(no) Tj
+(evidenciar) Tj
+(píxeles) Tj
+(defectuosos) Tj
+(ni) Tj
+(artefactos) Tj
+(que) Tj
+(afecten) Tj
+(la) Tj
+(calidad) Tj
+(de) Tj
+(la) Tj
+(imagen.) Tj
+(La) Tj
+(variación) Tj
+(de) Tj
+(uniformidad) Tj
+(del) Tj
+(detector,) Tj
+(calculada) Tj
+(a) Tj
+(partir de los valores máximos y mínimos de señal registrados en las regiones de interés, no debe exceder el 10 %.) Tj
+(2.11.7. Evidencia gráfica) Tj
+(No se adjuntaron imágenes DICOM de la prueba de uniformidad.) Tj
+(2.11.8. Concepto) Tj
+(FAVORABLE) Tj
+(El) Tj
+(detector) Tj
+(no) Tj
+(presenta) Tj
+(píxeles) Tj
+(defectuosos) Tj
+(ni) Tj
+(artefactos) Tj
+(y) Tj
+(el) Tj
+(valor) Tj
+(de) Tj
+(uniformidad) Tj
+(se) Tj
+(encuentra) Tj
+(dentro) Tj
+(de) Tj
+(la) Tj
+(tolerancia) Tj
+(establecida.) Tj
+(2.11.9. Acciones Correctivas) Tj
+(No se requieren acciones correctivas. Se recomienda continuar con el programa de control de calidad establecido.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 18 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.12 Resolución espacial de alto contraste) Tj
+(2.12.1. Objetivo) Tj
+(Evaluar) Tj
+(la) Tj
+(resolución) Tj
+(espacial) Tj
+(del) Tj
+(sistema) Tj
+(a) Tj
+(partir) Tj
+(de) Tj
+(la) Tj
+(medición) Tj
+(de) Tj
+(los) Tj
+(grupos) Tj
+(de) Tj
+(pares) Tj
+(de) Tj
+(líneas) Tj
+(por) Tj
+(milímetro) Tj
+(\(pl/mm\)) Tj
+(visibles en la imagen.) Tj
+(2.12.2. Instrumentación) Tj
+(Objeto) Tj
+(de) Tj
+(prueba) Tj
+(para) Tj
+(resolución) Tj
+(espacial) Tj
+(de) Tj
+(alto) Tj
+(contraste) Tj
+(\(patrón) Tj
+(de) Tj
+(pares) Tj
+(de) Tj
+(líneas\),) Tj
+(detector) Tj
+(de) Tj
+(imagen) Tj
+(del) Tj
+(sistema) Tj
+(evaluado \(CR o DR\) y software de visualización y procesamiento de imágenes del sistema radiográfico.) Tj
+(2.12.3. Metodología) Tj
+(Se) Tj
+(posicionó) Tj
+(el) Tj
+(objeto) Tj
+(de) Tj
+(prueba) Tj
+(para) Tj
+(resolución) Tj
+(espacial) Tj
+(sobre) Tj
+(el) Tj
+(receptor) Tj
+(de) Tj
+(imagen,) Tj
+(asegurando) Tj
+(su) Tj
+(correcta) Tj
+(alineación) Tj
+(45°) Tj
+(con) Tj
+(el) Tj
+(centro) Tj
+(del) Tj
+(haz) Tj
+(de) Tj
+(radiación.) Tj
+(Posteriormente) Tj
+(se) Tj
+(realizó) Tj
+(una) Tj
+(exposición) Tj
+(radiográfica) Tj
+(utilizando) Tj
+(parámetros técnicos representativos de la práctica clínica habitual del equipo evaluado.) Tj
+(La) Tj
+(imagen) Tj
+(obtenida) Tj
+(fue) Tj
+(analizada) Tj
+(visualmente) Tj
+(mediante) Tj
+(el) Tj
+(software) Tj
+(de) Tj
+(visualización) Tj
+(del) Tj
+(sistema,) Tj
+(identificando) Tj
+(el) Tj
+(grupo) Tj
+(de) Tj
+(pares) Tj
+(de) Tj
+(líneas) Tj
+(por) Tj
+(milímetro) Tj
+(\(pl/mm\)) Tj
+(que) Tj
+(pueden) Tj
+(distinguirse) Tj
+(claramente) Tj
+(en) Tj
+(la) Tj
+(imagen) Tj
+(radiográfica.) Tj
+(La) Tj
+(evaluación) Tj
+(se) Tj
+(realizó) Tj
+(de) Tj
+(acuerdo) Tj
+(con) Tj
+(los) Tj
+(criterios) Tj
+(establecidos) Tj
+(en) Tj
+(el) Tj
+(protocolo) Tj
+(IAEA-TECDOC-1958,) Tj
+(determinando) Tj
+(el) Tj
+(valor) Tj
+(máximo) Tj
+(de resolución espacial reproducible por el sistema.) Tj
+(2.12.4. Resultados) Tj
+(La prueba se llevó a cabo bajo las siguientes condiciones de medición:) Tj
+(Distancia foco-receptor, SID \(cm\):) Tj
+() Tj
+(Tensión \(kVp\):) Tj
+() Tj
+(Se registró el grupo máximo de pares de líneas por milímetro visible de forma distinguible en la imagen obtenida.) Tj
+(Parámetro) Tj
+(Valor) Tj
+(Cantidad de pares de líneas visibles \(pl/mm\)) Tj
+(3,1 pl/mm) Tj
+(2.12.5. Análisis) Tj
+(El) Tj
+(valor) Tj
+(de) Tj
+(resolución) Tj
+(espacial) Tj
+(obtenido) Tj
+(fue) Tj
+(comparado) Tj
+(con) Tj
+(el) Tj
+(criterio) Tj
+(de) Tj
+(aceptación) Tj
+(establecido) Tj
+(en) Tj
+(el) Tj
+(protocolo) Tj
+(de) Tj
+(control de calidad aplicable.) Tj
+(Se) Tj
+(observa) Tj
+(que) Tj
+(la) Tj
+(resolución) Tj
+(espacial) Tj
+(observada) Tj
+(corresponde) Tj
+(a) Tj
+(un) Tj
+(valor) Tj
+(que) Tj
+(se) Tj
+(encuentra) Tj
+(por) Tj
+(encima) Tj
+(del) Tj
+(mínimo) Tj
+(requerido.) Tj
+(2.12.6. Criterio de aceptación) Tj
+(La resolución espacial del sistema debe ser mayor o igual a 2,4 pl/mm.) Tj
+(2.12.7. Evidencia gráfica) Tj
+(No se adjuntó evidencia gráfica del patrón de resolución.) Tj
+(2.12.8. Concepto) Tj
+(FAVORABLE) Tj
+(El valor medido de la resolución espacial cumple con el criterio de aceptación establecido.) Tj
+(2.12.9. Acciones Correctivas) Tj
+(No se requieren acciones correctivas. Se recomienda continuar con el programa de control de calidad establecido.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 19 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.13 Umbral de sensibilidad a bajo contraste) Tj
+(2.13.1. Objetivo) Tj
+(Evaluar la sensibilidad del sistema para objetos de bajo contraste.) Tj
+(2.13.2. Instrumentación) Tj
+(Objeto) Tj
+(de) Tj
+(prueba) Tj
+(para) Tj
+(resolución) Tj
+(espacial) Tj
+(de) Tj
+(bajo) Tj
+(contraste) Tj
+(\(patrón) Tj
+(de) Tj
+(pares) Tj
+(de) Tj
+(líneas\),) Tj
+(detector) Tj
+(de) Tj
+(imagen) Tj
+(del) Tj
+(sistema) Tj
+(evaluado \(CR o DR\) y software de visualización y procesamiento de imágenes del sistema radiográfico.) Tj
+(2.13.3. Metodología) Tj
+(La) Tj
+(prueba) Tj
+(se) Tj
+(realizó) Tj
+(conforme) Tj
+(al) Tj
+(procedimiento) Tj
+(descrito) Tj
+(en) Tj
+(el) Tj
+(IAEA-TECDOC-1958,) Tj
+(utilizando) Tj
+(el) Tj
+(módulo) Tj
+(de) Tj
+(bajo) Tj
+(contraste) Tj
+(del) Tj
+(fantoma) Tj
+(correspondiente.) Tj
+(Se) Tj
+(adquirió) Tj
+(la) Tj
+(imagen) Tj
+(bajo) Tj
+(condiciones) Tj
+(representativas) Tj
+(de) Tj
+(operación) Tj
+(y) Tj
+(se) Tj
+(evaluó) Tj
+(visualmente la cantidad de detalles de bajo contraste visibles en la imagen.) Tj
+(2.13.4. Resultados) Tj
+(La prueba se llevó a cabo bajo las siguientes condiciones de medición:) Tj
+(Distancia foco-receptor, SID \(cm\):) Tj
+() Tj
+(Tensión \(kVp\):) Tj
+() Tj
+(Tabla 2.13.1. Evaluación del umbral de sensibilidad a bajo contraste) Tj
+(% Contraste) Tj
+(9,4 %) Tj
+(8,0 %) Tj
+(5,6 %) Tj
+(4,0 %) Tj
+(2,8 %) Tj
+(1,8 %) Tj
+(1,3 %) Tj
+(0,9 %) Tj
+(¿Visible?) Tj
+(SI) Tj
+(SI) Tj
+(SI) Tj
+(SI) Tj
+(NO) Tj
+(NO) Tj
+(NO) Tj
+(NO) Tj
+(2.13.5. Análisis) Tj
+(Se observa una cantidad de masas igual o superior a la requerida por el sistema.) Tj
+(2.13.6. Criterio de aceptación) Tj
+(Debe observarse una cantidad igual o mayor a tres masas o tener un porcentaje de contraste inferior a 4 %.) Tj
+(2.13.7. Evidencia gráfica) Tj
+(No se adjuntó evidencia gráfica del patrón de bajo contraste.) Tj
+(2.13.8. Concepto) Tj
+(FAVORABLE) Tj
+(El sistema cuenta con el umbral de sensibilidad suficiente para el contexto de la práctica clínica.) Tj
+(2.13.9. Acciones Correctivas) Tj
+(No se requieren acciones correctivas. Se recomienda continuar con el programa de control de calidad establecido.) Tj
+(2.14 Integridad y limpieza de cassettes y pantallas IP) Tj
+(2.14.1. Objetivo) Tj
+(Verificar) Tj
+(la) Tj
+(integridad,) Tj
+(limpieza) Tj
+(y) Tj
+(la) Tj
+(ausencia) Tj
+(de) Tj
+(otros) Tj
+(defectos) Tj
+(en) Tj
+(los) Tj
+(cassettes) Tj
+(y) Tj
+(pantallas) Tj
+(de) Tj
+(fósforo) Tj
+(fotoestimulable) Tj
+(\(IP) Tj
+(CR\).) Tj
+(2.14.2. Instrumentación) Tj
+(Cassettes y paño antimotas.) Tj
+(2.14.3. Metodología) Tj
+(La) Tj
+(verificación) Tj
+(de) Tj
+(integridad) Tj
+(y) Tj
+(limpieza) Tj
+(de) Tj
+(los) Tj
+(cassettes) Tj
+(y) Tj
+(pantallas) Tj
+(IP) Tj
+(se) Tj
+(realizó) Tj
+(siguiendo) Tj
+(el) Tj
+(procedimiento) Tj
+(descrito) Tj
+(en) Tj
+(el) Tj
+(IAEA-TECDOC-1958,) Tj
+(mediante) Tj
+(inspección) Tj
+(visual) Tj
+(de) Tj
+(los) Tj
+(cassettes) Tj
+(y) Tj
+(de) Tj
+(las) Tj
+(pantallas) Tj
+(de) Tj
+(fósforo) Tj
+(fotoestimulable) Tj
+(\(IP\).) Tj
+(Durante) Tj
+(la) Tj
+(inspección) Tj
+(se) Tj
+(verificó) Tj
+(la) Tj
+(correcta) Tj
+(identificación) Tj
+(de) Tj
+(las) Tj
+(IP) Tj
+(CR) Tj
+(y) Tj
+(de) Tj
+(los) Tj
+(cassettes,) Tj
+(se) Tj
+(examinaron) Tj
+(posibles) Tj
+(defectos) Tj
+(externos,) Tj
+(así) Tj
+(como) Tj
+(la) Tj
+(presencia) Tj
+(de) Tj
+(polvo) Tj
+(o) Tj
+(rayaduras) Tj
+(en) Tj
+(las) Tj
+(pantallas.) Tj
+(En) Tj
+(caso) Tj
+(necesario,) Tj
+(las) Tj
+(pantallas) Tj
+(se) Tj
+(limpiaron siguiendo las recomendaciones del fabricante.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 20 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.14.4. Resultados) Tj
+(N°) Tj
+(Serie) Tj
+(Integridad) Tj
+T* (externa) Tj
+(Estado) Tj
+T* (interno IP) Tj
+(Polvo /) Tj
+T* (suciedad) Tj
+(Rayones /) Tj
+T* (defectos) Tj
+(Limpieza) Tj
+T* (realizada) Tj
+(Concepto) Tj
+(1) Tj
+() Tj
+() Tj
+() Tj
+() Tj
+() Tj
+() Tj
+(Conforme) Tj
+(2.14.5. Análisis) Tj
+(La) Tj
+(inspección) Tj
+(visual) Tj
+(realizada) Tj
+(a) Tj
+(los) Tj
+(1) Tj
+(cassette) Tj
+(y) Tj
+(pantalla) Tj
+(IP) Tj
+(evaluado) Tj
+(no) Tj
+(evidenció) Tj
+(defectos) Tj
+(externos,) Tj
+(presencia) Tj
+(de) Tj
+(polvo) Tj
+(ni) Tj
+(rayaduras) Tj
+(que) Tj
+(pudieran) Tj
+(afectar) Tj
+(la) Tj
+(calidad) Tj
+(de) Tj
+(la) Tj
+(imagen.) Tj
+(Todos) Tj
+(los) Tj
+(cassettes) Tj
+(inspeccionados) Tj
+(cumplen) Tj
+(con) Tj
+(el) Tj
+(criterio de aceptación.) Tj
+(2.14.6. Criterio de aceptación) Tj
+(Los) Tj
+(cassettes) Tj
+(y) Tj
+(pantallas) Tj
+(IP) Tj
+(no) Tj
+(deben) Tj
+(presentar) Tj
+(defectos) Tj
+(externos,) Tj
+(polvo) Tj
+(ni) Tj
+(rayaduras) Tj
+(que) Tj
+(puedan) Tj
+(generar) Tj
+(artefactos) Tj
+(en la imagen radiográfica.) Tj
+(2.14.7. Concepto) Tj
+(FAVORABLE) Tj
+(La) Tj
+(inspección) Tj
+(de) Tj
+(cassettes) Tj
+(y) Tj
+(pantallas) Tj
+(IP) Tj
+(no) Tj
+(evidenció) Tj
+(defectos) Tj
+(externos,) Tj
+(presencia) Tj
+(de) Tj
+(polvo) Tj
+(ni) Tj
+(rayaduras.) Tj
+(Todos) Tj
+(los) Tj
+(elementos inspeccionados se encuentran en condiciones adecuadas para la práctica clínica.) Tj
+(2.14.8. Acciones Correctivas) Tj
+(No se requieren acciones correctivas. Se recomienda continuar con el programa de control de calidad establecido.) Tj
+(2.15 Uniformidad de sensibilidad de pantallas IP CR) Tj
+(2.15.1. Objetivo) Tj
+(Verificar la uniformidad de la sensibilidad de las pantallas IP CR.) Tj
+(2.15.2. Instrumentación) Tj
+(Pantallas IP CR, cassette correspondiente y sistema de lectura CR.) Tj
+(2.15.3. Metodología) Tj
+(La) Tj
+(evaluación) Tj
+(de) Tj
+(la) Tj
+(uniformidad) Tj
+(de) Tj
+(sensibilidad) Tj
+(de) Tj
+(las) Tj
+(pantallas) Tj
+(IP) Tj
+(se) Tj
+(realizó) Tj
+(conforme) Tj
+(al) Tj
+(procedimiento) Tj
+(descrito) Tj
+(en) Tj
+(el) Tj
+(IAEA-TECDOC-1958,) Tj
+(mediante) Tj
+(la) Tj
+(adquisición) Tj
+(de) Tj
+(imágenes) Tj
+(uniformes) Tj
+(y) Tj
+(el) Tj
+(análisis) Tj
+(de) Tj
+(la) Tj
+(respuesta) Tj
+(de) Tj
+(la) Tj
+(pantalla) Tj
+(en) Tj
+(diferentes regiones de la imagen.) Tj
+(2.15.4. Resultados) Tj
+(N°) Tj
+(Serie cassette) Tj
+(mAs) Tj
+(EI) Tj
+(D.I.) Tj
+(TEI) Tj
+(1) Tj
+() Tj
+() Tj
+(200) Tj
+() Tj
+() Tj
+(2) Tj
+() Tj
+() Tj
+(205) Tj
+() Tj
+() Tj
+(2.15.5. Análisis) Tj
+(El) Tj
+(análisis) Tj
+(de) Tj
+(uniformidad) Tj
+(de) Tj
+(sensibilidad) Tj
+(entre) Tj
+(las) Tj
+(pantallas) Tj
+(IP) Tj
+(evaluadas) Tj
+(arrojó) Tj
+(un) Tj
+(índice) Tj
+(de) Tj
+(exposición) Tj
+(promedio) Tj
+(de) Tj
+(202,5) Tj
+(\(desviación) Tj
+(estándar:) Tj
+(3,5\),) Tj
+(con) Tj
+(un) Tj
+(coeficiente) Tj
+(de) Tj
+(variación) Tj
+(de) Tj
+(1,7) Tj
+(%.) Tj
+(El) Tj
+(valor) Tj
+(obtenido) Tj
+(se) Tj
+(encuentra) Tj
+(dentro) Tj
+(del) Tj
+(criterio de aceptación establecido \(CV <= 10 %\), por lo que la prueba cumple con los requisitos de uniformidad.) Tj
+(2.15.6. Criterio de aceptación) Tj
+(El coeficiente de variación \(CV\) del índice de exposición \(EI\) entre pantallas IP no debe exceder el 10 %.) Tj
+(2.15.7. Concepto) Tj
+(FAVORABLE) Tj
+(El) Tj
+(coeficiente) Tj
+(de) Tj
+(variación) Tj
+(del) Tj
+(índice) Tj
+(de) Tj
+(exposición) Tj
+(entre) Tj
+(pantallas) Tj
+(IP) Tj
+(fue) Tj
+(de) Tj
+(1,7) Tj
+(%,) Tj
+(dentro) Tj
+(del) Tj
+(criterio) Tj
+(de) Tj
+(aceptación) Tj
+(establecido.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 21 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.15.8. Acciones Correctivas) Tj
+(No se requieren acciones correctivas. Se recomienda continuar con el programa de control de calidad establecido.) Tj
+(2.16 Función de transferencia de modulación \(MTF\)) Tj
+(2.16.1. Objetivo) Tj
+(Evaluar) Tj
+(la) Tj
+(eficiencia) Tj
+(con) Tj
+(la) Tj
+(cual) Tj
+(las) Tj
+(variaciones) Tj
+(de) Tj
+(contraste/señal) Tj
+(son) Tj
+(observadas) Tj
+(por) Tj
+(el) Tj
+(sistema) Tj
+(de) Tj
+(imagen) Tj
+(para) Tj
+(diferentes frecuencias espaciales, o pares de líneas, en equipos CR y DR.) Tj
+(2.16.2. Instrumentación) Tj
+(Fantoma) Tj
+(o) Tj
+(patrón) Tj
+(de) Tj
+(resolución) Tj
+(espacial) Tj
+(adecuado) Tj
+(para) Tj
+(la) Tj
+(determinación) Tj
+(de) Tj
+(la) Tj
+(MTF) Tj
+(y) Tj
+(sistema) Tj
+(de) Tj
+(radiografía) Tj
+(digital) Tj
+(\(DR) Tj
+(o CR\).) Tj
+(2.16.3. Metodología) Tj
+(La) Tj
+(evaluación) Tj
+(de) Tj
+(la) Tj
+(función) Tj
+(de) Tj
+(transferencia) Tj
+(de) Tj
+(modulación) Tj
+(se) Tj
+(realizó) Tj
+(conforme) Tj
+(al) Tj
+(procedimiento) Tj
+(descrito) Tj
+(en) Tj
+(el) Tj
+(IAEA-TECDOC-1958,) Tj
+(adquiriendo) Tj
+(una) Tj
+(imagen) Tj
+(del) Tj
+(patrón) Tj
+(de) Tj
+(resolución) Tj
+(espacial) Tj
+(bajo) Tj
+(condiciones) Tj
+(representativas) Tj
+(de) Tj
+(operación del sistema.) Tj
+(La) Tj
+(imagen) Tj
+(obtenida) Tj
+(fue) Tj
+(analizada) Tj
+(mediante) Tj
+(software) Tj
+(de) Tj
+(procesamiento) Tj
+(de) Tj
+(imagen) Tj
+(para) Tj
+(determinar) Tj
+(la) Tj
+(respuesta) Tj
+(del) Tj
+(sistema a diferentes frecuencias espaciales.) Tj
+(2.16.4. Resultados) Tj
+(La) Tj
+(prueba) Tj
+(se) Tj
+(llevó) Tj
+(a) Tj
+(cabo) Tj
+(bajo) Tj
+(las) Tj
+(siguientes) Tj
+(condiciones) Tj
+(de) Tj
+(medición:) Tj
+(distancia) Tj
+(foco-sensor) Tj
+(,) Tj
+(tensión) Tj
+(de) Tj
+(referencia) Tj
+(, tamaño de píxel  y frecuencia de Nyquist .) Tj
+(Dirección) Tj
+(MTF50 \(lp/mm\)) Tj
+(MTF20 \(lp/mm\)) Tj
+(Horizontal) Tj
+(1,5) Tj
+() Tj
+(Vertical) Tj
+() Tj
+() Tj
+(2.16.5. Análisis) Tj
+(Las) Tj
+(curvas) Tj
+(de) Tj
+(MTF) Tj
+(obtenidas) Tj
+(presentan) Tj
+(un) Tj
+(comportamiento) Tj
+(decreciente) Tj
+(con) Tj
+(el) Tj
+(aumento) Tj
+(de) Tj
+(la) Tj
+(frecuencia) Tj
+(espacial,) Tj
+(lo) Tj
+(cual es característico de los sistemas de radiografía digital.) Tj
+(Las) Tj
+(frecuencias) Tj
+(espaciales) Tj
+(correspondientes) Tj
+(a) Tj
+(MTF50) Tj
+(y) Tj
+(MTF20) Tj
+(permiten) Tj
+(caracterizar) Tj
+(la) Tj
+(capacidad) Tj
+(del) Tj
+(detector) Tj
+(para) Tj
+(reproducir detalles espaciales en las direcciones horizontal y vertical.) Tj
+(Los valores obtenidos son consistentes con el desempeño esperado para detectores digitales de radiografía general.) Tj
+(2.16.6. Criterio de aceptación) Tj
+(Las variaciones del valor de la MTF en el tiempo no deben superar el 10 % respecto al valor de referencia inicial.) Tj
+(Valores base de referencia) Tj
+(Dirección) Tj
+(MTF50 \(lp/mm\)) Tj
+(MTF20 \(lp/mm\)) Tj
+(Horizontal) Tj
+(1) Tj
+() Tj
+(Vertical) Tj
+() Tj
+() Tj
+(2.16.7. Evidencia gráfica) Tj
+(No se adjuntó evidencia gráfica para el análisis MTF.) Tj
+(2.16.8. Concepto) Tj
+(NO FAVORABLE) Tj
+(Los) Tj
+(valores) Tj
+(de) Tj
+(MTF) Tj
+(obtenidos) Tj
+(presentan) Tj
+(variaciones) Tj
+(superiores) Tj
+(al) Tj
+(10) Tj
+(%) Tj
+(respecto) Tj
+(a) Tj
+(los) Tj
+(valores) Tj
+(de) Tj
+(referencia,) Tj
+(lo) Tj
+(que) Tj
+(podría indicar una degradación en la capacidad del sistema para reproducir detalles espaciales.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 22 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.16.9. Acciones Correctivas) Tj
+(Se) Tj
+(recomienda) Tj
+(verificar) Tj
+(las) Tj
+(condiciones) Tj
+(del) Tj
+(detector) Tj
+(y) Tj
+(del) Tj
+(sistema) Tj
+(de) Tj
+(procesamiento) Tj
+(de) Tj
+(imagen,) Tj
+(y) Tj
+(repetir) Tj
+(la) Tj
+(prueba) Tj
+(para) Tj
+(confirmar los resultados obtenidos.) Tj
+(2.17 Sensibilidad del control automático de exposición \(CAE\)) Tj
+(2.17.1. Objetivo) Tj
+(Verificar la sensibilidad del control automático de exposición.) Tj
+(2.17.2. Instrumentación) Tj
+(Sistema) Tj
+(dosimétrico) Tj
+(calibrado) Tj
+(para) Tj
+(medición) Tj
+(de) Tj
+(kerma) Tj
+(en) Tj
+(aire) Tj
+(o) Tj
+(detector) Tj
+(digital) Tj
+(del) Tj
+(sistema) Tj
+(de) Tj
+(imagen,) Tj
+(material) Tj
+(atenuador y cinta métrica.) Tj
+(2.17.3. Metodología) Tj
+(NO APLICA. Dado que el sistema evaluado NO cuenta con control automático de exposición.) Tj
+(2.17.4. Resultados) Tj
+(No aplica.) Tj
+(2.17.5. Análisis) Tj
+(No aplica.) Tj
+(2.17.6. Criterio de aceptación) Tj
+(No aplica.) Tj
+(2.17.7. Evidencia gráfica) Tj
+(No aplica.) Tj
+(2.17.8. Concepto) Tj
+(No aplica.) Tj
+(2.17.9. Acciones Correctivas) Tj
+(No aplica.) Tj
+(2.18 Consistencia entre los sensores del CAE) Tj
+(2.18.1. Objetivo) Tj
+(Verificar la consistencia entre los sensores del CAE.) Tj
+(2.18.2. Instrumentación) Tj
+(Sistema) Tj
+(dosimétrico) Tj
+(calibrado) Tj
+(para) Tj
+(medición) Tj
+(de) Tj
+(kerma) Tj
+(en) Tj
+(aire) Tj
+(o) Tj
+(detector) Tj
+(digital) Tj
+(del) Tj
+(sistema) Tj
+(de) Tj
+(imagen) Tj
+(y) Tj
+(material) Tj
+(atenuador.) Tj
+(2.18.3. Metodología) Tj
+(NO APLICA. Dado que el sistema evaluado NO cuenta con control automático de exposición.) Tj
+(2.18.4. Resultados) Tj
+(No aplica.) Tj
+(2.18.5. Análisis) Tj
+(No aplica.) Tj
+(2.18.6. Criterio de aceptación) Tj
+(No aplica.) Tj
+(2.18.7. Evidencia gráfica) Tj
+(No aplica.) Tj
+(2.18.8. Concepto) Tj
+(No aplica.) Tj
+(2.18.9. Acciones Correctivas) Tj
+(No aplica.) Tj
+(2.19 Repetibilidad del CAE) Tj
+(2.19.1. Objetivo) Tj
+(Verificar si el valor de EI y/o DDI o DO es consistente para exposiciones repetidas con los mismos valores del CAE.) Tj
+(2.19.2. Instrumentación) Tj
+(Sistema) Tj
+(dosimétrico) Tj
+(calibrado) Tj
+(para) Tj
+(medición) Tj
+(de) Tj
+(kerma) Tj
+(en) Tj
+(aire) Tj
+(o) Tj
+(detector) Tj
+(digital) Tj
+(del) Tj
+(sistema) Tj
+(de) Tj
+(imagen) Tj
+(y) Tj
+(material) Tj
+(atenuador.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 23 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.19.3. Metodología) Tj
+(NO APLICA. Dado que el sistema evaluado NO cuenta con control automático de exposición.) Tj
+(2.19.4. Resultados) Tj
+(No aplica.) Tj
+(2.19.5. Análisis) Tj
+(No aplica.) Tj
+(2.19.6. Criterio de aceptación) Tj
+(No aplica.) Tj
+(2.19.7. Evidencia gráfica) Tj
+(No aplica.) Tj
+(2.19.8. Concepto) Tj
+(No aplica.) Tj
+(2.19.9. Acciones Correctivas) Tj
+(No aplica.) Tj
+(2.20 Compensación del CAE para diferentes valores de kVp y espesores) Tj
+(2.20.1. Objetivo) Tj
+(Verificar la respuesta del CAE con respecto a los kVp y espesores.) Tj
+(2.20.2. Instrumentación) Tj
+(Sistema) Tj
+(dosimétrico) Tj
+(calibrado) Tj
+(para) Tj
+(medición) Tj
+(de) Tj
+(kerma) Tj
+(en) Tj
+(aire) Tj
+(o) Tj
+(detector) Tj
+(digital) Tj
+(del) Tj
+(sistema) Tj
+(de) Tj
+(imagen) Tj
+(y) Tj
+(material) Tj
+(atenuador de diferentes espesores.) Tj
+(2.20.3. Metodología) Tj
+(NO APLICA. Dado que el sistema evaluado NO cuenta con control automático de exposición.) Tj
+(2.20.4. Resultados) Tj
+(No aplica.) Tj
+(2.20.5. Análisis) Tj
+(No aplica.) Tj
+(2.20.6. Criterio de aceptación) Tj
+(No aplica.) Tj
+(2.20.7. Evidencia gráfica) Tj
+(No aplica.) Tj
+(2.20.8. Concepto) Tj
+(No aplica.) Tj
+(2.20.9. Acciones Correctivas) Tj
+(No aplica.) Tj
+(2.21 Dosis al receptor de imagen) Tj
+(2.21.1. Objetivo) Tj
+(Estimar la dosis al receptor de imagen bajo condiciones clínicas representativas.) Tj
+(2.21.2. Instrumentación) Tj
+(Sistema) Tj
+(dosimétrico) Tj
+(calibrado) Tj
+(para) Tj
+(medición) Tj
+(de) Tj
+(kerma) Tj
+(en) Tj
+(aire) Tj
+(\(cámara) Tj
+(de) Tj
+(ionización) Tj
+(o) Tj
+(detector) Tj
+(de) Tj
+(estado) Tj
+(sólido\),) Tj
+(material atenuador y sistema receptor de imagen digital.) Tj
+(2.21.3. Metodología) Tj
+(La) Tj
+(determinación) Tj
+(de) Tj
+(la) Tj
+(dosis) Tj
+(al) Tj
+(receptor) Tj
+(se) Tj
+(realizó) Tj
+(siguiendo) Tj
+(el) Tj
+(procedimiento) Tj
+(descrito) Tj
+(en) Tj
+(el) Tj
+(IAEA-TECDOC-1958.) Tj
+(El) Tj
+(tubo) Tj
+(de) Tj
+(rayos) Tj
+(X) Tj
+(se) Tj
+(centró) Tj
+(con) Tj
+(el) Tj
+(detector) Tj
+(y) Tj
+(el) Tj
+(haz) Tj
+(se) Tj
+(colimó) Tj
+(para) Tj
+(cubrir) Tj
+(completamente) Tj
+(el) Tj
+(área) Tj
+(del) Tj
+(receptor.) Tj
+(Se) Tj
+(retiró) Tj
+(la) Tj
+(rejilla) Tj
+(y) Tj
+(el) Tj
+(medidor) Tj
+(PKA) Tj
+(cuando) Tj
+(fue) Tj
+(posible.) Tj
+(Posteriormente,) Tj
+(se) Tj
+(colocó) Tj
+(una) Tj
+(lámina) Tj
+(de) Tj
+(cobre) Tj
+(de) Tj
+(1) Tj
+(mm) Tj
+(en) Tj
+(la) Tj
+(salida) Tj
+(del) Tj
+(haz) Tj
+(de) Tj
+(radiación) Tj
+(y) Tj
+(el) Tj
+(dosímetro) Tj
+(en) Tj
+(la) Tj
+(superficie) Tj
+(del) Tj
+(Bucky,) Tj
+(alineado) Tj
+(con) Tj
+(el) Tj
+(eje) Tj
+(central) Tj
+(del) Tj
+(haz.) Tj
+(Se) Tj
+(registraron) Tj
+(la) Tj
+(distancia) Tj
+(fuentedosímetro) Tj
+(\(d1\)) Tj
+(y) Tj
+(la) Tj
+(distancia) Tj
+(fuentereceptor) Tj
+(de) Tj
+(imagen) Tj
+(\(d2\),) Tj
+(teniendo) Tj
+(en) Tj
+(cuenta) Tj
+(la) Tj
+(posición relativa del detector dentro del Bucky.) Tj
+(Se) Tj
+(seleccionaron) Tj
+(parámetros) Tj
+(clínicos) Tj
+(representativos) Tj
+(\(mínimos,) Tj
+(promedio) Tj
+(y) Tj
+(máximos\)) Tj
+(y) Tj
+(se) Tj
+(realizaron) Tj
+(exposiciones,) Tj
+(registrando el valor de dosis medida en cada condición.) Tj
+(La) Tj
+(dosis) Tj
+(al) Tj
+(receptor) Tj
+(se) Tj
+(calculó) Tj
+(aplicando) Tj
+(la) Tj
+(corrección) Tj
+(geométrica) Tj
+(correspondiente) Tj
+(y) Tj
+(considerando) Tj
+(un) Tj
+(factor) Tj
+(de) Tj
+(rejilla) Tj
+(\(TPR\) igual a 1, dado que la medición se realizó sin rejilla.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 24 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(2.21.4. Resultados) Tj
+(La) Tj
+(dosis) Tj
+(al) Tj
+(receptor) Tj
+(de) Tj
+(imagen) Tj
+(se) Tj
+(calculó) Tj
+(a) Tj
+(partir) Tj
+(de) Tj
+(la) Tj
+(dosis) Tj
+(medida,) Tj
+(aplicando) Tj
+(la) Tj
+(corrección) Tj
+(geométrica) Tj
+(por) Tj
+(distancia) Tj
+(de acuerdo con la ecuación 19 del IAEA-TECDOC-1958.) Tj
+(Distancia foco-sensor d1 \(cm\): 100) Tj
+(Distancia foco-detector de imagen d2 \(cm\): 100) Tj
+(Tabla 2.21.1. Registro de mediciones de dosis al receptor de imagen) Tj
+(Programa) Tj
+(Tensión \(kVp\)) Tj
+(Carga \(mAs\)) Tj
+(Dosis medida \(mGy\)) Tj
+(TPR) Tj
+(Dosis al receptor \(mGy\)) Tj
+() Tj
+() Tj
+() Tj
+() Tj
+(1) Tj
+() Tj
+(2.21.5. Análisis) Tj
+(No) Tj
+(se) Tj
+(dispone) Tj
+(de) Tj
+(valores) Tj
+(de) Tj
+(referencia) Tj
+(previos) Tj
+(para) Tj
+(la) Tj
+(dosis) Tj
+(al) Tj
+(receptor.) Tj
+(Los) Tj
+(valores) Tj
+(obtenidos) Tj
+(en) Tj
+(esta) Tj
+(visita) Tj
+(se) Tj
+(establecen como valores de referencia base para futuras evaluaciones.) Tj
+(2.21.6. Criterio de aceptación) Tj
+(La diferencia entre el valor de la dosis calculada y la dosis base inicial debe ser menor a 0,01 mGy \(10 µGy\).) Tj
+(2.21.7. Evidencia gráfica) Tj
+(No se adjuntó evidencia gráfica del montaje experimental.) Tj
+(2.21.8. Concepto) Tj
+(PENDIENTE) Tj
+(No) Tj
+(se) Tj
+(dispone) Tj
+(de) Tj
+(valores) Tj
+(de) Tj
+(referencia) Tj
+(previos) Tj
+(de) Tj
+(dosis) Tj
+(al) Tj
+(receptor.) Tj
+(Los) Tj
+(valores) Tj
+(medidos) Tj
+(en) Tj
+(esta) Tj
+(visita) Tj
+(se) Tj
+(establecen) Tj
+(como línea base para evaluaciones futuras.) Tj
+(2.21.9. Acciones Correctivas) Tj
+(Registrar los valores de dosis al receptor como referencia base para la próxima evaluación periódica.) Tj
+(3. RESUMEN DE RESULTADOS) Tj
+(Prueba realizada) Tj
+(Concepto) Tj
+(2.1 Evaluación de las condiciones ambientales / Levantamiento radiométrico) Tj
+(NO FAVORABLE) Tj
+(2.2 Inspección visual, descripción de la instalación y blindajes) Tj
+(FAVORABLE) Tj
+(2.3 Sistema de colimación del haz y perpendicularidad del rayo central) Tj
+(FAVORABLE) Tj
+(2.4 Exactitud y repetibilidad del tiempo de exposición) Tj
+(FAVORABLE) Tj
+(2.5 Exactitud y repetibilidad de la tensión del tubo de rayos X) Tj
+(NO FAVORABLE) Tj
+(2.6 Capa hemirreductora \(CHR\)) Tj
+(FAVORABLE) Tj
+(2.7 Valor del rendimiento del tubo de rayos X, repetibilidad y linealidad) Tj
+(FAVORABLE) Tj
+(2.8 Determinación del factor de corrección del producto kerma-área \(PKA\)) Tj
+(REFERENCIA) Tj
+(2.9 Control de calidad del DDI/EI) Tj
+(FAVORABLE) Tj
+(2.10 Repetibilidad del DDI/EI) Tj
+(FAVORABLE) Tj
+(2.11 Uniformidad y artefactos del detector) Tj
+(FAVORABLE) Tj
+(2.12 Resolución espacial de alto contraste) Tj
+(FAVORABLE) Tj
+(2.13 Umbral de sensibilidad a bajo contraste) Tj
+(FAVORABLE) Tj
+(2.14 Integridad y limpieza de cassettes y pantallas IP) Tj
+(FAVORABLE) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 25 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Prueba realizada) Tj
+(Concepto) Tj
+(2.15 Uniformidad de sensibilidad de pantallas IP CR) Tj
+(FAVORABLE) Tj
+(2.16 Función de transferencia de modulación \(MTF\)) Tj
+(NO FAVORABLE) Tj
+(2.17 Sensibilidad del control automático de exposición \(CAE\)) Tj
+(NO APLICA) Tj
+(2.18 Consistencia entre los sensores del CAE) Tj
+(NO APLICA) Tj
+(2.19 Repetibilidad del CAE) Tj
+(NO APLICA) Tj
+(2.20 Compensación del CAE para diferentes valores de kVp y espesores) Tj
+(NO APLICA) Tj
+(2.21 Dosis al receptor de imagen) Tj
+(PENDIENTE) Tj
+(4. CONCEPTO) Tj
+(Con) Tj
+(base) Tj
+(en) Tj
+(los) Tj
+(resultados) Tj
+(obtenidos) Tj
+(en) Tj
+(las) Tj
+(pruebas) Tj
+(de) Tj
+(control) Tj
+(de) Tj
+(calidad) Tj
+(realizadas) Tj
+(al) Tj
+(equipo) Tj
+(de) Tj
+(radiografía) Tj
+(general,) Tj
+(y) Tj
+(de) Tj
+(acuerdo) Tj
+(con) Tj
+(los) Tj
+(criterios) Tj
+(establecidos) Tj
+(en) Tj
+(los) Tj
+(protocolos) Tj
+(de) Tj
+(control) Tj
+(de) Tj
+(calidad) Tj
+(aplicables,) Tj
+(se) Tj
+(concluye) Tj
+(que) Tj
+(el) Tj
+(desempeño del equipo evaluado es:) Tj
+(NO FAVORABLE) Tj
+(5. FIRMAS) Tj
+(Responsable Sievert S.A.S:) Tj
+(Director Técnico) Tj
+(Sievert Protección Radiológica S.A.S.) Tj
+(Responsable de visita:) Tj
+() Tj
+(C.C. ) Tj
+(Responsable de generación de documento:) Tj
+() Tj
+() Tj
+(Sievert) Tj
+(Control de Calidad  Siemens Multix) Tj
+(CLINICA-PARIDAD) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
+(Página 26 de 26) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj

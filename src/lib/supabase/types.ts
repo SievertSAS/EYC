@@ -71,6 +71,45 @@ export type Database = {
           },
         ];
       };
+      auditoria_cambios: {
+        Row: {
+          auth_uid: string | null;
+          cambios: Json;
+          fecha: string;
+          id: number;
+          operacion: string;
+          registro_id: string;
+          rol: string | null;
+          tabla: string;
+          usuario_id: string | null;
+          usuario_nombre: string | null;
+        };
+        Insert: {
+          auth_uid?: string | null;
+          cambios: Json;
+          fecha?: string;
+          id?: number;
+          operacion: string;
+          registro_id: string;
+          rol?: string | null;
+          tabla: string;
+          usuario_id?: string | null;
+          usuario_nombre?: string | null;
+        };
+        Update: {
+          auth_uid?: string | null;
+          cambios?: Json;
+          fecha?: string;
+          id?: number;
+          operacion?: string;
+          registro_id?: string;
+          rol?: string | null;
+          tabla?: string;
+          usuario_id?: string | null;
+          usuario_nombre?: string | null;
+        };
+        Relationships: [];
+      };
       change_logs: {
         Row: {
           campo: string;

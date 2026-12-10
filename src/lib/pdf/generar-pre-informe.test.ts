@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { inflateSync } from "node:zlib";
 
 // getLogoBase64 hace fetch("/logo-informe-v2.png") — se mockea con un PNG mínimo.
 function okPngFetch() {
@@ -15,6 +14,7 @@ import { db } from "@/lib/db";
 import { randomUUID } from "@/lib/uuid";
 import { resetTestDb } from "@/test/db-reset";
 import { seedGraph } from "@/test/seed";
+import { latin1, pdfText } from "@/test/pdf-text";
 import type { ConvInformeSeccion } from "@/lib/equipos/convencional/db/types";
 import {
   generarPreInforme,
@@ -40,37 +40,6 @@ import {
   SPACE,
   TABLE_STYLE,
 } from "./estilo-informe";
-
-function latin1(bytes: Uint8Array): string {
-  let s = "";
-  for (const b of bytes) s += String.fromCharCode(b);
-  return s;
-}
-
-// El informe se genera comprimido (#123): los streams van con FlateDecode.
-// Se devuelve el buffer crudo más cada stream descomprimido, así el texto
-// dibujado (operadores `(str) Tj`) queda legible. Alcanza para tests de
-// contrato: "¿el dato X llegó al documento?", sin snapshots de píxeles.
-async function pdfText(blob: Blob): Promise<string> {
-  const buf = new Uint8Array(await blob.arrayBuffer());
-  const crudo = latin1(buf);
-  const partes = [crudo];
-  const re = /stream\r?\n/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(crudo))) {
-    const inicio = m.index + m[0].length;
-    const fin = crudo.indexOf("endstream", inicio);
-    if (fin < 0) break;
-    try {
-      partes.push(latin1(inflateSync(buf.subarray(inicio, fin))));
-    } catch {
-      // stream sin comprimir o no-Flate (ej. JPEG): ya está en el crudo
-    }
-    // Seguir después de "endstream": si no, "endstream\n" vuelve a matchear "stream\n".
-    re.lastIndex = fin + "endstream".length;
-  }
-  return partes.join("\n");
-}
 
 // PNG 1x1 válido → doc.getImageProperties devuelve dimensiones reales y
 // doc.addImage no lanza (ejercita el camino de tarjeta con foto).

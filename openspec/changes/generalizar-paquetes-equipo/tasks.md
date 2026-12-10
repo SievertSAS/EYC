@@ -55,29 +55,29 @@ Commit 1: `test(pdf): add pre-informe text parity golden harness` (harness + hel
 
 ## Phase 2: Contract types and leaf extraction (verbatim moves)
 
-- [ ] 2.1 RED: `src/lib/equipos/dispatch.test.ts` with a fake package using the three hooks (+ reuse-CONVENCIONAL-hooks case, strict tsc). Fails to compile. Spec: Hook contracts enable shared reuse.
-- [ ] 2.2 Add `EstadoPruebasModulo`, `ConceptoGeneral`, optional hooks `estadoPruebasPorModulo`, `evaluarConceptoGeneral`, `plantillaBase` in `src/lib/equipos/types.ts` (type-only imports). Acceptance: 2.1 compiles. 
-- [ ] 2.3 Create leaf `src/lib/plantillas/textos-base.ts` (constants, `soloTextos`, `PruebaBase`, `PlantillaBase`, intro texts); `base.ts` re-exports. Test: existing plantillas tests + goldens pass; no import cycle (registry graph has no `plantillas/base`).
+- [x] 2.1 RED: `src/lib/equipos/dispatch.test.ts` with a fake package using the three hooks (+ reuse-CONVENCIONAL-hooks case, strict tsc). Fails to compile. Spec: Hook contracts enable shared reuse.
+- [x] 2.2 Add `EstadoPruebasModulo`, `ConceptoGeneral`, optional hooks `estadoPruebasPorModulo`, `evaluarConceptoGeneral`, `plantillaBase` in `src/lib/equipos/types.ts` (type-only imports). Acceptance: 2.1 compiles. 
+- [x] 2.3 Create leaf `src/lib/plantillas/textos-base.ts` (constants, `soloTextos`, `PruebaBase`, `PlantillaBase`, intro texts); `base.ts` re-exports. Test: existing plantillas tests + goldens pass; no import cycle (registry graph has no `plantillas/base`).
 
 Commit 2: `refactor(equipos): add optional dispatch hooks and textos-base leaf`.
 
 ## Phase 3: Completeness dispatch
 
-- [ ] 3.1 RED in `module-completeness.test.ts` (new describe, existing 26 untouched): fake package with `info`, `grupo-x` + hook gives status/pct from hook; package w/o hook and tipo w/o package use legacy 0%; hook group `total=0` is 0% and not complete. Spec: Module status dispatch; Fail-safe.
-- [ ] 3.2 Create `src/lib/equipos/convencional/estado-modulos.ts` (wraps `getEstadoPruebasPorGrupo`, maps `A`→`grupo-a`); register hook in `convencional/index.ts`.
-- [ ] 3.3 Refactor `src/lib/workflow/module-completeness.ts`: local `estadoPruebasDeVisita`, loop `pkg.modulos` (≠ pre-informe), `pre-informe` from sums, `getVisitCompleteness` via same helper; `INFO_CAMPOS` untouched. Acceptance: 26 existing tests pass unmodified; goldens pass. Spec: CONVENCIONAL unchanged.
+- [x] 3.1 RED in `module-completeness.test.ts` (new describe, existing 26 untouched): fake package with `info`, `grupo-x` + hook gives status/pct from hook; package w/o hook and tipo w/o package use legacy 0%; hook group `total=0` is 0% and not complete. Spec: Module status dispatch; Fail-safe.
+- [x] 3.2 Create `src/lib/equipos/convencional/estado-modulos.ts` (wraps `getEstadoPruebasPorGrupo`, maps `A`→`grupo-a`); register hook in `convencional/index.ts`.
+- [x] 3.3 Refactor `src/lib/workflow/module-completeness.ts`: local `estadoPruebasDeVisita`, loop `pkg.modulos` (≠ pre-informe), `pre-informe` from sums, `getVisitCompleteness` via same helper; `INFO_CAMPOS` untouched. Acceptance: 26 existing tests pass unmodified; goldens pass. Spec: CONVENCIONAL unchanged.
 
 Commit 3: `refactor(workflow): dispatch module completeness through package hook`.
 
 ## Phase 4: Concepto, plantilla, error
 
-- [ ] 4.1 RED: dispatch tests for `determinarConceptoGeneral` (hook used / absent → legacy / no package → legacy) and `plantillaBase` (hook / absent → generic / no package → legacy); CONVENCIONAL concepto parity cases (favorable, no favorable, `No_favorable_no_ejecutada`). Spec: Concepto dispatch; Plantilla dispatch.
-- [ ] 4.2 Move conv branch of `informe-service.ts` to `convencional/concepto-general.ts`; dispatch `pkg?.evaluarConceptoGeneral?.(id) ?? legacy`. Acceptance: `informe-equipo-service` suite + goldens green.
-- [ ] 4.3 Move conv plantilla to `convencional/plantilla-base.ts`; `base.ts` → `getPackage(tipo)?.plantillaBase?.() ?? generic`. Acceptance: resolver suite + F1,F2,F5,F6 goldens unchanged.
-- [ ] 4.4 RED then GREEN: `resolver.seccionConPlantilla<T extends { codigo: string }>` with a type test (`{codigo}` object compiles, no casts). Spec: Structural typing.
-- [ ] 4.5 RED then GREEN: `NoPackageError` message generic (contains tipo, not "CONVENCIONAL", keeps #7 reference); test `canCreateVisitFor("PERIAPICAL") === false`. Spec: Generic NoPackageError.
-- [ ] 4.6 Registered-packages test: CONVENCIONAL defines all three hooks.
-- [ ] 4.7 Full gate + goldens (no `-u`). Verify with `rg "CONVENCIONAL|grupo-[a-e]" src/lib/workflow src/lib/plantillas/base.ts` that core has no residual hardcoding.
+- [x] 4.1 RED: dispatch tests for `determinarConceptoGeneral` (hook used / absent → legacy / no package → legacy) and `plantillaBase` (hook / absent → generic / no package → legacy); CONVENCIONAL concepto parity cases (favorable, no favorable, `No_favorable_no_ejecutada`). Spec: Concepto dispatch; Plantilla dispatch.
+- [x] 4.2 Move conv branch of `informe-service.ts` to `convencional/concepto-general.ts`; dispatch `pkg?.evaluarConceptoGeneral?.(id) ?? legacy`. Acceptance: `informe-equipo-service` suite + goldens green.
+- [x] 4.3 Move conv plantilla to `convencional/plantilla-base.ts`; `base.ts` → `getPackage(tipo)?.plantillaBase?.() ?? generic`. Acceptance: resolver suite + F1,F2,F5,F6 goldens unchanged.
+- [x] 4.4 RED then GREEN: `resolver.seccionConPlantilla<T extends { codigo: string }>` with a type test (`{codigo}` object compiles, no casts). Spec: Structural typing.
+- [x] 4.5 RED then GREEN: `NoPackageError` message generic (contains tipo, not "CONVENCIONAL", keeps #7 reference); test `canCreateVisitFor("PERIAPICAL") === false`. Spec: Generic NoPackageError.
+- [x] 4.6 Registered-packages test: CONVENCIONAL defines all three hooks.
+- [x] 4.7 Full gate + goldens (no `-u`). Verify with `rg "CONVENCIONAL|grupo-[a-e]" src/lib/workflow src/lib/plantillas/base.ts` that core has no residual hardcoding.
 
 Commit 4: `refactor(core): dispatch concepto general and plantilla base via package hooks`.
 Commit 5 (only if needed): `fix(equipos): generic NoPackageError message` (may merge into 4).

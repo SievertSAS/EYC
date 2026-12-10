@@ -5,6 +5,16 @@
 
 import type { TipoEquipo } from "@/lib/db/types";
 import type { GrupoPruebaDefinition } from "./grupo-types";
+import type { PlantillaBase } from "@/lib/plantillas/textos-base";
+
+/** Progreso de las pruebas de un módulo: cuántas hay y cuántas siguen sin concepto. */
+export interface EstadoPruebasModulo {
+  total: number;
+  pendientes: number;
+}
+
+/** Concepto general del informe de una visita. */
+export type ConceptoGeneral = "FAVORABLE" | "NO_FAVORABLE";
 
 /** Módulo de visita (paso/sección dentro de una visita) */
 export interface ModuloVisita {
@@ -38,4 +48,13 @@ export interface EquipmentPackage {
   grupos: GrupoPruebaDefinition[];
   /** Función generadora del informe PDF específico */
   generarInforme: (visitaId: string) => Promise<Blob | null>;
+  /**
+   * Progreso de pruebas por `ModuloVisita.id`. Sin hook → 0% (fail-safe #6).
+   * Solo lógica: sin React ni jsPDF.
+   */
+  estadoPruebasPorModulo?: (visitaId: string) => Promise<Record<string, EstadoPruebasModulo>>;
+  /** Concepto general de la visita. Sin hook → ruta legacy (`prueba_resultados`). */
+  evaluarConceptoGeneral?: (visitaId: string) => Promise<ConceptoGeneral>;
+  /** Textos v0 de la plantilla. Sin hook → plantilla genérica del catálogo seed. */
+  plantillaBase?: () => PlantillaBase;
 }

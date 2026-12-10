@@ -1,7 +1,6 @@
 import { db } from "@/lib/db";
 import { getPackage, getDefaultModules } from "@/lib/equipos/registry";
-import type { ModuloVisita } from "@/lib/equipos/types";
-import { getEstadoPruebasPorGrupo } from "@/lib/equipos/convencional/evaluacion";
+import type { EstadoPruebasModulo, ModuloVisita } from "@/lib/equipos/types";
 import type { Cliente, UbicacionRx, Equipo, Tubo, CategoriaUbicacion } from "@/lib/db/types";
 import {
   aplicaCategoriaUbicacion,
@@ -75,6 +74,22 @@ async function getModulosForVisita(visitaId: string): Promise<ModuloVisita[]> {
   }
 
   return getDefaultModules().filter((m) => m.id !== "pre-informe" && m.id !== "info");
+}
+
+/**
+ * Progreso de pruebas por módulo según el hook del paquete del equipo.
+ * Sin visita, equipo, paquete o hook → `{}` (0%, fail-safe #6).
+ */
+async function estadoPruebasDeVisita(
+  visitaId: string
+): Promise<{ modulos: ModuloVisita[]; estado: Record<string, EstadoPruebasModulo> }> {
+  const visita = await db.visitas.get(visitaId);
+  const equipo = visita?.equipo_id ? await db.equipos.get(visita.equipo_id) : undefined;
+  const pkg = equipo?.tipo_equipo ? getPackage(equipo.tipo_equipo) : undefined;
+  return {
+    modulos: pkg?.modulos ?? [],
+    estado: (await pkg?.estadoPruebasPorModulo?.(visitaId)) ?? {},
+  };
 }
 
 // ─── Info (precarga) — núcleo, compartido por todos los equipos ───
@@ -344,7 +359,7 @@ export async function getCamposFaltantesInfo(visita: {
     }));
 }
 
-// ─── Convencional — completitud por grupo basada en pruebas resueltas ───
+// ─── Completitud por módulo basada en pruebas resueltas (hook del paquete) ───
 //
 //  Un módulo grupo-x llega a 100% cuando ninguna de sus pruebas queda
 //  "pendiente" (según el mismo criterio que usa el editor del pre-informe:
@@ -367,36 +382,34 @@ export async function getModuleStatuses(visitaId: string): Promise<Record<string
   const visita = await db.visitas.get(visitaId);
   if (!visita) return {};
 
-  const [infoPct, estadoPorGrupo] = await Promise.all([
+  const [infoPct, { modulos, estado }] = await Promise.all([
     getInfoPercentage(visita),
-    getEstadoPruebasPorGrupo(visitaId),
+    estadoPruebasDeVisita(visitaId),
   ]);
 
-  const totalGeneral = Object.values(estadoPorGrupo).reduce((acc, g) => acc + g.total, 0);
-  const pendientesGeneral = Object.values(estadoPorGrupo).reduce((acc, g) => acc + g.pendientes, 0);
+  const totalGeneral = Object.values(estado).reduce((acc, g) => acc + g.total, 0);
+  const pendientesGeneral = Object.values(estado).reduce((acc, g) => acc + g.pendientes, 0);
   const preInformePct =
     totalGeneral === 0
       ? 0 // fail-safe (#6): sin pruebas → sin iniciar, no completo
       : Math.round(((totalGeneral - pendientesGeneral) / totalGeneral) * 100);
 
-  return {
-    info: toProgress(infoPct),
-    "grupo-a": toProgress(pctResueltas(estadoPorGrupo["A"])),
-    "grupo-b": toProgress(pctResueltas(estadoPorGrupo["B"])),
-    "grupo-c": toProgress(pctResueltas(estadoPorGrupo["C"])),
-    "grupo-d": toProgress(pctResueltas(estadoPorGrupo["D"])),
-    "grupo-e": toProgress(pctResueltas(estadoPorGrupo["E"])),
-    "pre-informe": toProgress(preInformePct),
-  };
+  const progreso: Record<string, ModuleProgress> = { info: toProgress(infoPct) };
+  for (const m of modulos) {
+    if (m.id === "info" || m.id === "pre-informe") continue;
+    progreso[m.id] = toProgress(pctResueltas(estado[m.id]));
+  }
+  progreso["pre-informe"] = toProgress(preInformePct);
+  return progreso;
 }
 
 // ─── Visit completeness ───
 
 export async function getVisitCompleteness(visitaId: string): Promise<VisitCompleteness> {
-  const [progressMap, modulos, estadoPorGrupo] = await Promise.all([
+  const [progressMap, modulos, { estado }] = await Promise.all([
     getModuleStatuses(visitaId),
     getModulosForVisita(visitaId),
-    getEstadoPruebasPorGrupo(visitaId),
+    estadoPruebasDeVisita(visitaId),
   ]);
 
   const modules: ModuloInfo[] = modulos.map((m) => {
@@ -407,7 +420,7 @@ export async function getVisitCompleteness(visitaId: string): Promise<VisitCompl
   const completed = modules.filter((m) => m.status === "completado").length;
   const total = modules.length;
   const blocking = modules.filter((m) => m.required && m.status !== "completado").map((m) => m.id);
-  const pendientesPruebas = Object.values(estadoPorGrupo).reduce((acc, g) => acc + g.pendientes, 0);
+  const pendientesPruebas = Object.values(estado).reduce((acc, g) => acc + g.pendientes, 0);
 
   return {
     total,

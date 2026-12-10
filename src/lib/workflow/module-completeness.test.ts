@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { db } from "@/lib/db";
 import { resetTestDb } from "@/test/db-reset";
 import { seedGraph } from "@/test/seed";
@@ -8,6 +8,14 @@ import {
   getVisitCompletenessBulk,
   getCamposFaltantesInfo,
 } from "./module-completeness";
+import * as registry from "@/lib/equipos/registry";
+import type { EquipmentPackage } from "@/lib/equipos/types";
+
+// Passthrough: solo los tests de despacho sustituyen `getPackage` (ver abajo).
+vi.mock("@/lib/equipos/registry", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/lib/equipos/registry")>();
+  return { ...real, getPackage: vi.fn(real.getPackage) };
+});
 
 // module-completeness decide si una visita puede avanzar ("enviar a revisión").
 // Tests con una base sembrada real (conv_* vía Dexie).
@@ -318,5 +326,83 @@ describe("module-completeness — #189 parámetros nominales de la consola", () 
     const antes = (await getModuleStatuses(visita!.id!)).info.percentage;
     await db.equipos.update(equipo.id!, { parametros_consola: ["kv"] });
     expect((await getModuleStatuses(visita!.id!)).info.percentage).toBeGreaterThan(antes);
+  });
+});
+
+// ─── Despacho por hook del paquete ───
+
+function paqueteFalso(over: Partial<EquipmentPackage>): EquipmentPackage {
+  return {
+    tipo_equipo: "CT",
+    nombre: "Falso",
+    plantilla_informe: "FT-X",
+    modulos: [
+      { id: "info", nombre: "Info", nombreCorto: "Info", icon: "x", orden: 1, requerido: true },
+      { id: "grupo-x", nombre: "X", nombreCorto: "X", icon: "x", orden: 2, requerido: true },
+      {
+        id: "pre-informe",
+        nombre: "Pre",
+        nombreCorto: "Pre",
+        icon: "x",
+        orden: 3,
+        requerido: false,
+      },
+    ],
+    grupos: [],
+    generarInforme: async () => null,
+    ...over,
+  };
+}
+
+describe("module-completeness — despacho por hook del paquete", () => {
+  beforeEach(async () => {
+    await resetTestDb();
+  });
+  afterEach(() => {
+    vi.mocked(registry.getPackage).mockRestore();
+  });
+
+  function conPaquete(pkg: EquipmentPackage) {
+    const real = vi.mocked(registry.getPackage).getMockImplementation()!;
+    vi.mocked(registry.getPackage).mockImplementation((t) => (t === "CT" ? pkg : real(t)));
+  }
+
+  it("el hook define estado y % de cada módulo, y pre-informe sale de las sumas", async () => {
+    const { visita } = await seedGraph({ tipoEquipo: "CT" });
+    conPaquete(
+      paqueteFalso({
+        estadoPruebasPorModulo: async () => ({ "grupo-x": { total: 4, pendientes: 1 } }),
+      })
+    );
+    const s = await getModuleStatuses(visita!.id!);
+    expect(s["grupo-x"]).toEqual({ status: "en_progreso", percentage: 75 });
+    expect(s["pre-informe"]).toEqual({ status: "en_progreso", percentage: 75 });
+    expect((await getVisitCompleteness(visita!.id!)).pendientesPruebas).toBe(1);
+  });
+
+  it("paquete sin hook → 0% (fail-safe)", async () => {
+    const { visita } = await seedGraph({ tipoEquipo: "CT" });
+    conPaquete(paqueteFalso({}));
+    const s = await getModuleStatuses(visita!.id!);
+    expect(s["grupo-x"]).toEqual({ status: "sin_iniciar", percentage: 0 });
+    expect(s["pre-informe"].percentage).toBe(0);
+  });
+
+  it("tipo sin paquete → 0% sin errores", async () => {
+    const { visita } = await seedGraph({ tipoEquipo: "CT" });
+    const s = await getModuleStatuses(visita!.id!);
+    expect(s["pre-informe"]).toEqual({ status: "sin_iniciar", percentage: 0 });
+    expect((await getVisitCompleteness(visita!.id!)).pendientesPruebas).toBe(0);
+  });
+
+  it("un grupo del hook con total=0 es 0% y no completo", async () => {
+    const { visita } = await seedGraph({ tipoEquipo: "CT" });
+    conPaquete(
+      paqueteFalso({
+        estadoPruebasPorModulo: async () => ({ "grupo-x": { total: 0, pendientes: 0 } }),
+      })
+    );
+    const s = await getModuleStatuses(visita!.id!);
+    expect(s["grupo-x"]).toEqual({ status: "sin_iniciar", percentage: 0 });
   });
 });

@@ -1,6 +1,5 @@
 import { db, noBorrado } from "@/lib/db";
 import type { TipoEquipo, TipoInstalacion } from "@/lib/db/types";
-import type { SeccionInfoCatalogo } from "@/lib/equipos/convencional/informe-secciones";
 import { plantillaBase, type PruebaBase } from "./base";
 import {
   CAMPOS_TEXTO_PRUEBA,
@@ -118,11 +117,8 @@ export function textosDePrueba(p: PlantillaResuelta, codigo: string): TextosPrue
 }
 
 /** Sección del catálogo con los textos de la plantilla aplicados (nombre/grupo/orden intactos). */
-export function seccionConPlantilla(
-  cat: SeccionInfoCatalogo,
-  p: PlantillaResuelta
-): SeccionInfoCatalogo {
-  return { ...cat, ...textosDePrueba(p, cat.codigo) } as SeccionInfoCatalogo;
+export function seccionConPlantilla<T extends { codigo: string }>(cat: T, p: PlantillaResuelta): T {
+  return { ...cat, ...textosDePrueba(p, cat.codigo) } as T;
 }
 
 /** Párrafos de la INTRODUCCIÓN (separados por línea en blanco). */

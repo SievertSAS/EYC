@@ -20,7 +20,7 @@
 (Ciudad - Departamento:) Tj
 (Bogotá - Cundinamarca) Tj
 (Identificación de la Unidad evaluada) Tj
-(CONVENCIONAL) Tj
+(RAYOS X PORTÁTIL) Tj
 (Marca: Siemens    Modelo: Multix    Serie: SERIE-PARIDAD-portatil) Tj
 (Vigencia del Informe: Dos \(2\) años contados a partir de la fecha de emisión, conforme a la Resolución 1811 de 2025) Tj
 (PRE-INFORME) Tj

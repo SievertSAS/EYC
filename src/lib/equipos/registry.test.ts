@@ -63,3 +63,25 @@ describe("registry — guard del hallazgo #7 (canCreateVisitFor)", () => {
     }
   });
 });
+
+describe("NoPackageError — mensaje genérico", () => {
+  it("incluye el tipo, no nombra a CONVENCIONAL y conserva la referencia al hallazgo #7", () => {
+    const msg = new NoPackageError("PERIAPICAL").message;
+    expect(msg).toContain("PERIAPICAL");
+    expect(msg).not.toContain("CONVENCIONAL");
+    expect(msg).toContain("#7");
+  });
+
+  it("canCreateVisitFor sigue rechazando un tipo sin paquete", () => {
+    expect(canCreateVisitFor("PERIAPICAL")).toBe(false);
+  });
+});
+
+describe("registry — hooks de los paquetes registrados", () => {
+  it("CONVENCIONAL define los tres hooks de despacho", () => {
+    const pkg = getPackage("CONVENCIONAL")!;
+    expect(pkg.estadoPruebasPorModulo).toBeTypeOf("function");
+    expect(pkg.evaluarConceptoGeneral).toBeTypeOf("function");
+    expect(pkg.plantillaBase).toBeTypeOf("function");
+  });
+});

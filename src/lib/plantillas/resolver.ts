@@ -1,6 +1,5 @@
 import { db, noBorrado } from "@/lib/db";
 import type { TipoEquipo, TipoInstalacion } from "@/lib/db/types";
-import type { SeccionInfoCatalogo } from "@/lib/equipos/convencional/informe-secciones";
 import { plantillaBase, type PruebaBase } from "./base";
 import {
   CAMPOS_TEXTO_PRUEBA,

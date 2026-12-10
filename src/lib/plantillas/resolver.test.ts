@@ -254,3 +254,15 @@ describe("resolverPlantilla — variante portátil (#187)", () => {
     expect(parrafosIntroduccion(p)[0].startsWith(P1_PORTATIL)).toBe(true);
   });
 });
+
+describe("seccionConPlantilla — tipado estructural", () => {
+  it("acepta cualquier objeto con `codigo` y conserva su tipo, sin casts", () => {
+    const p = resolverPlantilla("CONVENCIONAL");
+    const cat = { codigo: "2.1", nombre: "Prueba X", extra: 42 };
+    const out = seccionConPlantilla(cat, p);
+    // `extra` solo compila si el genérico preserva el tipo del argumento.
+    expect(out.extra).toBe(42);
+    expect(out.codigo).toBe("2.1");
+    expect((out as { objetivo?: string }).objetivo).toBe(cat21.objetivo);
+  });
+});

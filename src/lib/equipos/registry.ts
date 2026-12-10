@@ -91,8 +91,8 @@ export class NoPackageError extends Error {
   readonly tipoEquipo: TipoEquipo;
   constructor(tipoEquipo: TipoEquipo) {
     super(
-      `No se puede crear una visita para "${tipoEquipo}": no hay paquete de pruebas definido. ` +
-        `Solo CONVENCIONAL está habilitado. Ver hallazgo #7 en docs/modules/06-grupos-registry.md.`
+      `No se puede crear una visita para "${tipoEquipo}": no hay paquete de pruebas definido ` +
+        `para este tipo de equipo. Ver hallazgo #7 en docs/modules/06-grupos-registry.md.`
     );
     this.name = "NoPackageError";
     this.tipoEquipo = tipoEquipo;

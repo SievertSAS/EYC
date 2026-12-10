@@ -4,6 +4,7 @@ import { use, useMemo, useState, type ComponentType } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
+import { etiquetaTipoEquipo } from "@/lib/db/types";
 import { useDb } from "@/components/db-provider";
 import { useRole } from "@/components/role-provider";
 import { logger } from "@/lib/logger";
@@ -363,8 +364,7 @@ export default function VisitaWorkspacePage({ params }: { params: Promise<{ id: 
                 </span>
                 <span className="flex items-center gap-1">
                   <Radio className="w-3 h-3" />
-                  {equipo?.gen_marca} {equipo?.gen_modelo} (
-                  {equipo?.tipo_equipo?.replace(/_/g, " ")})
+                  {equipo?.gen_marca} {equipo?.gen_modelo} ({etiquetaTipoEquipo(equipo)})
                 </span>
               </div>
             </div>

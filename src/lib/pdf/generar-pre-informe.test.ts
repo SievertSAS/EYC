@@ -122,6 +122,24 @@ describe("generarPreInforme — contrato de datos", () => {
     expect(text).toContain("SERIE-MARCADOR-999");
   });
 
+  it("un CONVENCIONAL portátil se identifica como RAYOS X PORTÁTIL", async () => {
+    const { visita, equipo } = await seedGraph({ tipoEquipo: "CONVENCIONAL" });
+    await db.equipos.update(equipo.id!, { tipo_instalacion: "portatil" });
+
+    const text = await pdfText((await generarPreInforme(visita!.id!))!);
+    expect(text).toContain("(RAYOS X PORTÁTIL) Tj");
+    expect(text).not.toContain("(CONVENCIONAL) Tj");
+  });
+
+  it("un CONVENCIONAL fijo se sigue identificando como CONVENCIONAL", async () => {
+    const { visita, equipo } = await seedGraph({ tipoEquipo: "CONVENCIONAL" });
+    await db.equipos.update(equipo.id!, { tipo_instalacion: "fijo" });
+
+    const text = await pdfText((await generarPreInforme(visita!.id!))!);
+    expect(text).toContain("(CONVENCIONAL) Tj");
+    expect(text).not.toContain("RAYOS X PORTÁTIL");
+  });
+
   it("texto con caracteres fuera de WinAnsi (≤, espacio fino) no rompe la codificación del PDF", async () => {
     const { visita, cliente } = await seedGraph({ tipoEquipo: "CONVENCIONAL" });
     await db.clientes.update(cliente.id!, { nombre_cliente: "CLINICA ≤ MARCADOR" });

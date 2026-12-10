@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { EstadoVisita, TipoEquipo } from "@/lib/db/types";
+import type { EstadoVisita, TipoEquipo, TipoInstalacion } from "@/lib/db/types";
 import { ESTADO_ORDER } from "@/lib/workflow/visit-state-machine";
 import {
   FILTROS_VISITAS_VACIOS,
@@ -20,6 +20,7 @@ function fila(
     tecnico?: [string, string];
     cliente?: [string, string];
     tipo?: TipoEquipo;
+    instalacion?: TipoInstalacion;
     ciudad?: string;
     fecha?: string;
     marca?: string;
@@ -34,7 +35,12 @@ function fila(
     },
     tecnico: o.tecnico ? { id: o.tecnico[0], nombre: o.tecnico[1] } : undefined,
     cliente: o.cliente ? { id: o.cliente[0], nombre_cliente: o.cliente[1] } : undefined,
-    equipo: { tipo_equipo: o.tipo, gen_marca: o.marca, gen_modelo: undefined },
+    equipo: {
+      tipo_equipo: o.tipo,
+      tipo_instalacion: o.instalacion,
+      gen_marca: o.marca,
+      gen_modelo: undefined,
+    },
     sede: o.ciudad ? { ciudad: o.ciudad } : undefined,
   };
 }
@@ -186,6 +192,44 @@ describe("opcionesFiltrosVisitas", () => {
     expect(o.tipos[0].label).toBe("Convencional");
     // "Bogotá" y "bogota" son la misma ciudad
     expect(o.ciudades.map((c) => c.value)).toEqual(["Bogotá", "Medellín"]);
+  });
+});
+
+describe("convencional fijo vs. rayos X portátil", () => {
+  const conPortatiles = [
+    fila("fijo", { tipo: "CONVENCIONAL", instalacion: "fijo" }),
+    fila("sin-marca", { tipo: "CONVENCIONAL" }),
+    fila("portatil", { tipo: "CONVENCIONAL", instalacion: "portatil" }),
+    fila("legacy", { tipo: "RX_PORTATIL" }),
+    fila("ct", { tipo: "CT" }),
+  ];
+
+  it("filtrar por RX_PORTATIL devuelve solo los portátiles", () => {
+    const r = aplicarFiltrosVisitas(conPortatiles, f({ tipos: ["RX_PORTATIL"] }));
+    expect(ids(r)).toEqual(["portatil", "legacy"]);
+  });
+
+  it("filtrar por CONVENCIONAL devuelve solo los fijos", () => {
+    const r = aplicarFiltrosVisitas(conPortatiles, f({ tipos: ["CONVENCIONAL"] }));
+    expect(ids(r)).toEqual(["fijo", "sin-marca"]);
+  });
+
+  it("la búsqueda libre encuentra los portátiles, con o sin tilde", () => {
+    expect(ids(aplicarFiltrosVisitas(conPortatiles, f({ q: "portátil" })))).toEqual([
+      "portatil",
+      "legacy",
+    ]);
+    expect(ids(aplicarFiltrosVisitas(conPortatiles, f({ q: "portatil" })))).toEqual([
+      "portatil",
+      "legacy",
+    ]);
+  });
+
+  it("las opciones del filtro ofrecen ambos tipos", () => {
+    const o = opcionesFiltrosVisitas(conPortatiles);
+    expect(o.tipos).toContainEqual({ value: "CONVENCIONAL", label: "Convencional" });
+    expect(o.tipos).toContainEqual({ value: "RX_PORTATIL", label: "Rayos X Portátil" });
+    expect(o.tipos.filter((t) => t.value === "RX_PORTATIL")).toHaveLength(1);
   });
 });
 

@@ -24,6 +24,7 @@ import {
   CONFIGURACION_INFORME_ID,
   ROL_LABELS,
   esPortatil,
+  etiquetaTipoEquipo,
   type ConfiguracionInforme,
 } from "@/lib/db/types";
 import { hasPackage } from "@/lib/equipos/registry";
@@ -982,7 +983,7 @@ export async function generarPreInforme(
   doc.setFontSize(9);
   doc.setTextColor(...COLOR_BLACK);
   doc.setFont("helvetica", "normal");
-  doc.text(`${datos.equipo?.tipo_equipo?.replace(/_/g, " ") ?? "Rayos X"}`, MARGIN_LEFT + 5, y);
+  doc.text(etiquetaTipoEquipo(datos.equipo) ?? "Rayos X", MARGIN_LEFT + 5, y);
   y += 5;
   doc.text(
     `Marca: ${datos.equipo?.gen_marca ?? "No reporta"}    Modelo: ${datos.equipo?.gen_modelo ?? "No reporta"}    Serie: ${datos.equipo?.gen_numero_serie ?? "No reporta"}`,

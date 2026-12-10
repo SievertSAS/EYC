@@ -25,7 +25,7 @@ import {
   serializarFiltrosVisitas,
   type TabVisitas,
 } from "@/lib/listas/filtros-visitas";
-import type { TipoEquipo } from "@/lib/db/types";
+import { etiquetaTipoEquipo, type TipoEquipo } from "@/lib/db/types";
 import { ESTADO_CONFIG } from "@/lib/workflow/visit-state-machine";
 import { getVisitCompletenessBulk } from "@/lib/workflow/module-completeness";
 import {
@@ -325,7 +325,7 @@ function VisitasLista() {
                       <Radio className="w-3 h-3 shrink-0" />
                       <span className="line-clamp-1">
                         {nombreEquipo}
-                        {equipo?.tipo_equipo && ` · ${equipo.tipo_equipo.replace(/_/g, " ")}`}
+                        {equipo?.tipo_equipo && ` · ${etiquetaTipoEquipo(equipo)}`}
                       </span>
                     </p>
                     <p className="flex items-center gap-1">
@@ -454,7 +454,7 @@ function VisitasLista() {
                                 </p>
                                 {equipo?.tipo_equipo && (
                                   <p className="text-xs text-slate-400">
-                                    {equipo.tipo_equipo.replace(/_/g, " ")}
+                                    {etiquetaTipoEquipo(equipo)}
                                   </p>
                                 )}
                               </TableCell>
@@ -550,7 +550,7 @@ function VisitasLista() {
                                   </span>
                                   {equipo?.tipo_equipo && (
                                     <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200">
-                                      {equipo.tipo_equipo.replace(/_/g, " ")}
+                                      {etiquetaTipoEquipo(equipo)}
                                     </span>
                                   )}
                                   {/* Progress pill */}

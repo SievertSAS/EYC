@@ -3,6 +3,7 @@
 import { use, useEffect, useMemo, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
+import { etiquetaTipoEquipo } from "@/lib/db/types";
 import { useDb } from "@/components/db-provider";
 import { useRole } from "@/components/role-provider";
 import { Card, CardContent } from "@/components/ui/card";
@@ -424,7 +425,7 @@ export default function SolicitudDetailPage({ params }: { params: Promise<{ id: 
               // Nombre del equipo: marca + modelo; si no hay, el tipo; si tampoco, un genérico.
               const eqNombre =
                 [eq?.gen_marca, eq?.gen_modelo].filter(Boolean).join(" ") ||
-                eq?.tipo_equipo?.replace(/_/g, " ") ||
+                etiquetaTipoEquipo(eq) ||
                 "Equipo sin identificar";
               const puedeReprogramar = canReprogramar && visita.estado_visita === "asignada";
               return (

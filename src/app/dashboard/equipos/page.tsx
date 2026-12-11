@@ -29,7 +29,8 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
-import { TIPOS_EQUIPO, etiquetaTipoEquipo, tipoEquipoVisible } from "@/lib/db/types";
+import { etiquetaTipoEquipo, tipoEquipoVisible } from "@/lib/db/types";
+import { tiposFiltroEquipos } from "@/lib/listas/tipos-filtro-equipos";
 import type { Equipo } from "@/lib/db/types";
 import { formatFechaParcial } from "@/lib/fecha-parcial";
 import { EquipoFormDialog } from "@/components/equipo-form-dialog";
@@ -116,8 +117,8 @@ export default function EquiposPage() {
     tipoCountMap.set(t, (tipoCountMap.get(t) ?? 0) + 1);
   });
 
-  // Solo mostrar tipos que existen
-  const activeTipos = TIPOS_EQUIPO.filter((t) => tipoCountMap.has(t));
+  // Chips: solo tipos con paquete que existen en la lista (el portátil con el suyo)
+  const activeTipos = tiposFiltroEquipos(data.map((d) => d.equipo));
 
   return (
     <div className="space-y-6">

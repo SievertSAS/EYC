@@ -3,7 +3,7 @@
 //  Punto de entrada único para obtener el paquete de cualquier equipo
 // ============================================================
 
-import type { TipoEquipo } from "@/lib/db/types";
+import { TIPOS_EQUIPO, type TipoEquipo } from "@/lib/db/types";
 import type { EquipmentPackage, ModuloVisita } from "./types";
 import { CONVENCIONAL_PACKAGE } from "./convencional";
 
@@ -130,6 +130,22 @@ export function assertCanCreateVisitFor(tipoEquipo: TipoEquipo): void {
  */
 export function getPackagedEquipmentTypes(): TipoEquipo[] {
   return Object.keys(PACKAGES) as TipoEquipo[];
+}
+
+/**
+ * Tipos para los selectores de equipo/plantilla: solo los que tienen paquete,
+ * más el tipo actual del equipo que se edita (un equipo con tipo sin paquete,
+ * p. ej. VARIOS_RX o el RX_PORTATIL retirado #187, sigue mostrando el suyo).
+ * Vive aquí y no en `db/types` porque ese módulo no puede importar el registro
+ * sin crear un ciclo (registry -> convencional -> db -> types).
+ */
+export function tiposEquipoSeleccionables(
+  actual?: string,
+  empaquetados: readonly TipoEquipo[] = getPackagedEquipmentTypes()
+): TipoEquipo[] {
+  const tipos = [...empaquetados];
+  const actualFueraDePaquete = TIPOS_EQUIPO.find((t) => t === actual && !tipos.includes(t));
+  return actualFueraDePaquete ? [...tipos, actualFueraDePaquete] : tipos;
 }
 
 /**

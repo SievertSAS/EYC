@@ -117,10 +117,10 @@ Commit 7: `refactor(pdf): select pre-informe rendering path via lazy adapter loo
 
 ## Phase 7: Packaged-type selectors
 
-- [ ] 7.1 RED: `tiposEquipoSeleccionables(actual?)` unit test in `src/lib/db/types` area (only packaged; editing `VARIOS_RX` keeps it and no other non-packaged). Create helper next to `tiposEquipoDisponibles`. Spec: creating/editing.
-- [ ] 7.2 `src/components/equipo-form-dialog.tsx` uses helper (component test for create and edit cases).
-- [ ] 7.3 RED/GREEN: `src/app/dashboard/plantillas/page.tsx` selector from `getPackagedEquipmentTypes()`.
-- [ ] 7.4 RED/GREEN: `src/app/dashboard/equipos/page.tsx` chips limited to packaged types using `tipoEquipoVisible` (Convencional + Rayos X Portátil); unfiltered list still shows non-packaged equipment. Spec: filter; later-registered package appears with no selector change (test with fake package).
+- [x] 7.1 RED: `tiposEquipoSeleccionables(actual?)` unit test in `src/lib/db/types` area (only packaged; editing `VARIOS_RX` keeps it and no other non-packaged). Create helper next to `tiposEquipoDisponibles`. Spec: creating/editing.
+- [x] 7.2 `src/components/equipo-form-dialog.tsx` uses helper (component test for create and edit cases).
+- [x] 7.3 RED/GREEN: `src/app/dashboard/plantillas/page.tsx` selector from `getPackagedEquipmentTypes()`.
+- [x] 7.4 RED/GREEN: `src/app/dashboard/equipos/page.tsx` chips limited to packaged types using `tipoEquipoVisible` (Convencional + Rayos X Portátil); unfiltered list still shows non-packaged equipment. Spec: filter; later-registered package appears with no selector change (test with fake package).
 
 Commit 8: `feat(equipos): limit type selectors to packaged equipment types`.
 

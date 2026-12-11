@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { db } from "@/lib/db";
 import { resetTestDb } from "@/test/db-reset";
 import { makeRole, type RoleContextValue } from "@/test/roles";
@@ -32,6 +32,14 @@ describe("PlantillasPage", () => {
     render(<PlantillasPage />);
     expect(await screen.findByText(/Acceso restringido/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Guardar borrador/i })).toBeNull();
+  });
+
+  it("el selector de tipo ofrece solo los tipos con paquete", async () => {
+    render(<PlantillasPage />);
+    const campo = (await screen.findByText("Tipo de equipo")).parentElement!;
+    fireEvent.click(within(campo).getByRole("combobox"));
+    const opciones = await screen.findAllByRole("option");
+    expect(opciones.map((o) => o.textContent)).toEqual(["Convencional"]);
   });
 
   it("sin versiones publicadas, precarga los textos del sistema y lo indica", async () => {

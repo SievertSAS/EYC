@@ -27,7 +27,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { TIPOS_EQUIPO, TIPO_LABELS, type TipoEquipo, type TipoInstalacion } from "@/lib/db/types";
+import { TIPO_LABELS, type TipoEquipo, type TipoInstalacion } from "@/lib/db/types";
+import { getPackagedEquipmentTypes } from "@/lib/equipos/registry";
 import { TipoInstalacionToggle } from "@/components/tipo-instalacion-toggle";
 import { contenidoDe, resolverPlantilla, versionesPublicadas } from "@/lib/plantillas/resolver";
 import {
@@ -126,7 +127,7 @@ export default function PlantillasPage() {
             <SelectValue>{(v) => TIPO_LABELS[v as TipoEquipo] ?? (v as string)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {TIPOS_EQUIPO.map((t) => (
+            {getPackagedEquipmentTypes().map((t) => (
               <SelectItem key={t} value={t}>
                 {TIPO_LABELS[t]}
               </SelectItem>

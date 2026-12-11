@@ -99,19 +99,19 @@ PR1 merged and manually tested BEFORE creating PR2 branch from main.
 
 ## Phase 5: UI module map
 
-- [ ] 5.1 RED: test `modulos-por-tipo.test.ts`: `componenteDeModulo("CONVENCIONAL","grupo-a")` defined, `pre-informe` only under CONVENCIONAL, unknown module → undefined. Spec: UI module map.
-- [ ] 5.2 Create `src/components/visita-modulos/modulos-por-tipo.ts` (`info`; CONVENCIONAL: grupo-a..e, pre-informe).
-- [ ] 5.3 RED: page test, package declaring a module absent from map renders `ModuloNoDisponible` and rest of page works. Create `ModuloNoDisponible` card; update `visitas/[id]/page.tsx` to `componenteDeModulo(equipo?.tipo_equipo, moduloParam)`. Acceptance: existing `page.test.tsx` and `modulos-smoke` pass unmodified.
+- [x] 5.1 RED: test `modulos-por-tipo.test.ts`: `componenteDeModulo("CONVENCIONAL","grupo-a")` defined, `pre-informe` only under CONVENCIONAL, unknown module → undefined. Spec: UI module map.
+- [x] 5.2 Create `src/components/visita-modulos/modulos-por-tipo.ts` (`info`; CONVENCIONAL: grupo-a..e, pre-informe).
+- [x] 5.3 RED: page test, package declaring a module absent from map renders `ModuloNoDisponible` and rest of page works. Create `ModuloNoDisponible` card; update `visitas/[id]/page.tsx` to `componenteDeModulo(equipo?.tipo_equipo, moduloParam)`. Acceptance: existing `page.test.tsx` and `modulos-smoke` pass unmodified.
 
 Commit 6: `feat(visitas): resolve visit modules from per-tipo UI map with fallback`.
 
 ## Phase 6: PDF adapter + registry completeness
 
-- [ ] 6.1 RED: `adaptadores-pdf.test.ts`: `cargarAdaptadorPdf("CONVENCIONAL")` → `formato: "convencional"`; no package → null. Spec: PDF adapter lookup.
-- [ ] 6.2 Create `src/lib/pdf/adaptadores-pdf.ts` + `adaptadores/convencional.ts` (lazy `import()`; `recopilarDatosConv` + `inyectarDatosEquipo`).
-- [ ] 6.3 `generar-pre-informe.ts:434`: replace `esConv = hasPackage` with adapter lookup; body 1230-1840 and legacy path untouched. Acceptance: all 6 goldens pass without `-u` (full PDF text diff empty); `rg "hasPackage" src/lib/pdf src/lib/workflow` finds none as "is CONVENCIONAL". Spec: No hasPackage-as-CONVENCIONAL; Strict parity.
-- [ ] 6.4 RED then GREEN: `src/lib/equipos/registry-completitud.test.ts` (every `pkg.modulos` id has component or declared fallback; every packaged tipo has adapter); negative case fails naming tipo and module. Spec: Registry completeness.
-- [ ] 6.5 Verify jsPDF not in main bundle graph: registry/convencional import graph has no `components/` or `jspdf` (`rg`), logic code does not import `modulos-por-tipo`.
+- [x] 6.1 RED: `adaptadores-pdf.test.ts`: `cargarAdaptadorPdf("CONVENCIONAL")` → `formato: "convencional"`; no package → null. Spec: PDF adapter lookup.
+- [x] 6.2 Create `src/lib/pdf/adaptadores-pdf.ts` + `adaptadores/convencional.ts` (lazy `import()`; `recopilarDatosConv` + `inyectarDatosEquipo`).
+- [x] 6.3 `generar-pre-informe.ts:434`: replace `esConv = hasPackage` with adapter lookup; body 1230-1840 and legacy path untouched. Acceptance: all 6 goldens pass without `-u` (full PDF text diff empty); `rg "hasPackage" src/lib/pdf src/lib/workflow` finds none as "is CONVENCIONAL". Spec: No hasPackage-as-CONVENCIONAL; Strict parity.
+- [x] 6.4 RED then GREEN: `src/lib/equipos/registry-completitud.test.ts` (every `pkg.modulos` id has component or declared fallback; every packaged tipo has adapter); negative case fails naming tipo and module. Spec: Registry completeness.
+- [x] 6.5 Verify jsPDF not in main bundle graph: registry/convencional import graph has no `components/` or `jspdf` (`rg`), logic code does not import `modulos-por-tipo`.
 
 Commit 7: `refactor(pdf): select pre-informe rendering path via lazy adapter lookup`.
 

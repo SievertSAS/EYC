@@ -24,6 +24,20 @@ describe("ManualDrawer", () => {
     expect(screen.getByRole("heading", { name: PRUEBAS[0].nombre })).toBeInTheDocument();
   });
 
+  // La entrada se anima tras dos requestAnimationFrame: sin esperarla, las
+  // ramas de `animating` solo se cubren si la máquina es rápida (CI no lo es).
+  it("termina la animación de entrada y la revierte al cerrar", async () => {
+    const { container, rerender } = render(
+      <ManualDrawer open onClose={vi.fn()} pruebas={PRUEBAS} />
+    );
+    await waitFor(() => expect(container.querySelector('[style*="translateX(0)"]')).not.toBeNull());
+
+    rerender(<ManualDrawer open={false} onClose={vi.fn()} pruebas={PRUEBAS} />);
+    await waitFor(() =>
+      expect(container.querySelector('[style*="translateX(100%)"]')).not.toBeNull()
+    );
+  });
+
   it("abre en la prueba indicada por pruebaCodigo", async () => {
     const target = PRUEBAS[1] ?? PRUEBAS[0];
     render(<ManualDrawer open onClose={vi.fn()} pruebas={PRUEBAS} pruebaCodigo={target.codigo} />);

@@ -8,6 +8,7 @@ export {
   getPackage,
   hasPackage,
   getPackagedEquipmentTypes,
+  tiposEquipoSeleccionables,
   getModules,
   getDefaultModules,
   getRequiredModules,

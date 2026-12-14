@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useReseedOnOpen } from "@/hooks/use-reseed-on-open";
 import { db } from "@/lib/db";
+import { tiposEquipoSeleccionables } from "@/lib/equipos/registry";
 import {
-  tiposEquipoSeleccionables,
   TIPO_LABELS,
   SISTEMAS_ADQUISICION,
   type Equipo,
@@ -563,7 +563,7 @@ export function EquipoFormDialog({
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {tiposEquipoSeleccionables(tipoEquipo).map((tipo) => (
+                  {tiposEquipoSeleccionables(equipo?.tipo_equipo).map((tipo) => (
                     <SelectItem key={tipo} value={tipo}>
                       {TIPO_LABELS[tipo] ?? tipo}
                     </SelectItem>

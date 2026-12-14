@@ -27,7 +27,7 @@ import {
   etiquetaTipoEquipo,
   type ConfiguracionInforme,
 } from "@/lib/db/types";
-import { hasPackage } from "@/lib/equipos/registry";
+import { cargarAdaptadorPdf } from "@/lib/pdf/adaptadores-pdf";
 import { logger } from "@/lib/logger";
 import { descargarEvidencia } from "@/lib/supabase/storage";
 import { reducirParaPdf } from "@/lib/pdf/imagen-pdf";
@@ -78,8 +78,6 @@ import {
 } from "@/lib/equipos/convencional/evaluacion";
 import { promedio, desviacion } from "@/lib/equipos/convencional/estadistica";
 import {
-  recopilarDatosConv,
-  inyectarDatosEquipo,
   conAnalisisPersonalizado,
   renderResultadosSeccion,
   renderDiagramaRadiometrico,
@@ -431,13 +429,15 @@ export async function generarPreInforme(
     datos.visita.estado_visita === "aprobada" || datos.visita.estado_visita === "enviada";
   const marcaAguaBase64 = esFinal ? await getMarcaAguaBase64() : "";
 
-  // Equipos con paquete dedicado (CONVENCIONAL) usan las tablas conv_*
-  const esConv = !!datos.equipo?.tipo_equipo && hasPackage(datos.equipo.tipo_equipo);
-  const conv = esConv ? await recopilarDatosConv(visitaId) : null;
-  // #116/#111: sistema_adquisicion y reporta_di/reporta_tei viven en el
-  // equipo, no en ninguna tabla conv_* -- se inyectan acá para que
-  // evaluarConceptoPrueba() y los renderizadores los vean en `conv`.
-  if (conv) inyectarDatosEquipo(conv, datos.equipo);
+  // Equipos con paquete dedicado (CONVENCIONAL) usan las tablas conv_*: el
+  // adaptador PDF del tipo recopila los datos e inyecta los del equipo
+  // (#116/#111: sistema_adquisicion y reporta_di/reporta_tei viven en el
+  // equipo, no en ninguna tabla conv_*).
+  const adaptador = await cargarAdaptadorPdf(datos.equipo?.tipo_equipo);
+  const conv =
+    adaptador?.formato === "convencional"
+      ? await adaptador.recopilarDatos(visitaId, datos.equipo)
+      : null;
 
   // compress: sin esto jsPDF escribe los PNG como píxeles RGB crudos
   // (ancho × alto × 3 bytes): un informe real pesaba 21 MB, 13,5 de ellos

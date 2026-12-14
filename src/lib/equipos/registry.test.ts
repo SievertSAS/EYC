@@ -3,6 +3,7 @@ import {
   getPackage,
   hasPackage,
   getPackagedEquipmentTypes,
+  tiposEquipoSeleccionables,
   getModules,
   getDefaultModules,
   getRequiredModules,
@@ -83,5 +84,31 @@ describe("registry — hooks de los paquetes registrados", () => {
     expect(pkg.estadoPruebasPorModulo).toBeTypeOf("function");
     expect(pkg.evaluarConceptoGeneral).toBeTypeOf("function");
     expect(pkg.plantillaBase).toBeTypeOf("function");
+  });
+});
+
+describe("tiposEquipoSeleccionables — selector de tipos con paquete", () => {
+  it("ofrece solo los tipos con paquete (hoy CONVENCIONAL)", () => {
+    expect(tiposEquipoSeleccionables()).toEqual(["CONVENCIONAL"]);
+  });
+
+  it("editar un equipo de un tipo sin paquete conserva ese tipo y ningún otro no empaquetado", () => {
+    const tipos = tiposEquipoSeleccionables("VARIOS_RX");
+    expect(tipos).toContain("CONVENCIONAL");
+    expect(tipos).toContain("VARIOS_RX");
+    expect(tipos).toHaveLength(2);
+  });
+
+  it("un equipo legacy RX_PORTATIL sigue mostrando su tipo al editarlo (#187)", () => {
+    expect(tiposEquipoSeleccionables("RX_PORTATIL")).toContain("RX_PORTATIL");
+    expect(tiposEquipoSeleccionables("CONVENCIONAL")).toEqual(["CONVENCIONAL"]);
+  });
+
+  it("un tipo recién registrado aparece sin tocar el selector", () => {
+    expect(tiposEquipoSeleccionables(undefined, ["CONVENCIONAL", "CT"])).toEqual([
+      "CONVENCIONAL",
+      "CT",
+    ]);
+    expect(tiposEquipoSeleccionables("CT", ["CONVENCIONAL", "CT"])).toEqual(["CONVENCIONAL", "CT"]);
   });
 });

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { db } from "@/lib/db";
-import type { Equipo, Tubo, Colimador, Gantry } from "@/lib/db/types";
+import { TIPO_LABELS, type Equipo, type Tubo, type Colimador, type Gantry } from "@/lib/db/types";
 import { randomUUID } from "@/lib/uuid";
 import { resetTestDb } from "@/test/db-reset";
 
@@ -381,5 +381,35 @@ describe("EquipoFormDialog", () => {
       const fresh = await db.equipos.get(equipo.id!);
       expect(fresh!.parametros_consola).toEqual(["kv"]);
     });
+  });
+
+  async function opcionesDelTipo(equipo?: Equipo): Promise<string[]> {
+    render(
+      <EquipoFormDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        ubicacionId="ubicacion-1"
+        equipo={equipo}
+      />
+    );
+    // La etiqueta "Tipo de Equipo" no está asociada al control: se llega al
+    // trigger por el contenedor del campo.
+    const campo = (await screen.findByText("Tipo de Equipo")).parentElement!;
+    fireEvent.click(within(campo).getByRole("combobox"));
+    const opciones = await screen.findAllByRole("option");
+    // Otros selects del formulario (mes, etc.) también montan sus opciones.
+    const etiquetasDeTipo = Object.values(TIPO_LABELS);
+    return opciones
+      .map((o) => o.textContent ?? "")
+      .filter((texto) => etiquetasDeTipo.includes(texto));
+  }
+
+  it("al crear un equipo solo ofrece los tipos con paquete", async () => {
+    expect(await opcionesDelTipo()).toEqual(["Convencional"]);
+  });
+
+  it("al editar un equipo de un tipo sin paquete conserva su tipo y ningún otro no empaquetado", async () => {
+    const equipo = await seedEquipo({ tipo_equipo: "VARIOS_RX" });
+    expect(await opcionesDelTipo(equipo)).toEqual(["Convencional", "Varios RX"]);
   });
 });

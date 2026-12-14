@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useMemo, useState, type ComponentType } from "react";
+import { createElement, use, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
@@ -13,13 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StateTimeline } from "@/components/state-timeline";
 import { VisitActionBar } from "@/components/visit-action-bar";
-import { InfoModulo } from "@/components/visita-modulos/info-modulo";
-import { GrupoAModulo } from "@/components/visita-modulos/grupo-a-modulo";
-import { GrupoBModulo } from "@/components/visita-modulos/grupo-b-modulo";
-import { GrupoCModulo } from "@/components/visita-modulos/grupo-c-modulo";
-import { GrupoDModulo } from "@/components/visita-modulos/grupo-d-modulo";
-import { GrupoEModulo } from "@/components/visita-modulos/grupo-e-modulo";
-import { PreInformeModulo } from "@/components/visita-modulos/pre-informe-modulo";
+import { componenteDeModulo } from "@/components/visita-modulos/modulos-por-tipo";
+import { ModuloNoDisponible } from "@/components/visita-modulos/modulo-no-disponible";
 import { irAModulo } from "@/lib/modulo-nav";
 import {
   getModuleStatuses,
@@ -88,17 +83,6 @@ const INFO_MODULE = {
   ruta: "info",
   descripcion: "Datos del cliente, sede, equipo",
   tipo: "readonly" as const,
-};
-
-/** Componente de cada módulo, mostrado dentro del workspace sin navegación de Next (offline-safe) */
-const MODULO_COMPONENTS: Record<string, ComponentType<{ visitaId: string }>> = {
-  info: InfoModulo,
-  "grupo-a": GrupoAModulo,
-  "grupo-b": GrupoBModulo,
-  "grupo-c": GrupoCModulo,
-  "grupo-d": GrupoDModulo,
-  "grupo-e": GrupoEModulo,
-  "pre-informe": PreInformeModulo,
 };
 
 function PercentBadge({ value }: { value: number }) {
@@ -250,16 +234,20 @@ export default function VisitaWorkspacePage({ params }: { params: Promise<{ id: 
 
   // Módulo seleccionado vía ?modulo= — se renderiza dentro del workspace sin
   // navegación de Next.js, para que el cambio entre módulos funcione offline.
-  const moduloSeleccionado =
-    moduloParam &&
-    MODULOS.some((m) => m.id === moduloParam) &&
-    !(isLocked && moduloParam !== "info")
-      ? MODULO_COMPONENTS[moduloParam]
+  const moduloListado =
+    moduloParam && !(isLocked && moduloParam !== "info")
+      ? MODULOS.find((m) => m.id === moduloParam)
       : undefined;
 
-  if (moduloSeleccionado) {
-    const ModuloComponent = moduloSeleccionado;
-    return <ModuloComponent visitaId={visitaId} />;
+  if (moduloListado) {
+    const Modulo = componenteDeModulo(equipo?.tipo_equipo, moduloListado.id);
+    // createElement (no JSX): el componente viene de un mapa estático de módulo,
+    // no se crea en render; evita el falso positivo de react-hooks/static-components.
+    return Modulo ? (
+      createElement(Modulo, { visitaId })
+    ) : (
+      <ModuloNoDisponible visitaId={visitaId} nombre={moduloListado.nombre} />
+    );
   }
 
   const actionBar = (

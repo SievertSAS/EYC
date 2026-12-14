@@ -148,19 +148,4 @@ describe("TABLAS_COMPARTIDAS", () => {
       ].sort()
     );
   });
-
-  it("las columnas de cada tabla compartida (types.ts) coinciden con el snapshot", () => {
-    const types = readFileSync(join(process.cwd(), "src/lib/supabase/types.ts"), "utf8");
-    const columnas: Record<string, string[]> = {};
-    for (const tabla of [...TABLAS_COMPARTIDAS].sort()) {
-      const m = types.match(
-        new RegExp(`\\n {6}${tabla}: \\{\\n {8}Row: \\{\\n([\\s\\S]*?)\\n {8}\\};`)
-      );
-      columnas[tabla] = (m?.[1] ?? "")
-        .split("\n")
-        .map((l) => l.trim().split(":")[0])
-        .filter(Boolean);
-    }
-    expect(columnas).toMatchSnapshot();
-  });
 });

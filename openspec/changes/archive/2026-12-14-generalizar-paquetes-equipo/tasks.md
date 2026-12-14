@@ -84,12 +84,12 @@ Commit 5 (only if needed): `fix(equipos): generic NoPackageError message` (may m
 
 ## PR1 Manual Test Checklist (CONVENCIONAL fijo AND portátil)
 
-- [ ] Capture in modules grupo A-E and info
-- [ ] Completeness badges/percentages match main; "enviar a revisión" gate blocks/allows as before
-- [ ] Pre-informe editor: incluida, concepto override, análisis, acciones, observaciones, metodología
-- [ ] Generate pre-informe PDF; text equals main
-- [ ] Publish
-- [ ] Legacy non-package visit (VARIOS_RX) shows 0% without errors (accepted)
+- [x] Capture in modules grupo A-E and info (confirmed by user, 2026-12-14)
+- [x] Completeness badges/percentages match main; "enviar a revisión" gate blocks/allows as before (confirmed by user, 2026-12-14)
+- [x] Pre-informe editor: incluida, concepto override, análisis, acciones, observaciones, metodología (confirmed by user, 2026-12-14)
+- [x] Generate pre-informe PDF; text equals main (confirmed by user, 2026-12-14)
+- [x] Publish (confirmed by user, 2026-12-14)
+- [x] Legacy non-package visit (VARIOS_RX) shows 0% without errors (accepted) (confirmed by user, 2026-12-14)
 
 PR1 merged and manually tested BEFORE creating PR2 branch from main.
 
@@ -126,13 +126,13 @@ Commit 8: `feat(equipos): limit type selectors to packaged equipment types`.
 
 ## PR2 Manual Test Checklist
 
-- [ ] Same CONVENCIONAL fijo and portátil flow as PR1 (capture, badges, gate, pre-informe edits, PDF, publish)
-- [ ] Visit page shows the same modules, same order as main
-- [ ] Pre-informe PDF text identical to main
-- [ ] New-equipment form offers only CONVENCIONAL
-- [ ] Editing a VARIOS_RX equipment still shows VARIOS_RX
-- [ ] Plantillas page selects only CONVENCIONAL
-- [ ] Equipos filter shows Convencional and Rayos X Portátil only; unfiltered list still lists non-packaged equipment
+- [x] Same CONVENCIONAL fijo and portátil flow as PR1 (capture, badges, gate, pre-informe edits, PDF, publish) (confirmed by user, 2026-12-14)
+- [x] Visit page shows the same modules, same order as main (confirmed by user, 2026-12-14)
+- [x] Pre-informe PDF text identical to main (confirmed by user, 2026-12-14)
+- [x] New-equipment form offers only CONVENCIONAL (confirmed by user, 2026-12-14)
+- [x] Editing a VARIOS_RX equipment still shows VARIOS_RX (confirmed by user, 2026-12-14)
+- [x] Plantillas page selects only CONVENCIONAL (confirmed by user, 2026-12-14)
+- [x] Equipos filter shows Convencional and Rayos X Portátil only; unfiltered list still lists non-packaged equipment (confirmed by user, 2026-12-14)
 
 ---
 

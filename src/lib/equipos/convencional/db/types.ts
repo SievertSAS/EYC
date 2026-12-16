@@ -1,7 +1,9 @@
 // ============================================================
 //  Tablas dedicadas del equipo Convencional (Rayos X)
-//  Cada tipo de equipo define sus propias tablas — 0 dependencia
-//  con otros equipos.
+//  Las tablas de pruebas compartidas (`TABLAS_COMPARTIDAS` en
+//  `@/lib/equipos/tablas-compartidas`) siguen la spec `shared-test-tables`
+//  (otros tipos de equipo, p. ej. PERIAPICAL, las reutilizan); el resto son
+//  exclusivas de CONVENCIONAL.
 // ============================================================
 
 import type { SyncFields } from "@/lib/db/types";

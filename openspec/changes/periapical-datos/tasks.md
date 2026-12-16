@@ -43,12 +43,12 @@ Precondition: migration 057 (conv_equipo_valores_base last_modified trigger) is 
 
 ## Phase 2: Client layer (PR 2) - RED first
 
-- [ ] 2.1 RED `src/lib/db/migrations.test.ts`: expect `verno === 27` and three stores (`peri_colimacion: id, &visita_id, sync_status`; `peri_procesamiento` same; `peri_valores_base: id, &equipo_id, sync_status`), existing stores unchanged. Spec: Dexie v27.
-- [ ] 2.2 GREEN `src/lib/equipos/periapical/db/types.ts` (interfaces extend `Partial<SyncFields>`, `ResultadoProcesamiento`, aliases to shared conv types) and `src/lib/db/index.ts` (imports, 3 `EntityTable` fields, `version(27).stores(...)`, no `.upgrade()`). Acceptance: 2.1 and `npx tsc --noEmit` pass.
-- [ ] 2.3 Hand-patch `src/lib/supabase/types.ts` Row/Insert/Update/Relationships for the 3 tables only (include `deleted_at`). Acceptance: tsc passes; no other table touched.
-- [ ] 2.4 RED then GREEN `src/lib/supabase/sync-columns.test.ts`: add 3 tables to `SEEDED` with representative rows (fails until 2.3 matches). Spec: Sync column guard.
-- [ ] 2.5 RED then GREEN `src/lib/supabase/sync-engine.ts`: add `// --- Periapical ---` block after `conv_evidencias` in `SYNC_TABLES`, 3 `TABLE_LABELS`; leave `IMAGE_BLOB_TABLES`, `LOCAL_ONLY_FIELDS`. Assert via `sync-classification.test.ts` (unchanged, must pass) and an order check (parents before children). Spec: Sync registration.
-- [ ] 2.6 `src/lib/equipos/convencional/db/types.ts`: replace "0 dependencia" header with the pointer to the `shared-test-tables` spec / `TABLAS_COMPARTIDAS`. Header only.
+- [x] 2.1 RED `src/lib/db/migrations.test.ts`: expect `verno === 27` and three stores (`peri_colimacion: id, &visita_id, sync_status`; `peri_procesamiento` same; `peri_valores_base: id, &equipo_id, sync_status`), existing stores unchanged. Spec: Dexie v27.
+- [x] 2.2 GREEN `src/lib/equipos/periapical/db/types.ts` (interfaces extend `Partial<SyncFields>`, `ResultadoProcesamiento`, aliases to shared conv types) and `src/lib/db/index.ts` (imports, 3 `EntityTable` fields, `version(27).stores(...)`, no `.upgrade()`). Acceptance: 2.1 and `npx tsc --noEmit` pass.
+- [x] 2.3 Hand-patch `src/lib/supabase/types.ts` Row/Insert/Update/Relationships for the 3 tables only (include `deleted_at`). Acceptance: tsc passes; no other table touched.
+- [x] 2.4 RED then GREEN `src/lib/supabase/sync-columns.test.ts`: add 3 tables to `SEEDED` with representative rows (fails until 2.3 matches). Spec: Sync column guard.
+- [x] 2.5 RED then GREEN `src/lib/supabase/sync-engine.ts`: add `// --- Periapical ---` block after `conv_evidencias` in `SYNC_TABLES`, 3 `TABLE_LABELS`; leave `IMAGE_BLOB_TABLES`, `LOCAL_ONLY_FIELDS`. Assert via `sync-classification.test.ts` (unchanged, must pass) and an order check (parents before children). Spec: Sync registration.
+- [x] 2.6 `src/lib/equipos/convencional/db/types.ts`: replace "0 dependencia" header with the pointer to the `shared-test-tables` spec / `TABLAS_COMPARTIDAS`. Header only.
 
 ## Phase 3: Verification (each PR)
 

@@ -59,6 +59,11 @@ import type {
   ConvResultadoPrueba,
   ConvEvidencia,
 } from "@/lib/equipos/convencional/db/types";
+import type {
+  PeriColimacion,
+  PeriProcesamiento,
+  PeriValoresBase,
+} from "@/lib/equipos/periapical/db/types";
 
 /**
  * Motor genérico de dedupe usado por las migraciones que vuelven única una
@@ -219,6 +224,9 @@ class EyCDatabase extends Dexie {
   conv_informe_secciones!: EntityTable<ConvInformeSeccion, "id">;
   conv_resultados_prueba!: EntityTable<ConvResultadoPrueba, "id">;
   conv_evidencias!: EntityTable<ConvEvidencia, "id">;
+  peri_colimacion!: EntityTable<PeriColimacion, "id">;
+  peri_procesamiento!: EntityTable<PeriProcesamiento, "id">;
+  peri_valores_base!: EntityTable<PeriValoresBase, "id">;
   configuracion_informe!: EntityTable<ConfiguracionInforme, "id">;
   plantillas_informe!: EntityTable<PlantillaInforme, "id">;
   catalogo_ubicaciones_flotantes!: EntityTable<UbicacionFlotanteCatalogo, "id">;
@@ -584,6 +592,17 @@ class EyCDatabase extends Dexie {
     this.version(26)
       .stores({})
       .upgrade((tx) => migrarUbicacionesFlotantesV26(tx.table("visitas")));
+
+    // ─────────────────────────────────────────────────────────────
+    //  v27 — PERIAPICAL, capa de datos (migración 058): 3 stores aditivos,
+    //  una fila por visita / por equipo. Sin `.upgrade()`: no hay datos que
+    //  convertir.
+    // ─────────────────────────────────────────────────────────────
+    this.version(27).stores({
+      peri_colimacion: "id, &visita_id, sync_status",
+      peri_procesamiento: "id, &visita_id, sync_status",
+      peri_valores_base: "id, &equipo_id, sync_status",
+    });
   }
 }
 

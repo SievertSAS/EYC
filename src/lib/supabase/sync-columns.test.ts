@@ -68,6 +68,9 @@ const SEEDED = [
   "informes",
   "informe_versiones",
   "catalogo_ubicaciones_flotantes",
+  "peri_colimacion",
+  "peri_procesamiento",
+  "peri_valores_base",
 ] as const;
 
 describe("sync — parseo de columnas Supabase (sanity)", () => {
@@ -136,6 +139,47 @@ describe("#39 — toda columna pusheada existe en Supabase", () => {
       last_modified: "2026-01-01",
     });
 
+    // PERIAPICAL (058): una fila con todas las columnas de dominio por tabla.
+    await db.peri_colimacion.add({
+      id: "peri-col-guard",
+      visita_id: g.visita!.id!,
+      distancia_foco_piel_min_cm: 20,
+      tecnica_kv: 60,
+      tecnica_ma: 7,
+      tecnica_tiempo_s: 0.5,
+      tecnica_mas: 3.5,
+      diametro_cono_interno_nominal_cm: 6,
+      diametro_cono_externo_nominal_cm: 7,
+      diametro_campo_medido_cm: 5.8,
+      sync_status: "pending",
+      last_modified: "2026-01-01",
+    });
+    await db.peri_procesamiento.add({
+      id: "peri-proc-guard",
+      visita_id: g.visita!.id!,
+      tecnica_kv: 60,
+      tecnica_ma: 7,
+      tecnica_tiempo_s: 0.5,
+      tecnica_mas: 3.5,
+      distancia_foco_pelicula_cm: 20,
+      resultado: "Visible",
+      sync_status: "pending",
+      last_modified: "2026-01-01",
+    });
+    await db.peri_valores_base.add({
+      id: "peri-vb-guard",
+      equipo_id: g.equipo.id!,
+      kerma_base_mgy: 1.2,
+      tecnica_kv: 65,
+      tecnica_ma: 7,
+      tecnica_tiempo_s: 0.5,
+      tecnica_mas: 3.5,
+      distancia_foco_sensor_cm: 20,
+      visita_origen_id: g.visita!.id!,
+      sync_status: "pending",
+      last_modified: "2026-01-01",
+    });
+
     const asRow = (o: unknown) => o as Record<string, unknown> | undefined;
     const rows: Record<string, Record<string, unknown> | undefined> = {
       clientes: asRow(g.cliente),
@@ -153,6 +197,9 @@ describe("#39 — toda columna pusheada existe en Supabase", () => {
       catalogo_ubicaciones_flotantes: asRow(
         await db.catalogo_ubicaciones_flotantes.get("cat-guard")
       ),
+      peri_colimacion: asRow(await db.peri_colimacion.get("peri-col-guard")),
+      peri_procesamiento: asRow(await db.peri_procesamiento.get("peri-proc-guard")),
+      peri_valores_base: asRow(await db.peri_valores_base.get("peri-vb-guard")),
     };
 
     const problemas: string[] = [];

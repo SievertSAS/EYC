@@ -106,3 +106,7 @@ Phase 3 (catalog + evaluators) may proceed independently. The working assumption
 **Archived by**: sdd-archive executor  
 **Archive date**: 2026-12-16  
 **Artifact store**: openspec (specs synced), archive folder moved, Engram persistence: sdd/periapical-datos/archive-report
+
+## Update (2026-12-16)
+
+W2 resolved: a technician's device with unsynced data upgraded from Dexie v26 to v27 after the #240 deploy and synced correctly (confirmed by the user).

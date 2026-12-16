@@ -26,6 +26,10 @@ import {
   type UnidadKerma,
 } from "@/lib/equipos/convencional/unidades-raysafe";
 import { promedio, desviacion, cvPct, desvNominal } from "@/lib/equipos/convencional/estadistica";
+import { conceptoEfectivo, estadoPorGrupo } from "@/lib/equipos/pruebas/concepto";
+import { evaluarInspeccion } from "@/lib/equipos/pruebas/inspeccion";
+import { evaluarLevantamiento } from "@/lib/equipos/pruebas/levantamiento";
+import type { Concepto, EstadoGrupo } from "@/lib/equipos/pruebas/tipos";
 
 // ============================================================
 //  Evaluación automática de conformidad — informe convencional
@@ -42,7 +46,7 @@ import { promedio, desviacion, cvPct, desvNominal } from "@/lib/equipos/convenci
 //  (ver esConceptoReferencia()), que no cuenta para el concepto general.
 // ============================================================
 
-export type Concepto = "Conforme" | "No_conforme" | "No_aplica" | "No_favorable_no_ejecutada";
+export type { Concepto };
 
 /** CHR mínima (mm Al) por kV — tabla de referencia TECDOC (fuente única). */
 export const CHR_MIN: Record<number, number> = {
@@ -208,18 +212,12 @@ export function seccionAplica(
 
 /** 2.1 — Levantamiento radiométrico (rollup del concepto por punto). */
 function evaluar21(d: DatosEvalConv): Concepto | undefined {
-  if (d.mediciones.length === 0) return undefined;
-  return d.mediciones.some((m) => m.concepto === "No_conforme") ? "No_conforme" : "Conforme";
+  return evaluarLevantamiento(d.mediciones);
 }
 
 /** 2.2 — Inspección visual + elementos de protección (rollup). */
 function evaluar22(d: DatosEvalConv): Concepto | undefined {
-  const iniciada = d.inspeccion.some((i) => i.concepto) || d.elementos.length > 0;
-  if (!iniciada) return undefined;
-  const noConforme =
-    d.inspeccion.some((i) => i.concepto === "No_conforme") ||
-    d.elementos.some((e) => e.concepto === "No_conforme");
-  return noConforme ? "No_conforme" : "Conforme";
+  return evaluarInspeccion(d.inspeccion, d.elementos);
 }
 
 /** 2.3 — Colimación (≤2%/borde, ≤4% total) + perpendicularidad. */
@@ -946,10 +944,10 @@ export function conceptoEfectivoSeccion(
   seccion: { incluida: boolean; concepto?: Concepto | null; prueba_codigo: string },
   datos: DatosEvalConv | undefined
 ): Concepto | undefined {
-  if (!seccion.incluida) return "No_aplica";
-  if (seccion.concepto === "No_favorable_no_ejecutada") return "No_favorable_no_ejecutada";
-  if (!datos) return undefined;
-  return evaluarConceptoPrueba(seccion.prueba_codigo, datos);
+  return conceptoEfectivo(
+    seccion,
+    datos ? () => evaluarConceptoPrueba(seccion.prueba_codigo, datos) : undefined
+  );
 }
 
 /**
@@ -1038,10 +1036,7 @@ export async function cargarTablasConv(visitaId: string): Promise<DatosEvalConv>
   };
 }
 
-export interface EstadoGrupoPruebas {
-  total: number;
-  pendientes: number;
-}
+export type EstadoGrupoPruebas = EstadoGrupo;
 
 /**
  * Estado de resolución de las 21 pruebas, agrupado por letra de grupo (A-E).
@@ -1059,14 +1054,10 @@ export async function getEstadoPruebasPorGrupo(
   ]);
   const inclMap = new Map(secciones.map((s) => [s.prueba_codigo, s.incluida]));
 
-  const porGrupo: Record<string, EstadoGrupoPruebas> = {};
-  for (const cat of CATALOGO_SECCIONES) {
-    const g = (porGrupo[cat.grupo] ??= { total: 0, pendientes: 0 });
-    g.total++;
+  return estadoPorGrupo(CATALOGO_SECCIONES, {
     // Sin fila (el pre-informe aún no se abrió): el valor inicial del switch.
-    const incluida = inclMap.get(cat.codigo) ?? incluidaPorDefecto(cat.codigo, datos);
-    if (!incluida || !tieneCriterio(cat.codigo)) continue;
-    if (evaluarConceptoPrueba(cat.codigo, datos) == null) g.pendientes++;
-  }
-  return porGrupo;
+    incluida: (codigo) => inclMap.get(codigo) ?? incluidaPorDefecto(codigo, datos),
+    tieneCriterio,
+    evaluar: (codigo) => evaluarConceptoPrueba(codigo, datos),
+  });
 }

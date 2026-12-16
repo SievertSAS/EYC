@@ -32,3 +32,18 @@ Reglas adicionales (sin inconsistencia, se explicitan):
 | 10 | ¿Una línea base por equipo o una por kVp? | Una por equipo, guardando la técnica con que se midió (kV, mA, tiempo, distancia) y la visita de origen |
 | 11 | ¿Se puede reiniciar la línea base (p. ej. tras cambio de tubo)? | Sí, solo un coordinador |
 | 12 | ¿La 3.A.1 usa pacientes o radiografías por semana (NR)? | Radiografías por semana, igual que la 2.1 del CONVENCIONAL (`visitas.radiografias_por_semana`) |
+
+## Supuestos adicionales (fase 3, catálogo y evaluadores) — pendientes de validar
+
+| # | Pregunta | Supuesto adoptado | Por qué |
+|---|---|---|---|
+| 13 | Disparos RaySafe con varios kVp | Se agrupan por (kV nominal, tiempo nominal); 3.A.4 y 3.A.5 evalúan cada grupo | La plantilla dice "añadir filas" por cada valor nominal (supuesto 2) |
+| 14 | Bloques que alimentan 3.A.7 y 3.A.8 | 3.A.7 = bloque del molar superior (bloque 3) al kVp clínico; 3.A.8 = todos los bloques a ese kVp; manda el peor CV | La plantilla evalúa cada bloque (W48–W51) |
+| 15 | ¿3.A.8 normaliza por kV? | No; el rango "60–70 kVp" es informativo | La plantilla no normaliza |
+| 16 | Fórmula de 3.A.8 | Rendimiento = kerma promedio / (tiempo medido promedio × mA) × (d/100)²; linealidad = máximo entre bloques consecutivos de \|Yi−Yj\|/(Yi+Yj) | Celdas V48 y X48 de la plantilla |
+| 17 | Línea base medida con otra técnica | Si kV, mAs o distancia difieren de `peri_valores_base` → pendiente con motivo, sin normalizar | Evita un NO FAVORABLE falso |
+| 18 | "Digitalizado" (CR) y 3.A.9 | No aplica (solo se evalúa con película analógica) | La 3.A.9 evalúa el revelado de película |
+| 19 | `PERIAPICAL_PORTATIL` | Mismo catálogo y configuración que PERIAPICAL | El TECDOC 3.A no los distingue |
+| 20 | 3.A.3 con datos parciales | Un valor presente que no cumple → No conforme; ambos cumplen → Conforme; si no → pendiente | Una falla medida es definitiva |
+| 21 | Resultado de 3.A.9 (verificado) | `No_visible` → Conforme; `Visible` → No conforme | CE_NIT A942: aceptable cuando NO se observa el objeto |
+| 22 | CV de 3.A.5 | ≤ 5 % | Impreso en CE_NIT K672 (dato de la plantilla, no supuesto) |

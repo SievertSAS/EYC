@@ -60,7 +60,7 @@ Precondition: migration 057 (conv_equipo_valores_base last_modified trigger) is 
 - [ ] Apply 057, then 058, in Supabase SQL Editor (production order), before deploying the app.
 - [ ] Verify via SQL: `pg_policies` and `pg_trigger` for the 3 tables, `deleted_at` columns, RESTRICTIVE delete policies, `peri_valores_base_solo_coordinador` trigger, absence of audit triggers.
 - [ ] CONVENCIONAL visit: create, edit and sync unchanged.
-- [ ] Device with pending offline data on v26 opens the app, upgrades to v27, rows intact and sync.
+- [ ] Device with pending offline data on v26 opens the app, upgrades to v27, rows intact and sync. — **pendiente (usuario, 2026-12-16)**: archivado con esta verificación abierta por decisión del usuario.
 
 ## Risks
 

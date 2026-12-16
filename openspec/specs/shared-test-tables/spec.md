@@ -44,7 +44,7 @@ data MUST go in the equipment's own table.
 #### Scenario: Column added to shared table
 - GIVEN a change adding a column to a shared table
 - WHEN the compliance check runs
-- THEN it fails until the snapshot is deliberately updated with a justification that the column is equipment-neutral
+- THEN it fails until an allow-list entry (`PERMITIDAS` in `src/lib/equipos/tablas-compartidas.ts`) records a justification that the column is equipment-neutral
 
 ### Requirement: Rule 2, data migrations filter by equipment type
 
@@ -68,17 +68,20 @@ not columns or rows in shared tables.
 
 ### Requirement: Compliance is verifiable
 
-The repo MUST include an automated test that (a) holds a snapshot of the column set of each
-shared table (from `src/lib/supabase/types.ts`) and fails on any added or removed column,
-and (b) scans migrations numbered 058 and later and fails if an ALTER TABLE ... ADD COLUMN
-targets a shared table without an explicit allow-list entry carrying a justification.
-Rule 2 and Rule 3 MUST be covered by a review checklist item (PR template or the spec
-itself) because they cannot be fully machine-checked.
+The repo MUST include an automated test (`src/lib/supabase/tablas-compartidas.test.ts`) that
+scans migrations numbered 058 and later and fails if (a) an ALTER TABLE ... ADD COLUMN targets
+a shared table, or (b) an UPDATE/DELETE on a shared table lacks an equipment-type filter —
+unless an allow-list entry carries a justification. Rule 3, and any Rule 2 case the scan
+cannot detect, MUST be covered by a review checklist item.
 
-#### Scenario: Snapshot matches
-- GIVEN the current shared-table columns
-- WHEN the test runs on this change
-- THEN it passes (058 adds no column to any shared table)
+Note (user decision, 2026-12-14): a column-set snapshot read from `src/lib/supabase/types.ts`
+was dropped — that file is hand-patched and stale versus the database, so it cannot serve as
+the reference. The migration scan is the authoritative check.
+
+#### Scenario: Scan passes on this change
+- GIVEN migration 058
+- WHEN the test runs
+- THEN it passes (058 adds no column to and changes no data in any shared table)
 
 #### Scenario: Violation caught
 - GIVEN a later migration adds `peri_x` to `conv_mediciones`

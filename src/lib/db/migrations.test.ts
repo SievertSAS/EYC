@@ -19,8 +19,27 @@ describe("esquema — instalación nueva", () => {
     await resetTestDb();
   });
 
-  it("abre en la versión 26", () => {
-    expect(db.verno).toBe(26);
+  it("abre en la versión 27", () => {
+    expect(db.verno).toBe(27);
+  });
+
+  it("v27 agrega los 3 stores peri_* con clave única por visita/equipo", () => {
+    const esperados: Record<string, string> = {
+      peri_colimacion: "visita_id",
+      peri_procesamiento: "visita_id",
+      peri_valores_base: "equipo_id",
+    };
+    for (const [name, unico] of Object.entries(esperados)) {
+      const schema = db.table(name).schema;
+      expect(schema.primKey.name, `${name}.primKey`).toBe("id");
+      expect(schema.primKey.auto, `${name}.primKey.auto`).toBe(false);
+      const idx = schema.indexes.find((i) => i.name === unico);
+      expect(idx?.unique, `${name}.${unico} único`).toBe(true);
+      expect(
+        schema.indexes.some((i) => i.name === "sync_status"),
+        `${name}.sync_status`
+      ).toBe(true);
+    }
   });
 
   it("las tablas de dominio tienen PK string 'id' (migración v13 a UUID)", () => {

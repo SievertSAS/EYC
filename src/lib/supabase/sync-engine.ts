@@ -102,6 +102,9 @@ const TABLE_LABELS: Record<string, string> = {
   conv_informe_secciones: "Secciones de informe",
   conv_resultados_prueba: "Resultados de pruebas Conv.",
   conv_evidencias: "Evidencias Conv.",
+  peri_colimacion: "Colimación Peri.",
+  peri_procesamiento: "Procesamiento Peri.",
+  peri_valores_base: "Valores base Peri.",
 };
 
 function tableLabel(name: string): string {
@@ -276,6 +279,10 @@ export const SYNC_TABLES = [
   { local: "conv_informe_secciones", remote: "conv_informe_secciones" },
   { local: "conv_resultados_prueba", remote: "conv_resultados_prueba" },
   { local: "conv_evidencias", remote: "conv_evidencias" },
+  // --- Periapical ---
+  { local: "peri_colimacion", remote: "peri_colimacion" },
+  { local: "peri_procesamiento", remote: "peri_procesamiento" },
+  { local: "peri_valores_base", remote: "peri_valores_base" },
 ] as const;
 
 // Tablas maestras que se descargan del servidor (read-only para sync)

@@ -47,6 +47,7 @@ export interface PeriColimacion extends Partial<SyncFields> {
   diametro_cono_interno_nominal_cm?: number;
   diametro_cono_externo_nominal_cm?: number;
   diametro_campo_medido_cm?: number;
+  creado_en?: string;
 }
 
 /** 3.A.9 — Procesamiento — 1 registro por visita (`visita_id` único) */
@@ -59,6 +60,7 @@ export interface PeriProcesamiento extends Partial<SyncFields> {
   tecnica_mas?: number;
   distancia_foco_pelicula_cm?: number;
   resultado?: ResultadoProcesamiento;
+  creado_en?: string;
 }
 
 /** Valor base del equipo — 1 registro por equipo (`equipo_id` único) */
@@ -72,4 +74,5 @@ export interface PeriValoresBase extends Partial<SyncFields> {
   tecnica_mas?: number;
   distancia_foco_sensor_cm?: number;
   visita_origen_id?: string;
+  creado_en?: string;
 }

@@ -1,7 +1,12 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
+import { db } from "@/lib/db";
+import { resetTestDb } from "@/test/db-reset";
+import { seedGraph } from "@/test/seed";
+import { CONVENCIONAL_PACKAGE } from "@/lib/equipos/convencional";
 import {
   evaluarConceptoPrueba,
   conceptoEfectivoSeccion,
+  getEstadoPruebasPorGrupo,
   calcularResultado24,
   calcularResultado25,
   calcularResultado26,
@@ -917,5 +922,223 @@ describe("caracterización calcularResultado27 — rendimiento, linealidad y rep
     expect(
       ev("2.7", datos({ raysafeMediciones: [disparo(2, { kv_nominal: 80, mas_nominal: 10 })] }))
     ).toStrictEqual(undefined);
+  });
+});
+
+// ─── Dexie (fake-indexeddb): estado por grupo, módulos y concepto general ───
+
+describe("caracterización estado por grupo y concepto general (Dexie)", () => {
+  const ok = { sync_status: "synced", last_modified: "x" };
+  const borrado = { deleted_at: "2026-01-01T00:00:00Z", ...ok };
+  let visitaId: string;
+  let equipoId: string;
+
+  beforeEach(async () => {
+    await resetTestDb();
+    const g = await seedGraph();
+    visitaId = g.visita!.id!;
+    equipoId = g.equipo.id!;
+  });
+
+  const seccion = (codigo: string, over: { incluida?: boolean; concepto?: string | null } = {}) =>
+    rs({
+      id: `sec-${codigo}`,
+      visita_id: visitaId,
+      prueba_codigo: codigo,
+      orden: 1,
+      incluida: true,
+      ...ok,
+      ...over,
+    });
+
+  const medicion21 = (id: string, concepto: string, extra: Record<string, unknown> = {}) =>
+    rs({
+      id,
+      visita_id: visitaId,
+      punto_numero: 1,
+      ubicacion_descripcion: "p",
+      concepto,
+      ...ok,
+      ...extra,
+    });
+
+  const disparosRs = (filas: unknown[]) =>
+    (filas as Array<Record<string, unknown>>).map((f, i) => ({
+      id: `rs-${i}`,
+      visita_id: visitaId,
+      ...ok,
+      ...f,
+    }));
+
+  describe("getEstadoPruebasPorGrupo", () => {
+    it("visita vacía sin filas de pre-informe: los 21 códigos del catálogo, 2.8 no cuenta como pendiente", async () => {
+      expect(await getEstadoPruebasPorGrupo(visitaId)).toStrictEqual({
+        A: { total: 2, pendientes: 2 },
+        B: { total: 6, pendientes: 5 },
+        E: { total: 5, pendientes: 5 },
+        D: { total: 4, pendientes: 4 },
+        C: { total: 4, pendientes: 4 },
+      });
+    });
+
+    it("portátil #187: sin filas de pre-informe el CAE (2.17–2.20) arranca No aplica → grupo C sin pendientes", async () => {
+      await db.equipos.update(equipoId, { tipo_instalacion: "portatil" });
+      expect(await getEstadoPruebasPorGrupo(visitaId)).toStrictEqual({
+        A: { total: 2, pendientes: 2 },
+        B: { total: 6, pendientes: 5 },
+        E: { total: 5, pendientes: 5 },
+        D: { total: 4, pendientes: 4 },
+        C: { total: 4, pendientes: 0 },
+      });
+    });
+
+    it("portátil con fila incluida=true para 2.17: el valor guardado gana al default", async () => {
+      await db.equipos.update(equipoId, { tipo_instalacion: "portatil" });
+      await db.conv_informe_secciones.add(seccion("2.17", { incluida: true }));
+      expect((await getEstadoPruebasPorGrupo(visitaId)).C).toStrictEqual({
+        total: 4,
+        pendientes: 1,
+      });
+    });
+
+    it("fijo con fila incluida=false para 2.17: excluida → no pendiente", async () => {
+      await db.conv_informe_secciones.add(seccion("2.17", { incluida: false }));
+      expect((await getEstadoPruebasPorGrupo(visitaId)).C).toStrictEqual({
+        total: 4,
+        pendientes: 3,
+      });
+    });
+
+    it("incluida=false en 2.1 y 2.2 → grupo A sin pendientes (total intacto)", async () => {
+      await db.conv_informe_secciones.bulkAdd([
+        seccion("2.1", { incluida: false }),
+        seccion("2.2", { incluida: false }),
+      ]);
+      expect((await getEstadoPruebasPorGrupo(visitaId)).A).toStrictEqual({
+        total: 2,
+        pendientes: 0,
+      });
+    });
+
+    it("2.8 excluida o incluida no cambia el conteo (sin criterio)", async () => {
+      await db.conv_informe_secciones.add(seccion("2.8", { incluida: false }));
+      expect((await getEstadoPruebasPorGrupo(visitaId)).B).toStrictEqual({
+        total: 6,
+        pendientes: 5,
+      });
+    });
+
+    it("datos de 2.1 y 2.2 resuelven el grupo A; la fila soft-deleted no resuelve", async () => {
+      await db.conv_mediciones.add(medicion21("m1", "Conforme"));
+      await db.conv_elementos_proteccion.add(
+        rs({ id: "e1", visita_id: visitaId, descripcion: "Delantal", ...ok })
+      );
+      expect((await getEstadoPruebasPorGrupo(visitaId)).A).toStrictEqual({
+        total: 2,
+        pendientes: 0,
+      });
+
+      await resetTestDb();
+      const g = await seedGraph();
+      visitaId = g.visita!.id!;
+      await db.conv_mediciones.add(
+        medicion21("m2", "Conforme", { visita_id: visitaId, ...borrado })
+      );
+      expect((await getEstadoPruebasPorGrupo(visitaId)).A).toStrictEqual({
+        total: 2,
+        pendientes: 2,
+      });
+    });
+
+    it("2.4 con datos de RaySafe resuelve su pendiente en el grupo B", async () => {
+      await db.conv_raysafe_mediciones.bulkAdd(
+        disparosRs(tiempos(1, 0.2, 0.2, 0.2, 0.23)) as never
+      );
+      expect((await getEstadoPruebasPorGrupo(visitaId)).B).toStrictEqual({
+        total: 6,
+        pendientes: 4,
+      });
+    });
+  });
+
+  describe("CONVENCIONAL_PACKAGE.estadoPruebasPorModulo", () => {
+    it("renombra grupo A..E → grupo-a..grupo-e con el mismo estado", async () => {
+      expect(await CONVENCIONAL_PACKAGE.estadoPruebasPorModulo!(visitaId)).toStrictEqual({
+        "grupo-a": { total: 2, pendientes: 2 },
+        "grupo-b": { total: 6, pendientes: 5 },
+        "grupo-e": { total: 5, pendientes: 5 },
+        "grupo-d": { total: 4, pendientes: 4 },
+        "grupo-c": { total: 4, pendientes: 4 },
+      });
+    });
+
+    it("refleja portátil (grupo-c sin pendientes) y datos capturados (grupo-a)", async () => {
+      await db.equipos.update(equipoId, { tipo_instalacion: "portatil" });
+      await db.conv_mediciones.add(medicion21("m1", "No_conforme"));
+      const estado = await CONVENCIONAL_PACKAGE.estadoPruebasPorModulo!(visitaId);
+      expect(estado["grupo-c"]).toStrictEqual({ total: 4, pendientes: 0 });
+      expect(estado["grupo-a"]).toStrictEqual({ total: 2, pendientes: 1 });
+    });
+
+    it("#190: parametros_consola del equipo sin tiempo cambia el veredicto 2.4 (cargarTablasConv lo lee)", async () => {
+      await db.conv_raysafe_mediciones.bulkAdd(disparosRs(tiempos(1, 0.2, 0.3, 0.3, 0.3)) as never);
+      await db.conv_informe_secciones.add(seccion("2.4"));
+      const sinChecklist = await CONVENCIONAL_PACKAGE.evaluarConceptoGeneral!(visitaId);
+      expect(sinChecklist).toBe("NO_FAVORABLE");
+      await db.equipos.update(equipoId, { parametros_consola: ["kv", "ma"] });
+      expect(await CONVENCIONAL_PACKAGE.evaluarConceptoGeneral!(visitaId)).toBe("FAVORABLE");
+    });
+  });
+
+  describe("evaluarConceptoGeneral", () => {
+    it("sin filas de pre-informe → FAVORABLE (solo recorre conv_informe_secciones)", async () => {
+      expect(await CONVENCIONAL_PACKAGE.evaluarConceptoGeneral!(visitaId)).toBe("FAVORABLE");
+      await db.conv_mediciones.add(medicion21("m1", "No_conforme"));
+      expect(await CONVENCIONAL_PACKAGE.evaluarConceptoGeneral!(visitaId)).toBe("FAVORABLE");
+    });
+
+    it("sección 2.1 con un punto No_conforme → NO_FAVORABLE", async () => {
+      await db.conv_informe_secciones.add(seccion("2.1"));
+      await db.conv_mediciones.bulkAdd([
+        medicion21("m1", "Conforme"),
+        { ...medicion21("m2", "No_conforme"), punto_numero: 2 },
+      ]);
+      expect(await CONVENCIONAL_PACKAGE.evaluarConceptoGeneral!(visitaId)).toBe("NO_FAVORABLE");
+    });
+
+    it("sección 2.1 todo Conforme, pendientes y No_aplica no fallan → FAVORABLE", async () => {
+      await db.conv_informe_secciones.bulkAdd([
+        seccion("2.1"),
+        seccion("2.2"),
+        seccion("2.12", { incluida: false }),
+      ]);
+      await db.conv_mediciones.add(medicion21("m1", "Conforme"));
+      expect(await CONVENCIONAL_PACKAGE.evaluarConceptoGeneral!(visitaId)).toBe("FAVORABLE");
+    });
+
+    it("override No_favorable_no_ejecutada → NO_FAVORABLE aunque no haya datos", async () => {
+      await db.conv_informe_secciones.add(
+        seccion("2.5", { concepto: "No_favorable_no_ejecutada" })
+      );
+      expect(await CONVENCIONAL_PACKAGE.evaluarConceptoGeneral!(visitaId)).toBe("NO_FAVORABLE");
+    });
+
+    it("sección excluida (incluida=false) con datos No_conforme → FAVORABLE (No aplica)", async () => {
+      await db.conv_informe_secciones.add(seccion("2.1", { incluida: false }));
+      await db.conv_mediciones.add(medicion21("m1", "No_conforme"));
+      expect(await CONVENCIONAL_PACKAGE.evaluarConceptoGeneral!(visitaId)).toBe("FAVORABLE");
+    });
+
+    it("la medición soft-deleted No_conforme no hace NO_FAVORABLE", async () => {
+      await db.conv_informe_secciones.add(seccion("2.1"));
+      await db.conv_mediciones.add(medicion21("m1", "No_conforme", borrado));
+      expect(await CONVENCIONAL_PACKAGE.evaluarConceptoGeneral!(visitaId)).toBe("FAVORABLE");
+    });
+
+    it("RaySafe 2.5 fuera de tolerancia en una sección incluida → NO_FAVORABLE", async () => {
+      await db.conv_informe_secciones.add(seccion("2.5"));
+      await db.conv_raysafe_mediciones.bulkAdd(disparosRs(kvs(1, 100, 94, 100, 106)) as never);
+      expect(await CONVENCIONAL_PACKAGE.evaluarConceptoGeneral!(visitaId)).toBe("NO_FAVORABLE");
+    });
   });
 });

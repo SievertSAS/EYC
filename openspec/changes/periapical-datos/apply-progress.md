@@ -18,3 +18,10 @@ PR2 (2.x) not started.
 - Pre-existing flaky tests under load (not caused by this change; follow-up):
   `pre-informe-metodologia-no-aplica.test.tsx` (waitFor 20 vs 21 sections) and
   `sync-engine.test.ts` (1200-row pagination, 5 s timeout). Both pass isolated and on rerun.
+
+## PR2 (tasks 2.1-2.6, 3.x) - done locally, not pushed
+
+TDD: 2.1 RED (verno 26, no peri_* stores; `sync-periapical.test.ts` db.peri_* undefined) -> 2.2 GREEN (types.ts + Dexie v27, no `.upgrade()`).
+2.3 hand-patched `supabase/types.ts` (3 tables only, +175 lines). 2.4 SEEDED guard extended; negative check (dropping `kerma_base_mgy` from Insert) makes it fail, restored. 2.5 SYNC_TABLES/TABLE_LABELS block after conv_evidencias; round-trip + soft-delete propagation tests with the fake supabase in `src/lib/supabase/sync-periapical.test.ts`; sync-classification unchanged and passing. 2.6 header of convencional types.
+Extra: `recovery.test.ts` expected verno 26 -> 27 (found by test:coverage).
+Checks: parity 6/6 twice (CI=true), coverage 118 files / 1469 tests green, tsc, eslint, format:check clean. No UI/evaluator/PDF/package registration; `canCreateVisitFor("PERIAPICAL")` untouched.

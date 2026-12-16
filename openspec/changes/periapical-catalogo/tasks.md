@@ -40,11 +40,11 @@ Decision needed: (1) confirm 6-PR order and stacked-to-main (each PR merges to m
 
 Branch `test/periapical-catalogo-caracterizacion`. File: `src/lib/equipos/convencional/caracterizacion.test.ts` (new). Spec: shared-test-kinds "CONVENCIONAL migration with zero result change" (Characterization first, Frozen numbers).
 
-- [ ] 0.1 Failing-first note: these tests pass on pre-refactor code by design (characterization). RED proxy = temporarily mutate one constant locally to see it fail, then revert (do not commit). Assert with `toStrictEqual` exact values.
-- [ ] 0.2 `evaluarConceptoPrueba` 2.1 (empty -> undefined; point without concepto; one NC -> No_conforme) and 2.2 (not started; only elementos; NC item; NC elemento; No_aplica).
-- [ ] 0.3 `calcularResultado24` (grupos not in {1,2,6}, non-principal, null measured, `parametros_consola` without tiempo, mean 0), `calcularResultado25` (incl. nominal 100 kV, readings 98/99/100 frozen deviation + CV).
-- [ ] 0.4 `calcularResultado26` (kV 55 -> undefined minimum, kV 81 -> 2.3) and `calcularResultado27` (no group 3, single lin group, `unidad_kerma` ugy, kV 81, prevRend 0); `rendimiento27` with `toBe`.
-- [ ] 0.5 `conceptoEfectivoSeccion` 4 branches; `getEstadoPruebasPorGrupo` + `evaluarConceptoGeneral` + `CONVENCIONAL_PACKAGE.estadoPruebasPorModulo` on fake-indexeddb (`resetTestDb`, `seedGraph`): portátil CAE default, 2.8, `incluida=false`.
+- [x] 0.1 Failing-first note: these tests pass on pre-refactor code by design (characterization). RED proxy = temporarily mutate one constant locally to see it fail, then revert (do not commit). Assert with `toStrictEqual` exact values.
+- [x] 0.2 `evaluarConceptoPrueba` 2.1 (empty -> undefined; point without concepto; one NC -> No_conforme) and 2.2 (not started; only elementos; NC item; NC elemento; No_aplica).
+- [x] 0.3 `calcularResultado24` (grupos not in {1,2,6}, non-principal, null measured, `parametros_consola` without tiempo, mean 0), `calcularResultado25` (incl. nominal 100 kV, readings 98/99/100 frozen deviation + CV).
+- [x] 0.4 `calcularResultado26` (kV 55 -> undefined minimum, kV 81 -> 2.3) and `calcularResultado27` (no group 3, single lin group, `unidad_kerma` ugy, kV 81, prevRend 0); `rendimiento27` with `toBe`.
+- [x] 0.5 `conceptoEfectivoSeccion` 4 branches; `getEstadoPruebasPorGrupo` + `evaluarConceptoGeneral` + `CONVENCIONAL_PACKAGE.estadoPruebasPorModulo` on fake-indexeddb (`resetTestDb`, `seedGraph`): portátil CAE default, 2.8, `incluida=false`.
   - Acceptance (PR0): green on unmodified `main` source; zero src/ non-test files changed; parity 6/6.
 
 Commit plan (work units): (a) `test(convencional): caracterizar 2.1/2.2 y conceptoEfectivoSeccion`; (b) `test(convencional): caracterizar 2.4–2.7 y rendimiento27`; (c) `test(convencional): caracterizar estado por grupo y concepto general`.

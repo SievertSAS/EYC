@@ -90,10 +90,10 @@ Each PR is a standalone revert (`git revert` of the merge). No DB, sync, or data
 
 ## Success Criteria
 
-- [ ] CONVENCIONAL flow manually identical after each PR.
-- [ ] Fake-package tests show dispatch without CONVENCIONAL branches.
-- [ ] No `hasPackage` used as "is CONVENCIONAL" in PDF/informe paths.
-- [ ] Pre-informe PDF text diff (`main` vs branch) is empty for CONVENCIONAL visits fijo and
+- [x] CONVENCIONAL flow manually identical after each PR.
+- [x] Fake-package tests show dispatch without CONVENCIONAL branches.
+- [x] No `hasPackage` used as "is CONVENCIONAL" in PDF/informe paths.
+- [x] Pre-informe PDF text diff (`main` vs branch) is empty for CONVENCIONAL visits fijo and
       portátil, with and without edited análisis / acciones / concepto override.
-- [ ] Hook contracts allow a package to reuse another package's test implementation.
-- [ ] Full test suite, `tsc`, lint, format pass.
+- [x] Hook contracts allow a package to reuse another package's test implementation.
+- [x] Full test suite, `tsc`, lint, format pass.

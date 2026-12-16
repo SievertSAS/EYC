@@ -1,0 +1,1372 @@
+# PERIAPICAL template extraction (source: PLANTILLA PERI TECDOC 20260831.xlsx)
+
+Read-only dump for the catalog/evaluator phases. CE_NIT = the FT-LEC-6a report (texts per test).
+Test sheets: cell | formula | cached value (empty template, so many values are blank or #DIV/0!).
+
+## Sheet `CE_NIT` — text cells
+
+- `A6` Licencia de prestación de servicios PR No. *[redactado]*
+- `A10` Informe Técnico:
+- `A11` FT-LEC-6a CONTROL DE CALIDAD Y ESTUDIO AMBIENTAL EN UNIDADES DE RADIOGRAFÍA INTRAORAL
+- `A14` No.
+- `A17` Fecha de Informe:
+- `A20` Versión:
+- `A24` Identificación de la Unidad evaluada
+- `A26` Marca:
+- `A27` Modelo:
+- `A28` Serie:
+- `A31` Identificación de la Instalación
+- `A32` Razón social:
+- `A33` NIT:
+- `A34` Sede:
+- `A35` Área - servicio:
+- `A36` Dirección:
+- `A37` Ciudad - Departamento: -
+- `A40` Vigencia del Informe
+- `A41` Dos (2) años contados a partir de la fecha de emisión, conforme a la Resolución 1811 de 2025
+- `A43` CONTENIDO
+- `A45` INFORMACIÓN DE LA PRÁCTICA
+- `A46` INTRODUCCIÓN
+- `A47` 3.A. PRUEBAS DE CONTROL DE CALIDAD EN RADIOLOGÍA INTRAORAL
+- `A48` 3.A.1. Evaluación de las Condiciones Ambientales o Estudio Ambiental o Levantamiento Radiométrico
+- `A49` 3.A.2 Inspección visual, descripción de blindajes y de la instalación
+- `A50` 3.A.3. Sistema de colimación del haz y distancia mínima foco-piel
+- `A51` 3.A.4. Exactitud y repetibilidad del tiempo de exposición
+- `A52` 3.A.5. Exactitud y repetibilidad de la tensión del tubo de rayos X
+- `A53` 3.A.6. Capa hemirreductora (CHR)
+- `A54` 3.A.7. Kerma en aire incidente
+- `A55` 3.A.8. Valor del rendimiento del tubo de rayos X, repetibilidad y linealidad
+- `A56` 3.A.9. Sistema de procesamiento de películas
+- `A57` RESUMEN DE RESULTADOS
+- `A58` CONCEPTO
+- `A59` ACCIONES CORRECTIVAS
+- `A63` INFORMACIÓN DE LA PRÁCTICA
+- `A65` Datos Generales
+- `A67` Fecha de Informe:
+- `A68` Nombre de la Institución:
+- `A69` Sede de ubicación de la unidad de RX:
+- `A70` Dirección:
+- `A71` Teléfono(s):
+- `A72` Naturaleza de la Institución:
+- `A73` Nombre del Representante Legal:
+- `A74` Nombre del Servicio:
+- `A75` Médico Responsable:
+- `A76` Tecnólogo Responsable del Servicio:
+- `A77` Correo Electrónico Tecnólogo:
+- `A78` Información de Contacto Tecnólogo (Celular /Fijo):
+- `A79` Oficial o encargado de protección radiológica:
+- `A80` Correo Electrónico Institución:
+- `A81` Responsable de la Visita:
+- `A82` Cédula Responsable de la visita:
+- `A84` Datos de la Instalación e Identificación del Equipo
+- `A86` Número de la licencia para funcionamiento de equipos de RX:
+- `A87` Fecha de expiración de la licencia:
+- `A88` Código de habilitación del servicio:
+- `A89` Días Laborados por Semana:
+- `A90` No. de Pacientes por Semana:
+- `A91` kV máximo usado:
+- `A92` % de rechazo de Radiografías:
+- `A93` Horas por día:
+- `A94` Máximo de disparos/Paciente:
+- `A95` mAs máximo usado:
+- `A96` No. de radiografías/semana:
+- `A98` Características del Generador
+- `A100` Marca:
+- `A101` No. de Serie:
+- `A102` Modelo:
+- `A103` Fecha de fabricación:
+- `A104` Fase del generador:
+- `A105` Energía fotones y Electrones(MeV):
+- `G105` No Aplica
+- `A111` Especificaciones del Tubo
+- `A113` Marca:
+- `A114` Modelo:
+- `A115` No. Serie:
+- `A116` Tipo:
+- `A117` No. de Tubos:
+- `A118` mAs máximo:
+- `A119` kV máx:
+- `A120` mA máx:
+- `A121` t (s):
+- `A122` F. fino (mm):
+- `A123` F. grueso (mm):
+- `A127` Características del Colimador y del Sistema de Adquisición de Imágenes
+- `A129` Distancia Foco/Paciente (cm):
+- `A130` Bucky:
+- `C130` No Aplica
+- `A131` Sistema de Adquisición de Imágenes:
+- `A132` Filtración Inherente (mmAl):
+- `A133` Filtración Añadida (mmAl):
+- `A135` Condiciones Ambientales
+- `A137` Temperatura (°C):
+- `A138` Presión (hPa)
+- `A140` Otras identificaciones del equipo de rayos X
+- `A142` No se reportan identificaciones de componentes adicionales.
+- `A147` INTRODUCCIÓN
+- `A148` El presente informe técnico documenta los resultados del control de calidad efectuado al equipo generador de radiación ionizante destinado a la práctica de radiografía dental intraoral (periapical), en cumplimiento de la Resolución 1811 de 2025 del Ministerio de Salud y Protección Social y demás disposiciones vigentes en materia de protección radiológica. Las pruebas fueron realizadas conforme a los lineamientos establecidos en el documento IAEA-TECDOC-1958, “Protocolos de Control de Calidad para Radiodiagnóstico en América Latina y el Caribe”, específicamente en el Capítulo 3.A – Radiología Dental: Radiología Intraoral, aplicando la estructura metodológica definida para cada ensayo técnico. El control de calidad se ejecutó mediante procedimiento técnico no invasivo, desarrollado bajo condiciones normales de operación del equipo y sin intervención física sobre sus componentes internos, con el fin de verificar que los parámetros físicos y operacionales se mantengan dentro de los criterios de aceptación establecidos. Las pruebas comprendieron la evaluación de condiciones ambientales, inspección visual, sistema de colimación y distancia mínima foco-piel, exactitud y repetibilidad del tiempo de exposición, exactitud y repetibilidad de la tensión del tubo de rayos X, capa hemirreductora (CHR), kerma en aire incidente y rendimiento del tubo, conforme a lo indicado en el protocolo técnico de referencia. Con base en los resultados obtenidos, se emite el correspondiente concepto técnico respecto al cumplimiento del equipo frente a los estándares de protección radiológica aplicables. El presente informe tendrá una vigencia máxima de dos (2) años contados a partir de la fecha de su emisión, siempre que no se presenten modificaciones técnicas, estructurales u operativas que alteren las condiciones evaluadas.
+- `A175` 3.A. PRUEBAS DE CONTROL DE CALIDAD EN RADIOLOGÍA INTRAORAL
+- `A177` 3.A.1. Evaluación de las Condiciones Ambientales o Estudio Ambiental o Levantamiento Radiométrico
+- `A180` 3.A.1.1. Objetivo
+- `A181` Verificar que las condiciones de protección radiológica en el área donde se encuentra instalado el equipo de radiología intraoral cumplen con los criterios establecidos para garantizar la protección del personal ocupacionalmente expuesto, pacientes y público.
+- `A185` 3.A.1.2. Instrumentación
+- `A186` Sistema dosimétrico calibrado para mediciones en protección radiológica (cámara de ionización o detector de estado sólido), láminas de PMMA o material equivalente simulador de paciente y cinta métrica.
+- `A190` 3.A.1.3. Metodología
+- `A191` Se realizó el levantamiento radiométrico mediante mediciones de radiación dispersa en puntos representativos del área donde se encuentra instalado el equipo de radiología intraoral. Las mediciones se efectuaron utilizando una cámara de ionización o un detector de estado sólido calibrado en términos de dosis equivalente ambiental H*(10), posicionando un simulador de dispersión en la ubicación correspondiente a la cabeza del paciente y aplicando la técnica de exposición alta utilizada en la práctica clínica. Los puntos de medición evaluados se presentan en el diagrama radiométrico mostrado en la Figura 1.
+- `A201` 3.A.1.4. Resultados
+- `A202` Se registraron las lecturas de tasa de dosis equivalente ambiental H*(10) en los puntos de medición definidos en el diagrama radiométrico. Las mediciones se realizaron utilizando la técnica radiográfica empleada en la práctica clínica del equipo evaluado.
+- `A208` Técnica utilizada:
+- `E208` Tensión (kV):
+- `H208` Corriente (mA):
+- `K208` Tiempo (s):
+- `A210` Fondo natural de Radiación ionizante (uSv/h):
+- `A212` En cada punto se realizaron varias mediciones consecutivas, registrándose el valor máximo obtenido para su posterior análisis. Los resultados se presentan en la Tabla 1.
+- `B217` Tabla 1. Registro de lecturas de tasa de dosis equivalente ambiental H*(10)
+- `B218` Sitio
+- `C218` Punto de Medición
+- `L218` Lectura (mSv/h)
+- `A230` 3.A.1.5. Análisis
+- `A231` Las lecturas de tasa de dosis equivalente ambiental H*(10) obtenidas en los puntos de medición fueron utilizadas para estimar la dosis equivalente anual en cada una de las áreas evaluadas. La estimación se realizó considerando la carga de trabajo del equipo, el factor de uso del haz primario y el factor de ocupación de cada área, siguiendo la metodología descrita en el documento IAEA-TECDOC-1958: Protocolos de Control de Calidad para Radiodiagnóstico en América Latina y el Caribe.
+- `A239` Carga de Trabajo:
+- `A241` Radiografías por semana (NR):
+- `I241` Exposición máxima clínica (mAs):
+- `A242` Carga de trabajo W estimada (mA.min/sem):
+- `A243` Carga de trabajo estándar (mA.min/sem):
+- `A244` Corriente utilizada en la prueba I (mA):
+- `A245` Factor de uso (U):
+- `I245` Semanas laborales:
+- `A247` Con base en estos parámetros se estimó la dosis equivalente anual en cada punto de medición, considerando el factor de ocupación (T) correspondiente al uso típico de cada área evaluada.
+- `A250` Tabla 2: Cálculo de la dosis equivalente Anual (mSv/año)
+- `A251` Sitio
+- `B251` Punto de Medición
+- `H251` Factor de Ocupación T
+- `J251` Dosis Anual (mSv/año)
+- `L251` Tipo de área
+- `N251` Concepto
+- `J253` #DIV/0!
+- `J254` #DIV/0!
+- `J255` #DIV/0!
+- `J256` #DIV/0!
+- `J257` #DIV/0!
+- `J258` #DIV/0!
+- `J259` #DIV/0!
+- `J260` #DIV/0!
+- `J261` #DIV/0!
+- `A263` 3.A.1.6. Criterio de aceptación
+- `A264` Los resultados se consideran aceptables cuando la dosis anual estimada se encuentra por debajo de los niveles de restricción, correspondientes a 5,0 mSv/año para áreas controladas y 0,5 mSv/año para áreas supervisadas, conforme a los criterios de protección radiológica aplicables.
+- `A269` 3.A.1.7 Diagrama radiométrico
+- `A289` Figura 1. Diagrama Radiométrico de la instalación
+- `A291` 3.A.1.8. Concepto
+- `A292` FAVORABLE. Las dosis equivalentes anuales estimadas en las áreas evaluadas se encuentran por debajo de los niveles de restricción de dosis establecidos para áreas supervisadas, por lo que las condiciones radiológicas de la instalación se consideran aceptables para la operación del equipo evaluado.
+- `A296` 3.A.1.9. Acciones Correctivas
+- `A297` No se requieren acciones correctivas.
+- `A300` 3.A.2 Inspección visual, descripción de blindajes y de la instalación
+- `A302` 3.A.2.1. Objetivo
+- `A303` Verificar mediante inspección visual el estado físico y las condiciones de seguridad del equipo de radiografía intraoral y de su instalación, con el fin de identificar posibles deterioros, defectos mecánicos o condiciones que puedan afectar la protección radiológica del operador, los pacientes o el público.
+- `A307` 3.A.2.2. Instrumentación
+- `A308` Inspección visual directa del equipo y de la instalación, utilizando herramientas básicas de verificación cuando aplica.
+- `A311` 3.A.2.3. Metodología
+- `A312` Se realizó una inspección visual del equipo y de las condiciones de operación de la instalación mediante una lista de verificación basada en los lineamientos del IAEA-TECDOC-1958 y en los criterios de seguridad aplicables a equipos de radiología intraoral.
+- `A316` 3.A.2.4. Descripción de la instalación y blindajes
+- `A317` La distribución de las áreas colindantes y de las barreras estructurales de protección radiológica se presenta en el diagrama radiométrico mostrado en la Figura 1.
+- `A320` El equipo de rayos X periapical es utilizado para la toma de imágenes dentales intraorales y se encuentra instalado en sala exclusiva al interior de la XXXXX situada en la XXXXX. Durante la inspección se verificó la presencia de señalización de protección radiológica y la disponibilidad de elementos de protección para el paciente, evidenciándose condiciones adecuadas para la operación del equipo. Zona A: La zona A limita con XXXX. Las barreras han sido sometidas a estudios y evaluaciones de protección radiológica, resultando como aceptable el blindaje actual. Zona B: La zona B limita con XXXX. Las barreras han sido sometidas a estudios y evaluaciones de protección radiológica, resultando como aceptable el blindaje actual. Zona C: La zona C limita con XXXX. Las barreras han sido sometidas a estudios y evaluaciones de protección radiológica, resultando como aceptable el blindaje actual. Zona D: La zona D limita con XXXX. Las barreras han sido sometidas a estudios y evaluaciones de protección radiológica, resultando como aceptable el blindaje actual. Piso: En la planta inferior limita con XXXX. Las barreras han sido sometidas a estudios y evaluaciones de protección radiológica, resultando como aceptable el blindaje actual. Techo: En la planta superior limita con XXXX. Las barreras han sido sometidas a estudios y evaluaciones de protección radiológica, resultando como aceptable el blindaje actual.
+- `A349` Las dimensiones de la sala donde se encuentra instalado el equipo de rayos X intraoral son las siguientes: Ancho: m Largo: m Altura: m Área: m²
+- `A356` 3.A.2.5. Resultados
+- `A357` Tabla 3. Inspección visual del equipo
+- `A358` No.
+- `B358` Descripción
+- `J358` Concepto
+- `M358` Observaciones
+- `B359` Verificación visual de la conexión entre el tubo y el cilindro localizador, comprobando ajuste firme y ausencia de desplazamientos.
+- `J359` Conforme
+- `M359` Ninguna.
+- `B362` Evaluación de la estabilidad del tubo y del cilindro localizador en posición clínica simulada, verificando que se mantenga fijo sin descender o desplazarse al probar diferentes posiciones.
+- `J362` Conforme
+- `M362` Ninguna.
+- `B366` Inspección visual para detectar posibles fugas de aceite en el cabezal del tubo.
+- `J366` Conforme
+- `M366` Ninguna.
+- `B368` Revisión del estado físico de los cables de alimentación y control, verificando ausencia de desgaste, fisuras, torceduras o deterioro del revestimiento.
+- `J368` Conforme
+- `M368` Ninguna.
+- `B371` Verificación de que el interruptor de exposición esté correctamente ensamblado y que el cable tenga longitud suficiente para permitir al operador ubicarse fuera del campo de radiación dispersa.
+- `J371` Conforme
+- `M371` Ninguna.
+- `B375` Medición de la longitud del cable del interruptor de exposición para verificar que cumpla con la distancia mínima recomendada para protección del operador.
+- `J375` Conforme
+- `M375` Ninguna.
+- `A379` Tabla 4. Condiciones de operación del equipo
+- `A380` No.
+- `B380` Descripción
+- `J380` Concepto
+- `M380` Observaciones
+- `B381` Indicadores de parámetros técnicos visibles y con funcionamiento adecuado.
+- `J381` Conforme
+- `M381` Ninguna.
+- `B383` Existe señal luminosa y/o sonora en el panel durante el disparo.
+- `J383` Conforme
+- `M383` Ninguna.
+- `B385` Instalación eléctrica en buen estado (luces indicadoras, cables, conectores).
+- `J385` Conforme
+- `M385` Ninguna.
+- `B387` Existe indicación visible del tubo seleccionado (equipos con más de un tubo).
+- `J387` No Aplica
+- `M387` Ninguna.
+- `B389` Demarcación de áreas visible.
+- `J389` Conforme
+- `M389` Ninguna.
+- `B390` Señales de protección al paciente con indicaciones de protección radiológica.
+- `J390` Conforme
+- `M390` Ninguna.
+- `B392` Disparador fuera de la sala.
+- `J392` Conforme
+- `M392` Ninguna.
+- `B393` Las puertas son plomadas.
+- `J393` Conforme
+- `M393` Ninguna.
+- `B394` Las puertas permiten cierre total.
+- `J394` Conforme
+- `M394` Ninguna.
+- `B395` Señales de advertencia externas durante la realización de un examen.
+- `J395` Conforme
+- `M395` Ninguna.
+- `B397` La información de parámetros técnicos del equipo está completa (mA, T, kV, rectificación y punto focal).
+- `J397` Conforme
+- `M397` Ninguna.
+- `B399` Número de equipos en funcionamiento en la sala.
+- `J399` No Aplica
+- `A401` Tabla 5. Elementos de protección radiológica
+- `A402` No.
+- `B402` Descripción
+- `I402` Cantidad
+- `K402` Concepto
+- `M402` Observaciones
+- `K403` Conforme
+- `M403` Ninguna.
+- `K404` Conforme
+- `M404` Ninguna.
+- `K405` Conforme
+- `M405` Ninguna.
+- `A407` 3.A.2.6. Análisis
+- `A408` La inspección visual realizada al equipo de radiografía intraoral y a las condiciones de operación de la instalación permitió verificar que los componentes visibles del sistema de rayos X se encuentran en adecuado estado físico, en búsqueda de deterioro, fugas de aceite, daños mecánicos o anomalías en los cables de alimentación y control. Asimismo, se revisaron las condiciones de operación del equipo, la señalización de radioprotección y los elementos de seguridad presentes en la instalación para determinar si son consistentes con los requerimientos para la operación segura del equipo evaluado.
+- `A417` 3.A.2.7. Criterio de aceptación
+- `A418` La inspección visual se considera aceptable cuando los componentes visibles del equipo y las condiciones de operación de la instalación se encuentran en buen estado físico, sin deterioros, fugas o defectos que puedan afectar el funcionamiento del equipo o comprometer la protección radiológica del operador, los pacientes o el público.
+- `A424` 3.A.2.8. Fotografías
+- `A439` Fig 2. Equipo de rayos X
+- `I439` Fig 3. Consola y obturador del equipo
+- `A457` Fig 4. Elementos y avisos de protección radiológica
+- `A472` Fig 5. Sistema de digitalización y visualización de imágenes
+- `A474` 3.A.2.9. Concepto
+- `A475` FAVORABLE. La inspección visual evidenció que el estado físico del equipo, las condiciones de operación de la instalación y los elementos de protección radiológica cumplen con los criterios establecidos para la operación segura del equipo evaluado.
+- `A479` 3.A.2.10. Acciones Correctivas
+- `A480` No se requieren acciones correctivas.
+- `A483` 3.A.3. Sistema de colimación del haz y distancia mínima foco-piel
+- `A485` 3.A.3.1. Objetivo
+- `A486` Verificar que el sistema de colimación del equipo de radiografía intraoral limite adecuadamente el haz de radiación y que la distancia mínima foco-piel cumpla con los criterios establecidos para optimizar la protección radiológica del paciente.
+- `A490` 3.A.3.2. Instrumentación
+- `A491` Película radiográfica intraoral análoga o sensor digital intraoral y cinta métrica.
+- `A493` 3.A.3.3. Metodología
+- `A494` Se verificó la distancia entre el foco del tubo y el extremo del colimador. Asimismo, se evaluó el diámetro del campo de radiación en el extremo del cilindro localizador mediante medición directa del diámetro del campo, irradiando un detector intraoral y registrando el tamaño del campo proyectado.
+- `A498` 3.A.3.4. Resultados
+- `A500` Técnica radiográfica utilizada para medir el campo de radiación en la imagen:
+- `C502` Tensión (kV):
+- `G502` Corriente (mA):
+- `J502` Tiempo (s):
+- `D504` Tabla 6. Parámetros de colimación
+- `D505` Parámetro
+- `J505` Valor medido
+- `D506` Distancia mínima foco-piel (cm):
+- `D507` Diámetro nominal interior (cm):
+- `D508` Diámetro nominal exterior (cm):
+- `D509` Diámetro medido (cm):
+- `A511` 3.A.3.5. Análisis
+- `A512` La distancia foco-piel medida fue de cm y/o el diámetro del campo medido fue de cm, uno o ambos valores no cumplen con los criterios de aceptación establecidos para esta prueba.
+- `A515` 3.A.3.6. Criterio de aceptación
+- `D517` Parámetro
+- `K517` Criterio
+- `D518` Distancia foco-piel
+- `K518` ≥ 20 cm
+- `D519` Diámetro del campo en el extremo del cilindro
+- `K519` ≤ 6 cm
+- `A524` 3.A.3.7. Evidencia gráfica
+- `A537` Fig 6. Posicionamiento del detector intraoral y procedimiento de medición de la distancia entre el punto focal y la salida del cilindro localizador. Visualización del campo del haz sin radiación dispersa.
+- `A540` 3.A.3.8. Concepto
+- `A541` NO FAVORABLE. El equipo no cumple con los criterios establecidos para el sistema de colimación del haz y/o la distancia mínima foco-piel.
+- `A544` 3.A.3.9. Acciones Correctivas
+- `A545` Se recomienda revisar el sistema de colimación del equipo, verificar la distancia foco-piel, realizar los ajustes correspondientes y repetir la prueba para comprobar el cumplimiento de los criterios de aceptación.
+- `A550` 3.A.4. Exactitud y repetibilidad del tiempo de exposición
+- `A552` 3.A.4.1. Objetivo
+- `A553` Evaluar la exactitud y repetibilidad del tiempo de exposición indicado por el equipo de radiografía intraoral, verificando que el valor seleccionado en el panel de control corresponda al tiempo realmente emitido durante cada disparo.
+- `A557` 3.A.4.2. Instrumentación
+- `A558` Analizador de rayos X RaySafe X2 con detector para radiodiagnóstico.
+- `A560` 3.A.4.3. Metodología
+- `A561` El medidor no invasivo de tiempo de exposición se posicionó debajo del cilindro localizador del equipo intraoral. Se seleccionaron tres tiempos nominales de exposición en el panel de control y se realizaron las exposiciones correspondientes, registrando el tiempo medido por el instrumento para cada disparo.
+- `A565` 3.A.4.4. Resultados
+- `A566` Se realizaron tres mediciones para cada uno de los tiempos nominales seleccionados. Los resultados obtenidos se presentan en la Tabla 7.
+- `D569` Tabla 7: Registro de mediciones de tiempo
+- `D570` No.
+- `E570` Tiempo Nominal (s)
+- `I570` Tiempo Medido (s)
+- `A581` 3.A.4.5. Análisis
+- `A582` La exactitud del tiempo de exposición se evaluó mediante la desviación máxima porcentual entre el tiempo nominal seleccionado y el tiempo medido más discrepante. La repetibilidad del sistema de temporización se evaluó mediante el coeficiente de variación (CV) calculado a partir de las mediciones repetidas para cada tiempo nominal. Los resultados del cálculo de exactitud y repetibilidad para los tiempos evaluados se presentan en la Tabla 8.
+- `C591` Tabla 8: Cálculo de exactitud y repetibilidad
+- `C592` Tiempo nominal (s)
+- `E592` Tiempo promedio medido (s)
+- `H592` Desviación máxima (%)
+- `J592` Desviación estándar (s)
+- `L592` CV (%)
+- `E594` #DIV/0!
+- `H594` #DIV/0!
+- `J594` #DIV/0!
+- `L594` #DIV/0!
+- `E595` #DIV/0!
+- `H595` #DIV/0!
+- `J595` #DIV/0!
+- `L595` #DIV/0!
+- `E596` #DIV/0!
+- `H596` #DIV/0!
+- `J596` #DIV/0!
+- `L596` #DIV/0!
+- `A598` 3.A.4.6. Criterio de aceptación
+- `D600` Parámetro
+- `K600` Criterio
+- `D601` Exactitud del tiempo de exposición
+- `K601` ≤ 10 %
+- `D602` Repetibilidad (CV)
+- `K602` ≤ 5 %
+- `A604` 3.A.4.7. Evidencia gráfica
+- `A616` Fig 7. Implementación de instrumentación en la prueba
+- `A618` 3.A.4.8. Concepto
+- `A619` #DIV/0!
+- `A621` 3.A.4.9 Acciones correctivas
+- `A622` #DIV/0!
+- `A626` 3.A.5. Exactitud y repetibilidad de la tensión del tubo de rayos X
+- `A628` 3.A.5.1. Objetivo
+- `A629` Evaluar la exactitud y repetibilidad de la tensión del tubo de rayos X del equipo de radiografía intraoral, verificando que el valor de tensión seleccionado en el panel de control corresponda al valor realmente emitido durante la exposición.
+- `A633` 3.A.5.2. Instrumentación
+- `A634` Analizador de rayos X RaySafe X2 con detector para radiodiagnóstico.
+- `A636` 3.A.5.3. Metodología
+- `A637` El detector del analizador de rayos X se posicionó debajo del cilindro localizador del equipo intraoral. Se seleccionaron valores nominales de tensión del tubo en el panel de control y se realizaron las exposiciones correspondientes, registrando los valores de tensión medidos por el instrumento para cada disparo. Se realizaron tres mediciones para cada valor nominal seleccionado.
+- `A644` 3.A.5.4. Resultados
+- `A645` Se realizaron tres mediciones para cada uno de los valores nominales de tensión seleccionados. Los resultados obtenidos se presentan en la Tabla 9.
+- `D648` Tabla 9. Registro de mediciones de tensión del tubo
+- `D649` No.
+- `E649` Tensión nominal (kVp)
+- `I649` Tensión medida (KVp)
+- `A654` 3.A.5.5. Análisis
+- `A655` La exactitud de la tensión del tubo de rayos X se evaluó mediante la desviación máxima porcentual entre el valor nominal seleccionado y el valor medido más discrepante. La repetibilidad del sistema de generación de tensión se evaluó mediante el coeficiente de variación (CV) calculado a partir de las mediciones repetidas para cada valor nominal. Los resultados del cálculo de exactitud y repetibilidad para los valores evaluados se presentan en la Tabla 10.
+- `C663` Tabla 10. Cálculo de exactitud y repetibilidad de la tensión del tubo
+- `B664` Tensión nominal (KVp)
+- `E664` Tensión medida Promedio (KVp)
+- `H664` Desviación máxima (%)
+- `J664` Desviación estándar (kV)
+- `M664` CV (%)
+- `E666` #DIV/0!
+- `H666` #DIV/0!
+- `J666` #DIV/0!
+- `M666` #DIV/0!
+- `A668` 3.A.5.6. Criterio de aceptación
+- `D670` Parámetro
+- `K670` Criterio
+- `D671` Exactitud de la tensión del tubo
+- `K671` ≤ 10 %
+- `D672` Repetibilidad (CV)
+- `K672` ≤ 5 %
+- `A674` 3.A.5.7. Evidencia gráfica
+- `A686` Fig 8. Implementación de instrumentación en la prueba
+- `A688` 3.A.5.8. Concepto
+- `A689` #DIV/0!
+- `A691` 3.A.5.9 Acciones correctivas
+- `A692` #DIV/0!
+- `A695` 3.A.6. Capa hemirreductora (CHR)
+- `A697` 3.A.6.1. Objetivo
+- `A698` Verificar que la calidad del haz de rayos X emitido por el equipo de radiografía intraoral cumple con los requisitos mínimos de filtración establecidos, mediante la determinación de la capa hemirreductora (CHR).
+- `A702` 3.A.6.2. Instrumentación
+- `A703` Analizador de rayos X RaySafe X2 con detector para radiodiagnóstico y función de medición de capa hemirreductora (CHR).
+- `A706` 3.A.6.3. Metodología
+- `A707` El detector del analizador de rayos X se posicionó debajo del cilindro localizador del equipo intraoral. Se realizaron exposiciones utilizando parámetros representativos de la práctica clínica del equipo evaluado. La capa hemirreductora fue determinada directamente por el analizador RaySafe X2 a partir del análisis espectral del haz de radiación, obteniéndose el valor equivalente en milímetros de aluminio (mmAl).
+- `A713` 3.A.6.4. Resultados
+- `A714` Los valores obtenidos para la capa hemirreductora se presentan en la Tabla 11.
+- `D716` Tabla 11. Medición de la capa hemirreductora
+- `D717` Tensión nominal (kVp)
+- `H717` Capa hemirreductora medida (mmAl)
+- `A721` 3.A.6.5. Análisis
+- `A722` La capa hemirreductora (CHR) representa el espesor equivalente de aluminio necesario para reducir a la mitad la intensidad del haz de rayos X y constituye un indicador de la calidad y filtración total del haz. El valor medido de CHR se comparó con el valor mínimo requerido para la tensión nominal seleccionada, de acuerdo con los criterios establecidos para equipos de radiografía intraoral.
+- `C727` Tabla 12. Comparación de la capa hemirreductora
+- `C728` Tensión nominal (kVp)
+- `G728` CHR mínima requerida (mmAl)
+- `J728` CHR medida (mmAl)
+- `L728` Resultado
+- `L730` NO CONFORME
+- `A732` 3.A.6.6. Criterio de aceptación
+- `C734` Tensión del tubo (KVp)
+- `H734` CHR mínima requerida (mmAl)
+- `C735` ≤ 70 kVp
+- `C736` > 70 kVp
+- `A738` 3.A.6.7. Evidencia gráfica
+- `A750` Fig 9. Implementación de instrumentación en la prueba
+- `A752` 3.A.6.8. Concepto
+- `A753` NO FAVORABLE
+- `A755` 3.A.6.9 Acciones correctivas
+- `A756` Se recomienda verificar el sistema de filtración del tubo de rayos X. Una vez subsanada la condición identificada, se deberá repetir la prueba para verificar el cumplimiento del criterio establecido.
+- `A760` 3.A.7. Kerma en aire incidente
+- `A762` 3.A.7.1. Objetivo
+- `A763` Evaluar el kerma en aire incidente en la posición de entrada al paciente
+- `A765` 3.A.7.2. Instrumentación
+- `A766` Analizador de rayos X RaySafe X2 con detector para radiodiagnóstico.
+- `A768` 3.A.7.3. Metodología
+- `A769` El detector del analizador de rayos X se posicionó en el eje central del haz, en el extremo del cilindro localizador del equipo intraoral, simulando la posición de la piel del paciente. Se realizó una exposición utilizando parámetros representativos de la práctica clínica del equipo evaluado, registrando el kerma en aire incidente medido por el analizador.
+- `A775` 3.A.7.4. Resultados
+- `A776` Los valores obtenidos para la medición del kerma en aire incidente se presentan en la Tabla 13.
+- `B777` Tabla 13. Medición del kerma en aire incidente
+- `B778` Programa
+- `F778` Tensión (kV)
+- `I778` Exposición (mAs)
+- `L778` Kerma (mGy)
+- `B779` Diente molar superior
+- `A783` 3.A.7.5. Análisis
+- `A784` El kerma en aire incidente corresponde a la energía depositada por el haz de rayos X en el aire en el punto de entrada al paciente y constituye un indicador del nivel de dosis asociado a la técnica radiográfica utilizada. El valor medido promediado se comparó con el valor base de referencia institucional establecido para el seguimiento del desempeño del equipo y la optimización de la práctica radiológica.
+- `B790` Tabla 14. Evaluación del kerma en aire incidente
+- `B791` Programa
+- `F791` Kerma promedio (mGy)
+- `I791` Valor base institucional (mGy)
+- `L791` Diferencia (%)
+- `B793` Diente molar superior
+- `F793` #DIV/0!
+- `L793` #DIV/0!
+- `A795` 3.A.7.6. Criterio de aceptación
+- `C797` Valor base institucional (mGy)
+- `J797` Rango de tolerancia (mGy)
+- `A799` El valor de kerma en aire incidente se considera aceptable cuando se encuentra dentro del rango definido por el valor base institucional y su tolerancia asociada.
+- `A802` 3.A.7.7. Evidencia gráfica
+- `A814` Fig 10. Implementación de instrumentación en la prueba
+- `A816` 3.A.7.8. Concepto
+- `A817` #DIV/0!
+- `A819` 3.A.7.9 Acciones correctivas
+- `A820` #DIV/0!
+- `A823` 3.A.8. Valor del rendimiento del tubo de rayos X, repetibilidad y linealidad
+- `A825` 3.A.8.1. Objetivo
+- `A826` Evaluar el valor, la repetibilidad y linealidad del rendimiento del tubo de rayos X.
+- `A828` 3.A.8.2. Instrumentación
+- `A829` Analizador de rayos X RaySafe X2 con detector para radiodiagnóstico.
+- `A831` 3.A.8.3. Metodología
+- `A832` El detector del analizador de rayos X se posicionó en el eje central del haz, en el extremo del cilindro localizador del equipo intraoral. Se realizaron exposiciones utilizando parámetros representativos de la práctica clínica del equipo evaluado, registrando el kerma en aire incidente para cada disparo. El rendimiento del tubo se calculó como la relación entre el kerma en aire incidente medido y la carga aplicada durante la exposición (mAs). Posteriormente, el rendimiento fue corregido a una distancia de 1 metro del foco, aplicando la corrección por la ley del inverso del cuadrado de la distancia. La repetibilidad se evaluó mediante el coeficiente de variación (CV) de las mediciones obtenidas para cada condición de exposición, mientras que la linealidad se determinó comparando los valores consecutivos de rendimiento según el procedimiento descrito en el IAEA-TECDOC-1958.
+- `A845` 3.A.8.4. Resultados
+- `A846` Se realizaron mediciones del kerma en aire incidente para diferentes tiempos de exposición. Los resultados obtenidos se presentan en la Tabla 15.
+- `B848` Tabla 15. Registro de mediciones para rendimiento del tubo
+- `B849` No.
+- `C849` Tensión nominal (kVp)
+- `E849` Tiempo nominal (s)
+- `G849` Exposición nominal (mAs)
+- `J849` Tiempo medido (s)
+- `L849` Kerma en aire medido (mGy)
+- `A861` 3.A.8.5. Análisis
+- `A862` Los valores de rendimiento del tubo de rayos X, repetibilidad y linealidad fueron calculados a partir de las mediciones de kerma en aire incidente y de la carga aplicada durante cada exposición, siguiendo el procedimiento descrito en el IAEA-TECDOC-1958. Los resultados obtenidos se presentan en la Tabla 16, donde se observa el comportamiento del rendimiento del tubo para los diferentes valores de exposición evaluados.
+- `A868` Tabla 16. Cálculo de rendimiento del tubo, repetibilidad y linealidad
+- `A869` No.
+- `B869` Tiempo nominal (s)
+- `D869` Exposición estimada (mAs)
+- `G869` Kerma en aire promedio (mGy) a cm
+- `I869` Rendimiento a 100 cm (mGy/mAs)
+- `L869` CV (%)
+- `N869` Linealidad (%)
+- `D872` #DIV/0!
+- `G872` #DIV/0!
+- `I872` #DIV/0!
+- `L872` #DIV/0!
+- `N872` #DIV/0!
+- `D873` #DIV/0!
+- `G873` #DIV/0!
+- `I873` #DIV/0!
+- `L873` #DIV/0!
+- `N874` #DIV/0!
+- `D875` #DIV/0!
+- `G875` #DIV/0!
+- `I875` #DIV/0!
+- `L875` #DIV/0!
+- `A877` 3.A.8.6. Criterio de aceptación
+- `A879` Rendimiento del tubo
+- `K879` Repetibilidad (CV)
+- `N879` Linealidad del rendimiento
+- `A880` ≥ 25 µGy/mAs (0,025 mGy/mAs) a 1 m (60–70 kVp)
+- `K880` ≤ 10 %
+- `N880` ≤ 10 %
+- `A882` 3.A.8.7. Evidencia gráfica
+- `A894` Fig 11. Implementación de instrumentación en la prueba
+- `A896` 3.A.8.8. Concepto
+- `A897` #DIV/0!
+- `A898` #DIV/0!
+- `A899` #DIV/0!
+- `A901` 3.A.8.9. Acciones correctivas
+- `A902` #DIV/0!
+- `A905` #DIV/0!
+- `A908` #DIV/0!
+- `A913` 3.A.9. Sistema de procesamiento de películas
+- `A915` 3.A.9.1. Objetivo
+- `A916` Evaluar las condiciones de procesamiento manual de películas de radiografía dental intraoral y garantizar la hermeticidad de la caja de revelado.
+- `A919` 3.A.9.2. Instrumentación
+- `A920` Película radiográfica intraoral, objeto radiopaco y sistema de revelado manual utilizado en la práctica clínica.
+- `A923` 3.A.9.3. Metodología
+- `A924` Se realizó una exposición de una película radiográfica intraoral utilizando los parámetros más bajos posibles de la práctica clínica. Posteriormente, la película fue abierta en la caja de revelado y se colocó un objeto radiopaco sobre su superficie durante aproximadamente cinco minutos. Finalmente, la película fue procesada mediante el sistema de revelado manual utilizado en el servicio.
+- `A929` 3.A.9.4. Resultados
+- `A930` Parámetros técnicos usados para irradiar la placa:
+- `C931` Tensión (kV):
+- `G931` Corriente (mA):
+- `J931` Tiempo (s):
+- `G932` Distancia foco-pelicula radiográfica (cm):
+- `D934` Tabla 17. Evaluación del sistema de procesamiento de películas
+- `D935` Parámetro evaluado
+- `K935` Resultado
+- `D936` Visibilidad del objeto radiopaco sobre la película procesada
+- `A938` 3.A.9.5. Análisis
+- `A939` Se observa la imagen del objeto radiopaco sobre la película procesada.
+- `A941` 3.A.9.6. Criterio de aceptación
+- `A942` La prueba se considera aceptable cuando no se observa la imagen del objeto radiopaco sobre la película procesada.
+- `A945` 3.A.9.7. Evidencia gráfica
+- `A946` NO APLICA
+- `I946` NO APLICA
+- `A957` Fig 12. Caja de Revelado
+- `O957` Fig. 13. Resultado de la prueba de hermeticidad
+- `A959` 3.A.9.8. Concepto
+- `A960` NO FAVORABLE
+- `A962` 3.A.9.9. Acciones correctivas
+- `A963` Se recomienda verificar la hermeticidad de la caja de revelado y las condiciones de iluminación durante el procesamiento manual de las películas. Una vez corregida la condición identificada, se deberá repetir la prueba para verificar el cumplimiento del criterio establecido.
+- `A966` RESUMEN DE RESULTADOS
+- `A968` Con el fin de presentar de manera consolidada los resultados obtenidos en las pruebas de control de calidad realizadas al equipo de radiografía intraoral, se muestra a continuación el resumen del concepto obtenido en cada una de las evaluaciones efectuadas.
+- `A972` Tabla 18. Resumen de resultados de las pruebas de control de calidad
+- `A973` Prueba realizada
+- `N973` Concepto
+- `A974` 3.A.1. Evaluación de las Condiciones Ambientales o Estudio Ambiental o Levantamiento Radiométrico
+- `N974` FAVORABLE
+- `A976` 3.A.2 Inspección visual, descripción de blindajes y de la instalación
+- `N976` FAVORABLE
+- `A977` 3.A.3. Sistema de colimación del haz y distancia mínima foco-piel
+- `N977` NO FAVORABLE
+- `A978` 3.A.4. Exactitud y repetibilidad del tiempo de exposición
+- `N978` #DIV/0!
+- `A979` 3.A.5. Exactitud y repetibilidad de la tensión del tubo de rayos X
+- `N979` #DIV/0!
+- `A980` 3.A.6. Capa hemirreductora (CHR)
+- `N980` NO FAVORABLE
+- `A981` 3.A.7. Kerma en aire incidente
+- `N981` #DIV/0!
+- `A982` 3.A.8. Valor del rendimiento del tubo de rayos X, repetibilidad y linealidad
+- `N982` FAVORABLE
+- `A983` 3.A.9. Sistema de procesamiento de películas
+- `N983` NO FAVORABLE
+- `A987` CONCEPTO
+- `A989` Con base en los resultados obtenidos en las pruebas de control de calidad realizadas al equipo de radiografía intraoral, y de acuerdo con los criterios establecidos en los protocolos de control de calidad aplicables, se concluye que el desempeño del equipo evaluado es:
+- `A992` FAVORABLE
+- `A996` ACCIONES CORRECTIVAS
+- `A998` No se requieren acciones correctivas
+- `A1001` FIRMAS:
+- `A1002` Responsable Sievert S.A.S:
+- `A1008` [nombre del Director Técnico — redactado]
+- `A1009` c.c. [redactado]
+- `A1010` Director Técnico Sievert protección radiológica.
+- `A1011` Lic. [redactado]
+- `A1014` Responsable de la visita:
+- `A1020` c.c.
+- `A1023` Responsable de la generación del documento:
+- `A1029` Nombre Apellido
+- `A1030` Físico Técnico
+
+## Sheet `Manual de redacción` — text cells
+
+- `A1` MANUAL DE REDACCIÓN TÉCNICA – SIEVERT S.A.S.
+- `A2` Línea de Estudios y Controles
+- `A3` 1. PRINCIPIOS GENERALES
+- `A4` 1.1. Enfoque técnico
+- `A5` El informe debe ser objetivo, verificable y trazable.
+- `A6` No se deben incluir opiniones personales.
+- `A7` Todo resultado debe estar respaldado por datos medidos.
+- `A9` 1.2. Regla fundamental
+- `A10` Describir el comportamiento, no diagnosticar la causa.
+- `A11` ✔ Correcto:
+- `A12` “Se evidencian variaciones en…”
+- `A13` ❌ Incorrecto:
+- `A14` “El equipo está dañado”
+- `A15` “El equipo está descalibrado”
+- `A17` 1.3. Coherencia
+- `A18` Usar el mismo lenguaje en todo el documento
+- `A19` Mantener estructura uniforme en todas las pruebas
+- `A21` 2. ESTRUCTURA ESTÁNDAR DE TODAS LAS PRUEBAS
+- `A22` Todas las pruebas deben seguir exactamente esta estructura:
+- `A23` Objetivo
+- `A24` Instrumentación
+- `A25` Metodología
+- `A26` Resultados
+- `A27` Análisis
+- `A28` Criterio de aceptación
+- `A29` Evidencia gráfica
+- `A30` Concepto
+- `A31` Acciones correctivas
+- `A33` 3. ESTÁNDAR DE REDACCIÓN POR SECCIÓN
+- `A35` 3.1. Objetivo
+- `A36` Define qué se evalúa
+- `A37` Formato:
+- `A38` Evaluar [parámetro] del sistema [equipo].
+- `A40` 3.2. Instrumentación
+- `A41` Listado claro y conciso de equipos utilizados
+- `A42` Ejemplo:
+- `A43` Analizador de rayos X con parametros verificados para radiodiagnóstico.
+- `A44` ❌ No incluir:
+- `A45` marcas irrelevantes (solo si aplica)
+- `A46` explicaciones innecesarias
+- `A48` 3.3. Metodología
+- `A49` Describe el procedimiento
+- `A50` Usar:
+- `A51` pasado
+- `A52` lenguaje técnico
+- `A53` Ejemplo:
+- `A54` Se posicionó…
+- `A55` Se realizaron…
+- `A56` Se registraron…
+- `A57` ❌ Evitar:
+- `A58` interpretación
+- `A59` resultados
+- `A61` 3.4. Resultados
+- `A62` SOLO datos
+- `A63` Debe incluir:
+- `A64` qué se registró
+- `A65` referencia a tabla
+- `A66` Ejemplo estándar:
+- `A67` Se registraron los valores medidos para cada condición evaluada, a partir de los cuales se obtuvieron los parámetros de interés.
+- `A68` Los resultados se presentan en la Tabla XX.
+- `A69` ❌ No incluir:
+- `A70` análisis
+- `A71` cumplimiento
+- `A72` interpretación
+- `A74` 3.5. Análisis
+- `A75` Interpretación técnica de los resultados
+- `A76` Ejemplo estándar:
+- `A77` Los valores obtenidos presentan variaciones inferiores al criterio establecido, evidenciando estabilidad en el comportamiento del sistema.
+- `A78` Puede incluir:
+- `A79` comparación con criterio
+- `A80` comportamiento del sistema
+- `A81` ❌ No incluir:
+- `A82` decisión final (eso va en concepto)
+- `A84` 3.6. Criterio de aceptación
+- `A85` Define límites normativos
+- `A86` Ejemplo:
+- `A87` El parámetro evaluado debe ser ≤ X según el TECDOC 1958.
+- `A88` Debe ser:
+- `A89` claro
+- `A90` numérico
+- `A91` verificable
+- `A93` 3.7. Evidencia gráfica
+- `A94` Imágenes, diagramas, curvas
+- `A95` Debe incluir:
+- `A96` título
+- `A97` numeración
+- `A99` 3.8. Concepto (CRÍTICO)
+- `A100` Decisión final
+- `A101` FORMATO OFICIAL SIEVERT
+- `A102` FAVORABLE: [Conclusión técnica]
+- `A103` o
+- `A104` NO FAVORABLE: [Descripción del incumplimiento]
+- `A105` Ejemplos:
+- `A106` FAVORABLE: El sistema cumple con los criterios de estabilidad de la resolución espacial.
+- `A107` NO FAVORABLE: Se evidencian desviaciones en la exactitud del kVp superiores al límite establecido.
+- `A109` 3.9. Acciones correctivas
+- `A110` Qué hacer si hay incumplimiento
+- `A111` Ejemplo estándar:
+- `A112` Si cumple:
+- `A113` No se requieren acciones correctivas. Se recomienda continuar con el seguimiento periódico del desempeño del sistema.
+- `A114` Si no cumple:
+- `A115` Se recomienda contactar al servicio de mantenimiento para la verificación del sistema.
+- `A117` 4. LENGUAJE TÉCNICO ESTÁNDAR
+- `A118` ✔ PALABRAS PERMITIDAS
+- `A119` Se registraron
+- `A120` Se obtuvieron
+- `A121` Se evidencian
+- `A122` Se observan
+- `A123` Variaciones
+- `A124` Comportamiento del sistema
+- `A125` Estabilidad
+- `A126` ❌ PALABRAS PROHIBIDAS
+- `A127` Dañado
+- `A128` Malo
+- `A129` Descalibrado (sin evidencia directa)
+- `A130` Defectuoso
+- `A131` Falla
+- `A133` 5. CRITERIOS DE CALIDAD DEL INFORME
+- `A134` El informe debe cumplir:
+- `A135` Claridad
+- `A136` Trazabilidad
+- `A137` Reproducibilidad
+- `A138` Coherencia
+- `A139` Consistencia terminológica
+- `A141` 6. REGLAS DE ORO
+- `A142` Resultados ≠ Análisis
+- `A143` No mezclar secciones
+- `A144` Usar lenguaje neutro
+- `A145` Basarse en datos
+- `A146` Mantener estructura fija
+- `A148` 7. FRASES ESTÁNDAR (PLANTILLA)
+- `A149` Resultados
+- `A150` Los resultados obtenidos se presentan en la Tabla XX.
+- `A151` Análisis
+- `A152` Los valores obtenidos evidencian comportamiento estable del sistema.
+- `A153` Concepto
+- `A154` FAVORABLE: El sistema cumple con los criterios establecidos.
+- `A155` Acciones
+- `A156` No se requieren acciones correctivas.
+- `A158` 8. APLICACIÓN
+- `A159` Este estándar aplica a:
+- `A160` Controles de calidad
+- `A161` Estudios ambientales
+- `A162` ✔ Cálculos de blindaje
+- `C162` POR REVISAR
+- `A163` ✔ Niveles de referencia
+- `C163` POR REVISAR
+- `A164` ✔ Inspeccion de elementos
+- `C164` POR REVISAR
+- `A165` ✔ Estudios ambientales especiales
+- `C165` POR REVISAR
+
+## Sheet `3.A.1,2` — all non-empty cells (formula → cached value)
+
+- `A1` 'TOMA DE DATOS Y MEDICIONES PARA EJECUTAR LAS SIGUIENTES PRUEBAS:'
+- `A2` 'Siempre los datos se toman de la pestaña precarga fila 3'
+- `A3` 'DESARROLLO'
+- `E4` 'HINTS'
+- `A5` `=CE_NIT!A48` → '3.A.1. Evaluación de las Condiciones Ambientales o Estudio Ambiental o Levantamiento Radiométrico'
+- `A7` '1.'
+- `B7` 'Diagrama radiométrico'
+- `E7` 'Hint 1: Usar planos anteriores pero verificar que continuan vigente. Deseable solicitar un archivo de planos en estilo arquitectónico'
+- `E26` 'Hint 2: Tomar varias muestras de fondo natural en 10 segundos. Y obtener la tasa en fondo natural.'
+- `A27` '2.'
+- `B27` 'Fondo natural de radiación ionizante:'
+- `D27` 'uSv/h'
+- `A29` '3.'
+- `B29` 'Técnica radiográfica utilizada en la prueba:'
+- `B31` 'Tensión (kV):'
+- `C31` `=Precarga!AL3` → None
+- `E31` 'Corriente (mA):'
+- `F31` `=Precarga!AM3` → None
+- `H31` 'Tiempo (s):'
+- `A33` '4.'
+- `B33` 'Datos para calculo de la carga de trabajo:'
+- `B34` 'Radiografías por semana (NR):'
+- `C34` `=Precarga!AC3` → 0
+- `B35` 'Exposición máxima clínica (mAs):'
+- `C35` `=Precarga!AA3` → None
+- `B36` 'Carga de trabajo W estimada (mA.min/sem):'
+- `C36` `=(C34*C35)/60` → 0
+- `B37` 'Carga de trabajo estándar (mA.min/sem):'
+- `C37` 4.0
+- `B38` 'Corriente utilizada en la prueba I (mA):'
+- `C38` `=F31` → None
+- `B39` 'Factor de uso (U):'
+- `C39` 1.0
+- `E39` 'Hint 3: En esta práctiva solo se tiene radiación dispersa.'
+- `B40` 'Semanas laborales:'
+- `C40` 50.0
+- `A42` 5.0
+- `B42` 'Datos para calculo de dosis efectiva anual'
+- `A44` 'Sitio'
+- `B44` 'Punto de Medición'
+- `C44` 'Lectura (uSv/h)'
+- `D44` 'Lectura (mSv/h)'
+- `E44` 'T'
+- `F44` 'U'
+- `G44` 'W'
+- `H44` 'I'
+- `I44` 'Dosis equivalente anual H*(10) (mSv/año)'
+- `J44` 'Tipo de área'
+- `K44` 'Concepto'
+- `A45` 1.0
+- `D45` `=C45/1000` → 0
+- `F45` 1.0
+- `G45` `=MAX(C36:C37)` → 4
+- `H45` `=Precarga!AM3` → None
+- `I45` `=(D45*(1/60)*E45*F45*G45*50)/H45` → '#DIV/0!'
+- `K45` `=IF(J45="Controlada",IF(I45<=5,"Conforme","No conforme"), IF(J45="Supervisada",IF(I45<=0.5,"Conforme","No conforme"),""))` → None
+- `A46` 2.0
+- `D46` `=C46/1000` → 0
+- `F46` 1.0
+- `G46` `=G45` → 4
+- `H46` `=H45` → None
+- `I46` `=(D46*(1/60)*E46*F46*G46*50)/H46` → '#DIV/0!'
+- `K46` `=IF(J46="Controlada",IF(I46<=5,"Conforme","No conforme"), IF(J46="Supervisada",IF(I46<=0.5,"Conforme","No conforme"),""))` → None
+- `A47` 3.0
+- `D47` `=C47/1000` → 0
+- `F47` 1.0
+- `G47` `=G46` → 4
+- `H47` `=H46` → None
+- `I47` `=(D47*(1/60)*E47*F47*G47*50)/H47` → '#DIV/0!'
+- `K47` `=IF(J47="Controlada",IF(I47<=5,"Conforme","No conforme"), IF(J47="Supervisada",IF(I47<=0.5,"Conforme","No conforme"),""))` → None
+- `A48` 4.0
+- `D48` `=C48/1000` → 0
+- `F48` 1.0
+- `G48` `=G47` → 4
+- `H48` `=H47` → None
+- `I48` `=(D48*(1/60)*E48*F48*G48*50)/H48` → '#DIV/0!'
+- `K48` `=IF(J48="Controlada",IF(I48<=5,"Conforme","No conforme"), IF(J48="Supervisada",IF(I48<=0.5,"Conforme","No conforme"),""))` → None
+- `A49` 5.0
+- `D49` `=C49/1000` → 0
+- `F49` 1.0
+- `G49` `=G48` → 4
+- `H49` `=H48` → None
+- `I49` `=(D49*(1/60)*E49*F49*G49*50)/H49` → '#DIV/0!'
+- `K49` `=IF(J49="Controlada",IF(I49<=5,"Conforme","No conforme"), IF(J49="Supervisada",IF(I49<=0.5,"Conforme","No conforme"),""))` → None
+- `A50` 6.0
+- `D50` `=C50/1000` → 0
+- `F50` 1.0
+- `G50` `=G49` → 4
+- `H50` `=H49` → None
+- `I50` `=(D50*(1/60)*E50*F50*G50*50)/H50` → '#DIV/0!'
+- `K50` `=IF(J50="Controlada",IF(I50<=5,"Conforme","No conforme"), IF(J50="Supervisada",IF(I50<=0.5,"Conforme","No conforme"),""))` → None
+- `A51` 7.0
+- `D51` `=C51/1000` → 0
+- `F51` 1.0
+- `G51` `=G50` → 4
+- `H51` `=H50` → None
+- `I51` `=(D51*(1/60)*E51*F51*G51*50)/H51` → '#DIV/0!'
+- `K51` `=IF(J51="Controlada",IF(I51<=5,"Conforme","No conforme"), IF(J51="Supervisada",IF(I51<=0.5,"Conforme","No conforme"),""))` → None
+- `A52` 8.0
+- `D52` `=C52/1000` → 0
+- `F52` 1.0
+- `G52` `=G51` → 4
+- `H52` `=H51` → None
+- `I52` `=(D52*(1/60)*E52*F52*G52*50)/H52` → '#DIV/0!'
+- `K52` `=IF(J52="Controlada",IF(I52<=5,"Conforme","No conforme"), IF(J52="Supervisada",IF(I52<=0.5,"Conforme","No conforme"),""))` → None
+- `A53` 9.0
+- `D53` `=C53/1000` → 0
+- `F53` 1.0
+- `G53` `=G52` → 4
+- `H53` `=H52` → None
+- `I53` `=(D53*(1/60)*E53*F53*G53*50)/H53` → '#DIV/0!'
+- `K53` `=IF(J53="Controlada",IF(I53<=5,"Conforme","No conforme"), IF(J53="Supervisada",IF(I53<=0.5,"Conforme","No conforme"),""))` → None
+- `A54` 10.0
+- `D54` `=C54/1000` → 0
+- `F54` 1.0
+- `G54` `=G53` → 4
+- `H54` `=H53` → None
+- `I54` `=(D54*(1/60)*E54*F54*G54*50)/H54` → '#DIV/0!'
+- `K54` `=IF(J54="Controlada",IF(I54<=5,"Conforme","No conforme"), IF(J54="Supervisada",IF(I54<=0.5,"Conforme","No conforme"),""))` → None
+- `A55` 11.0
+- `D55` `=C55/1000` → 0
+- `F55` 1.0
+- `G55` `=G54` → 4
+- `H55` `=H54` → None
+- `I55` `=(D55*(1/60)*E55*F55*G55*50)/H55` → '#DIV/0!'
+- `K55` `=IF(J55="Controlada",IF(I55<=5,"Conforme","No conforme"), IF(J55="Supervisada",IF(I55<=0.5,"Conforme","No conforme"),""))` → None
+- `A56` 12.0
+- `D56` `=C56/1000` → 0
+- `F56` 1.0
+- `G56` `=G55` → 4
+- `H56` `=H55` → None
+- `I56` `=(D56*(1/60)*E56*F56*G56*50)/H56` → '#DIV/0!'
+- `K56` `=IF(J56="Controlada",IF(I56<=5,"Conforme","No conforme"), IF(J56="Supervisada",IF(I56<=0.5,"Conforme","No conforme"),""))` → None
+- `A57` 13.0
+- `D57` `=C57/1000` → 0
+- `F57` 1.0
+- `G57` `=G56` → 4
+- `H57` `=H56` → None
+- `I57` `=(D57*(1/60)*E57*F57*G57*50)/H57` → '#DIV/0!'
+- `K57` `=IF(J57="Controlada",IF(I57<=5,"Conforme","No conforme"), IF(J57="Supervisada",IF(I57<=0.5,"Conforme","No conforme"),""))` → None
+- `A58` 14.0
+- `D58` `=C58/1000` → 0
+- `F58` 1.0
+- `G58` `=G57` → 4
+- `H58` `=H57` → None
+- `I58` `=(D58*(1/60)*E58*F58*G58*50)/H58` → '#DIV/0!'
+- `K58` `=IF(J58="Controlada",IF(I58<=5,"Conforme","No conforme"), IF(J58="Supervisada",IF(I58<=0.5,"Conforme","No conforme"),""))` → None
+- `A59` 15.0
+- `D59` `=C59/1000` → 0
+- `F59` 1.0
+- `G59` `=G58` → 4
+- `H59` `=H58` → None
+- `I59` `=(D59*(1/60)*E59*F59*G59*50)/H59` → '#DIV/0!'
+- `K59` `=IF(J59="Controlada",IF(I59<=5,"Conforme","No conforme"), IF(J59="Supervisada",IF(I59<=0.5,"Conforme","No conforme"),""))` → None
+- `A61` `=CE_NIT!A49` → '3.A.2 Inspección visual, descripción de blindajes y de la instalación'
+- `A63` 'No.'
+- `B63` 'Descripción'
+- `J63` 'Concepto'
+- `K63` 'Observaciones'
+- `A64` 1.0
+- `B64` 'Verificación visual de la conexión entre el tubo y el cilindro localizador, comprobando ajuste firme y ausencia de desplazamientos.'
+- `J64` 'Conforme'
+- `K64` 'Ninguna.'
+- `A66` 2.0
+- `B66` 'Evaluación de la estabilidad del tubo y del cilindro localizador en posición clínica simulada, verificando que se mantenga fijo sin descender o desplazarse al probar diferentes posiciones.'
+- `J66` 'Conforme'
+- `K66` 'Ninguna.'
+- `A68` 3.0
+- `B68` 'Inspección visual para detectar posibles fugas de aceite en el cabezal del tubo.'
+- `J68` 'Conforme'
+- `K68` 'Ninguna.'
+- `A69` 4.0
+- `B69` 'Revisión del estado físico de los cables de alimentación y control, verificando ausencia de desgaste, fisuras, torceduras o deterioro del revestimiento.'
+- `J69` 'Conforme'
+- `K69` 'Ninguna.'
+- `A71` 5.0
+- `B71` 'Verificación de que el interruptor de exposición esté correctamente ensamblado y que el cable tenga longitud suficiente para permitir al operador ubicarse fuera del campo de radiación dispersa.'
+- `J71` 'Conforme'
+- `K71` 'Ninguna.'
+- `A73` 6.0
+- `B73` 'Medición de la longitud del cable del interruptor de exposición para verificar que cumpla con la distancia mínima recomendada para protección del operador.'
+- `J73` 'Conforme'
+- `K73` 'Ninguna.'
+- `A78` 'Información Sobre las Condiciones de Operación'
+- `A80` 'No.'
+- `B80` 'Descripción'
+- `J80` 'Concepto'
+- `K80` 'Observaciones'
+- `A81` 1.0
+- `B81` 'Indicadores de parámetros técnicos visibles y con funcionamiento adecuado.'
+- `J81` 'Conforme'
+- `K81` 'Ninguna.'
+- `A82` 2.0
+- `B82` 'Existe señal luminosa y/o sonora en el panel durante el disparo.'
+- `J82` 'Conforme'
+- `K82` 'Ninguna.'
+- `A83` 3.0
+- `B83` 'Instalación eléctrica en buen estado (luces indicadoras, cables, conectores).'
+- `J83` 'Conforme'
+- `K83` 'Ninguna.'
+- `A84` 4.0
+- `B84` 'Existe indicación visible del tubo seleccionado (equipos con más de un tubo).'
+- `J84` 'No Aplica'
+- `K84` 'Ninguna.'
+- `A85` 5.0
+- `B85` 'Demarcación de áreas visible.'
+- `J85` 'Conforme'
+- `K85` 'Ninguna.'
+- `A86` 6.0
+- `B86` 'Señales de protección al paciente con indicaciones de protección radiológica.'
+- `J86` 'Conforme'
+- `K86` 'Ninguna.'
+- `A87` 7.0
+- `B87` 'Disparador fuera de la sala.'
+- `J87` 'Conforme'
+- `K87` 'Ninguna.'
+- `A88` 8.0
+- `B88` 'Las puertas son plomadas.'
+- `J88` 'Conforme'
+- `K88` 'Ninguna.'
+- `A89` 9.0
+- `B89` 'Las puertas permiten cierre total.'
+- `J89` 'Conforme'
+- `K89` 'Ninguna.'
+- `A90` 10.0
+- `B90` 'Señales de advertencia externas durante la realización de un examen.'
+- `J90` 'Conforme'
+- `K90` 'Ninguna.'
+- `A91` 11.0
+- `B91` 'La información de parámetros técnicos del equipo está completa (mA, T, kV, rectificación y punto focal).'
+- `J91` 'Conforme'
+- `K91` 'Ninguna.'
+- `A92` 12.0
+- `B92` 'Número de equipos en funcionamiento en la sala.'
+- `J92` 'No Aplica'
+- `A94` 'Elementos de Protección Radiológica'
+- `A96` 'No.'
+- `B96` 'Descripción'
+- `I96` 'Cantidad'
+- `J96` 'Concepto'
+- `K96` 'Observaciones'
+- `A97` 1.0
+- `J97` 'Conforme'
+- `K97` 'Ninguna.'
+- `A98` 2.0
+- `J98` 'Conforme'
+- `K98` 'Ninguna.'
+- `A99` 3.0
+- `J99` 'Conforme'
+- `K99` 'Ninguna.'
+- `A100` 4.0
+
+## Sheet `3.A.3,4,5,6,7,8` — all non-empty cells (formula → cached value)
+
+- `A1` 'TOMA DE DATOS Y MEDICIONES PARA EJECUTAR LAS SIGUIENTES PRUEBAS:'
+- `A2` 'Siempre los datos se toman de la pestaña precarga fila 3'
+- `A3` 'DESARROLLO'
+- `G4` 'HINTS'
+- `A5` `=CE_NIT!A51` → '3.A.4. Exactitud y repetibilidad del tiempo de exposición'
+- `A7` `=CE_NIT!A52` → '3.A.5. Exactitud y repetibilidad de la tensión del tubo de rayos X'
+- `A9` `=CE_NIT!A53` → '3.A.6. Capa hemirreductora (CHR)'
+- `A11` `=CE_NIT!A55` → '3.A.8. Valor del rendimiento del tubo de rayos X, repetibilidad y linealidad'
+- `A13` 'DESARROLLO'
+- `N13` 'EJEMPLO DE FOTOS'
+- `A14` '1.'
+- `D14` 'Distancia foco-sensor (cm):'
+- `F14` 'cm'
+- `G14` 'HINT1: Ubicar el sensor de medida'
+- `B16` 'Fotografia de la ejecución de la medicion'
+- `G16` 'HINT2: Tomar fotografía como la muestra'
+- `B17` 'Pergarla en el recuadro se vincula al informe directamente'
+- `G19` 'VALORES ORIENTATIVOS DE TIEMPO (seg) -'
+- `G20` 'Monofasicos'
+- `I20` 'Alta Frecuencia (pulso cuadrado)'
+- `G21` 'Análogo'
+- `H21` 'Digital o digitalizado'
+- `I21` 'Digital o digitalizado'
+- `G22` 0.5
+- `H22` '0.3'
+- `I22` 0.08
+- `G23` 0.6
+- `H23` 0.4
+- `I23` 0.1
+- `G24` 0.8
+- `H24` 0.5
+- `I24` 0.2
+- `G25` 1.0
+- `H25` 0.6
+- `I25` 0.3
+- `G27` 'HINT 3: siempre utilizar los tiempos programados y los que el usuario indique que usa CLINICAMENTE'
+- `A28` '3.'
+- `B28` 'Registro de valores nominales y medidos'
+- `G28` 'HINT 4: Incluir en el grupo de medidas una medida de tiempo para el MOLAR SUPERIOR'
+- `G29` 'HINT 5: SIEMPRE preguntar que tiempos mas usados por el usuario CLINICAMENTE'
+- `A30` 'Valores nominales'
+- `F30` 'Pegar DATOS RAY SAFE X2 aquí'
+- `A31` 'No.'
+- `B31` 'Tensión nominal (kVp)'
+- `C31` 'Corriente nominal (mA)'
+- `D31` 'Tiempo nominal (s)'
+- `E31` 'Exposición nominal (mAs)'
+- `F31` 'No.'
+- `G31` 'Sensor'
+- `H31` 'Fecha'
+- `I31` 'Hora'
+- `J31` 'Valor'
+- `K31` 'Unidad'
+- `L31` 'Valor'
+- `M31` 'Unidad'
+- `N31` 'Valor'
+- `O31` 'Unidad'
+- `P31` 'Valor'
+- `Q31` 'Unidad'
+- `R31` 'Valor'
+- `S31` 'Unidad'
+- `T31` 'Valor'
+- `U31` 'Unidad'
+- `V31` 'Valor'
+- `W31` 'Unidad'
+- `X31` 'Valor'
+- `Y31` 'Unidad'
+- `Z31` 'Valor'
+- `AA31` 'Unidad'
+- `AB31` 'CONFIGURACIÓN'
+- `AF31` 'NOTAS'
+- `AG31` 'Rendimiento (mGy/mAs)'
+- `A32` 1.0
+- `E32` `=D32*C32` → 0
+- `AG32` `=(L32/(C32*N32))` → '#DIV/0!'
+- `A33` 2.0
+- `B33` `=B32` → None
+- `C33` `=C32` → None
+- `D33` `=D32` → None
+- `E33` `=E32` → 0
+- `AG33` `=(L33/(C33*N33))` → '#DIV/0!'
+- `A34` 3.0
+- `B34` `=B33` → None
+- `C34` `=C33` → None
+- `D34` `=D33` → None
+- `E34` `=E32` → 0
+- `AG34` `=(L34/(C34*N34))` → '#DIV/0!'
+- `A35` 4.0
+- `B35` `=B34` → None
+- `C35` `=C34` → None
+- `E35` `=D35*C35` → 0
+- `AG35` `=(L35/(C35*N35))` → '#DIV/0!'
+- `A36` 5.0
+- `B36` `=B35` → None
+- `C36` `=C35` → None
+- `D36` `=D35` → None
+- `E36` `=E35` → 0
+- `AG36` `=(L36/(C36*N36))` → '#DIV/0!'
+- `A37` 6.0
+- `B37` `=B36` → None
+- `C37` `=C36` → None
+- `D37` `=D36` → None
+- `E37` `=E35` → 0
+- `AG37` `=(L37/(C37*N37))` → '#DIV/0!'
+- `A38` 7.0
+- `B38` `=B37` → None
+- `C38` `=C37` → None
+- `E38` `=D38*C38` → 0
+- `AG38` `=(L38/(C38*N38))` → '#DIV/0!'
+- `A39` 8.0
+- `B39` `=B38` → None
+- `C39` `=C38` → None
+- `D39` `=D38` → None
+- `E39` `=E38` → 0
+- `AG39` `=(L39/(C39*N39))` → '#DIV/0!'
+- `A40` 9.0
+- `B40` `=B39` → None
+- `C40` `=C39` → None
+- `D40` `=D39` → None
+- `E40` `=E38` → 0
+- `AG40` `=(L40/(C40*N40))` → '#DIV/0!'
+- `A42` 'Otras medidas para NR'
+- `G45` 'HINT 6: De la tabla anterior, seleccionar el tiempo correspondiente al diente molar superior. Si no fue medido previamente, realizar la medición para ese diente específico.'
+- `A46` 'Tabla 8: Cálculo de exactitud y repetibilidad'
+- `G46` 'Tabla 10: Cálculo de exactitud y repetibilidad'
+- `M46` 'Tabla 12. Evaluación de la capa hemirreductora'
+- `R46` 'Tabla 16. Cálculo de rendimiento del tubo, repetibilidad y linealidad'
+- `A47` 'Tiempo nominal (s)'
+- `B47` 'Tiempo promedio medido (s)'
+- `C47` 'Desviación máxima (%)'
+- `D47` 'Desviación estándar (s)'
+- `E47` 'CV (%)'
+- `G47` 'Tensión nominal (KVp)'
+- `H47` 'Tensión medida Promedio (KVp)'
+- `I47` 'Desviación máxima (%)'
+- `J47` 'Desviación estándar (kV)'
+- `K47` 'CV (%)'
+- `M47` 'Tensión nominal (kVp)'
+- `N47` 'CHR mínima requerida (mmAl)'
+- `O47` 'CHR medida (mmAl)'
+- `P47` 'Resultado'
+- `R47` 'No.'
+- `S47` `=D31` → 'Tiempo nominal (s)'
+- `T47` 'Exposición estimada (mAs)'
+- `U47` `=CONCATENATE("Kerma en aire promedio (mGy) a ",E14,"cm")` → 'Kerma en aire promedio (mGy) a cm'
+- `V47` 'Rendimiento a 100 cm (mGy/mAs)'
+- `W47` 'CV (%)'
+- `X47` 'Linealidad (%)'
+- `A48` `=D32` → None
+- `B48` `=AVERAGE(N32:N34)` → '#DIV/0!'
+- `C48` `=ABS(A48-B48)/A48` → '#DIV/0!'
+- `D48` `=STDEV(N32:N34)` → '#DIV/0!'
+- `E48` `=D48/B48` → '#DIV/0!'
+- `G48` `=B32` → None
+- `H48` `=AVERAGE(J32:J34)` → '#DIV/0!'
+- `I48` `=ABS(G48-H48)/G48` → '#DIV/0!'
+- `J48` `=STDEV(J32:J34)` → '#DIV/0!'
+- `K48` `=J48/H48` → '#DIV/0!'
+- `M48` `=B32` → None
+- `N48` `=IF(B32<=70,1.5,2.5)` → 1.5
+- `O48` `=P32` → None
+- `P48` `=IF(O48>=N48,"CONFORME","NO CONFORME")` → 'NO CONFORME'
+- `R48` `=A32` → 1
+- `S48` `=D32` → None
+- `T48` `=AVERAGE(N32:N34)*C32` → '#DIV/0!'
+- `U48` `=AVERAGE(L32:L34)` → '#DIV/0!'
+- `V48` `=(U48/T48)*($E$14/100)^2` → '#DIV/0!'
+- `W48` `=STDEV(AG32:AG34)` → '#DIV/0!'
+- `X48` `=ABS(((V48-V49)/(V48+V49)))` → '#DIV/0!'
+- `A49` `=D35` → None
+- `B49` `=AVERAGE(N35:N37)` → '#DIV/0!'
+- `C49` `=ABS(A49-B49)/A49` → '#DIV/0!'
+- `D49` `=STDEV(N35:N37)` → '#DIV/0!'
+- `E49` `=D49/B49` → '#DIV/0!'
+- `R49` 2.0
+- `S49` `=D35` → None
+- `T49` `=AVERAGE(N35:N37)*C35` → '#DIV/0!'
+- `U49` `=AVERAGE(L35:L37)` → '#DIV/0!'
+- `V49` `=(U49/T49)*($E$14/100)^2` → '#DIV/0!'
+- `W49` `=STDEV(AG35:AG37)` → '#DIV/0!'
+- `A50` `=D38` → None
+- `B50` `=AVERAGE(N38:N40)` → '#DIV/0!'
+- `C50` `=ABS(A50-B50)/A50` → '#DIV/0!'
+- `D50` `=STDEV(N38:N40)` → '#DIV/0!'
+- `E50` `=D50/B50` → '#DIV/0!'
+- `G50` 'SI HAY MAS VALORES DE TENSIÓN NOMINAL AÑADIR FILAS'
+- `X50` `=ABS(((V49-V51)/(V49+V51)))` → '#DIV/0!'
+- `R51` 3.0
+- `S51` `=D38` → None
+- `T51` `=AVERAGE(N38:N40)*C38` → '#DIV/0!'
+- `U51` `=AVERAGE(L38:L40)` → '#DIV/0!'
+- `V51` `=(U51/T51)*($E$14/100)^2` → '#DIV/0!'
+- `W51` `=STDEV(AG38:AG40)` → '#DIV/0!'
+- `A52` `=CE_NIT!A54` → '3.A.7. Kerma en aire incidente'
+- `A53` 'OJO SI TIENE DAP HAY QUE MEDIRLO, FORMULAR CON LOS DATOS DEL DIAMETRO DE RADIACION MEDIDO Y EL RAYSAFE.'
+- `A55` 'Valores nominales'
+- `G55` 'Pegar DATOS RAY SAFE X2 aquí, o según aplique, si los tomas de las tabla anterior'
+- `A56` 'Programa'
+- `B56` 'Toma No.'
+- `C56` 'Tensión (kV)'
+- `D56` 'Corriente (mA)'
+- `E56` 'Tiempo (s)'
+- `F56` 'Exposición (mAs)'
+- `G56` 'No.'
+- `H56` 'Sensor'
+- `I56` 'Fecha'
+- `J56` 'Hora'
+- `K56` 'Valor'
+- `L56` 'Unidad'
+- `M56` 'Valor'
+- `N56` 'Unidad'
+- `O56` 'Valor'
+- `P56` 'Unidad'
+- `Q56` 'Valor'
+- `R56` 'Unidad'
+- `S56` 'Valor'
+- `T56` 'Unidad'
+- `U56` 'Valor'
+- `V56` 'Unidad'
+- `W56` 'Valor'
+- `X56` 'Unidad'
+- `Y56` 'Valor'
+- `Z56` 'Unidad'
+- `AA56` 'Valor'
+- `AB56` 'Unidad'
+- `AC56` 'CONFIGURACIÓN'
+- `AG56` 'NOTAS'
+- `A57` 'Diente molar superior'
+- `B57` `=A38` → 7
+- `C57` `=B38` → None
+- `D57` `=C38` → None
+- `E57` `=D38` → None
+- `F57` `=E38` → 0
+- `G57` `=F38` → None
+- `H57` `=G38` → None
+- `I57` `=H38` → None
+- `J57` `=I38` → None
+- `K57` `=J38` → None
+- `L57` `=K38` → None
+- `M57` `=L38` → None
+- `N57` `=M38` → None
+- `O57` `=N38` → None
+- `P57` `=O38` → None
+- `Q57` `=P38` → None
+- `R57` `=Q38` → None
+- `S57` `=R38` → None
+- `T57` `=S38` → None
+- `U57` `=T38` → None
+- `V57` `=U38` → None
+- `W57` `=V38` → None
+- `X57` `=W38` → None
+- `Y57` `=X38` → None
+- `Z57` `=Y38` → None
+- `AA57` `=Z38` → None
+- `AB57` `=AA38` → None
+- `AC57` `=AB38` → None
+- `AD57` `=AC38` → None
+- `AE57` `=AD38` → None
+- `AF57` `=AE38` → None
+- `AG57` `=AF38` → None
+- `B58` `=A39` → 8
+- `C58` `=B39` → None
+- `D58` `=C39` → None
+- `E58` `=D39` → None
+- `F58` `=E39` → 0
+- `G58` `=F39` → None
+- `H58` `=G39` → None
+- `I58` `=H39` → None
+- `J58` `=I39` → None
+- `K58` `=J39` → None
+- `L58` `=K39` → None
+- `M58` `=L39` → None
+- `N58` `=M39` → None
+- `O58` `=N39` → None
+- `P58` `=O39` → None
+- `Q58` `=P39` → None
+- `R58` `=Q39` → None
+- `S58` `=R39` → None
+- `T58` `=S39` → None
+- `U58` `=T39` → None
+- `V58` `=U39` → None
+- `W58` `=V39` → None
+- `X58` `=W39` → None
+- `Y58` `=X39` → None
+- `Z58` `=Y39` → None
+- `AA58` `=Z39` → None
+- `AB58` `=AA39` → None
+- `AC58` `=AB39` → None
+- `AD58` `=AC39` → None
+- `AE58` `=AD39` → None
+- `AF58` `=AE39` → None
+- `AG58` `=AF39` → None
+- `B59` `=A40` → 9
+- `C59` `=B40` → None
+- `D59` `=C40` → None
+- `E59` `=D40` → None
+- `F59` `=E40` → 0
+- `G59` `=F40` → None
+- `H59` `=G40` → None
+- `I59` `=H40` → None
+- `J59` `=I40` → None
+- `K59` `=J40` → None
+- `L59` `=K40` → None
+- `M59` `=L40` → None
+- `N59` `=M40` → None
+- `O59` `=N40` → None
+- `P59` `=O40` → None
+- `Q59` `=P40` → None
+- `R59` `=Q40` → None
+- `S59` `=R40` → None
+- `T59` `=S40` → None
+- `U59` `=T40` → None
+- `V59` `=U40` → None
+- `W59` `=V40` → None
+- `X59` `=W40` → None
+- `Y59` `=X40` → None
+- `Z59` `=Y40` → None
+- `AA59` `=Z40` → None
+- `AB59` `=AA40` → None
+- `AC59` `=AB40` → None
+- `AD59` `=AC40` → None
+- `AE59` `=AD40` → None
+- `AF59` `=AE40` → None
+- `AG59` `=AF40` → None
+- `A61` 'Tabla 14. Evaluación del kerma en aire incidente'
+- `A62` `=A56` → 'Programa'
+- `B62` `='3.A.3,4,5,6,7,8'!C56` → 'Tensión (kV)'
+- `C62` `='3.A.3,4,5,6,7,8'!F56` → 'Exposición (mAs)'
+- `D62` 'Kerma promedio (mGy)'
+- `E62` 'Valor base institucional (mGy)'
+- `F62` 'Diferencia (%)'
+- `A63` `=A57` → 'Diente molar superior'
+- `B63` `=C57` → None
+- `C63` `=F57` → 0
+- `D63` `=AVERAGE(M57:M59)` → '#DIV/0!'
+- `E63` `=Precarga!CI3` → None
+- `F63` `=ABS(D63-E63)/E63` → '#DIV/0!'
+
+## Sheet `3.A.3,9` — all non-empty cells (formula → cached value)
+
+- `A1` 'TOMA DE DATOS Y MEDICIONES PARA EJECUTAR LAS SIGUIENTES PRUEBAS:'
+- `A2` 'Siempre los datos se toman de la pestaña precarga fila 3'
+- `A3` 'DESARROLLO'
+- `J4` 'HINTS'
+- `A5` `=CE_NIT!A50` → '3.A.3. Sistema de colimación del haz y distancia mínima foco-piel'
+- `A7` '1.'
+- `G7` 'Distancia mínima foco-piel (cm):'
+- `I7` 'cm'
+- `J7` 'HINT1: Medir con la cinta desde el foco de radiación hasta el borde del cono localizador'
+- `A9` '2.'
+- `B9` 'Fotografías de la medición'
+- `G9` 'PEGAR IMAGENES AQUÍ'
+- `K9` 'HINT2: Tomar fotografías de las mediciones en el siguiente estilo'
+- `R9` 'HINT3: Si el sistema es digital, utilizar monedas y descargar los archivos de las imagenes'
+- `R10` 'Ver instructivo video de colimacion digital en periapical'
+- `A19` '3.'
+- `B19` 'Tecnica utlizada para obtener la imagen del campo de radiación'
+- `C20` 'Tensión (kV):'
+- `D20` `=Precarga!AL3` → None
+- `G20` 'Corriente (mA):'
+- `H20` `=Precarga!AM3` → None
+- `J20` 'Tiempo (s):'
+- `G22` 'Diámetro nominal interior (cm):'
+- `I22` 'cm'
+- `J22` 'HINT4: Medir el diametro interior y exterior del cono localizador'
+- `G23` 'Diámetro nominal exterior (cm):'
+- `I23` 'cm'
+- `G24` 'Diámetro medido en la imagen (cm):'
+- `I24` 'cm'
+- `J24` 'HINT5: Medir el diametro de la imagen del campo de radiación'
+- `A26` `=CE_NIT!A56` → '3.A.9. Sistema de procesamiento de películas'
+- `A28` 1.0
+- `B28` 'Técnica radiografíca usada'
+- `D30` 'Tensión (kV):'
+- `E30` `=Precarga!AL3` → None
+- `H30` 'Corriente (mA):'
+- `I30` `=Precarga!AM3` → None
+- `K30` 'Tiempo (s):'
+- `A32` '2.'
+- `H32` 'Distancia foco-pelicula radiográfica (cm):'
+- `J32` 'cm'
+- `A34` '3.'
+- `B34` 'Fotografías'
+- `J34` 'HINT1: Tomar fotografías de las mediciones en el siguiente estilo'
+- `A44` '4.'
+- `B44` 'Tabla 17. Evaluación del sistema de procesamiento de películas'
+- `B45` 'Parámetro evaluado'
+- `I45` 'Resultado'
+- `B46` 'Visibilidad del objeto radiopaco sobre la película procesada'
+

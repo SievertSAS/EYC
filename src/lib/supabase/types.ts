@@ -2148,6 +2148,181 @@ export type Database = {
           },
         ];
       };
+      peri_colimacion: {
+        Row: {
+          creado_en: string;
+          deleted_at: string | null;
+          diametro_campo_medido_cm: number | null;
+          diametro_cono_externo_nominal_cm: number | null;
+          diametro_cono_interno_nominal_cm: number | null;
+          distancia_foco_piel_min_cm: number | null;
+          id: string;
+          last_modified: string;
+          sync_status: string;
+          tecnica_kv: number | null;
+          tecnica_ma: number | null;
+          tecnica_mas: number | null;
+          tecnica_tiempo_s: number | null;
+          visita_id: string;
+        };
+        Insert: {
+          creado_en?: string;
+          deleted_at?: string | null;
+          diametro_campo_medido_cm?: number | null;
+          diametro_cono_externo_nominal_cm?: number | null;
+          diametro_cono_interno_nominal_cm?: number | null;
+          distancia_foco_piel_min_cm?: number | null;
+          id?: string;
+          last_modified?: string;
+          sync_status?: string;
+          tecnica_kv?: number | null;
+          tecnica_ma?: number | null;
+          tecnica_mas?: number | null;
+          tecnica_tiempo_s?: number | null;
+          visita_id: string;
+        };
+        Update: {
+          creado_en?: string;
+          deleted_at?: string | null;
+          diametro_campo_medido_cm?: number | null;
+          diametro_cono_externo_nominal_cm?: number | null;
+          diametro_cono_interno_nominal_cm?: number | null;
+          distancia_foco_piel_min_cm?: number | null;
+          id?: string;
+          last_modified?: string;
+          sync_status?: string;
+          tecnica_kv?: number | null;
+          tecnica_ma?: number | null;
+          tecnica_mas?: number | null;
+          tecnica_tiempo_s?: number | null;
+          visita_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "peri_colimacion_visita_id_fkey";
+            columns: ["visita_id"];
+            isOneToOne: true;
+            referencedRelation: "visitas";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      peri_procesamiento: {
+        Row: {
+          creado_en: string;
+          deleted_at: string | null;
+          distancia_foco_pelicula_cm: number | null;
+          id: string;
+          last_modified: string;
+          resultado: string | null;
+          sync_status: string;
+          tecnica_kv: number | null;
+          tecnica_ma: number | null;
+          tecnica_mas: number | null;
+          tecnica_tiempo_s: number | null;
+          visita_id: string;
+        };
+        Insert: {
+          creado_en?: string;
+          deleted_at?: string | null;
+          distancia_foco_pelicula_cm?: number | null;
+          id?: string;
+          last_modified?: string;
+          resultado?: string | null;
+          sync_status?: string;
+          tecnica_kv?: number | null;
+          tecnica_ma?: number | null;
+          tecnica_mas?: number | null;
+          tecnica_tiempo_s?: number | null;
+          visita_id: string;
+        };
+        Update: {
+          creado_en?: string;
+          deleted_at?: string | null;
+          distancia_foco_pelicula_cm?: number | null;
+          id?: string;
+          last_modified?: string;
+          resultado?: string | null;
+          sync_status?: string;
+          tecnica_kv?: number | null;
+          tecnica_ma?: number | null;
+          tecnica_mas?: number | null;
+          tecnica_tiempo_s?: number | null;
+          visita_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "peri_procesamiento_visita_id_fkey";
+            columns: ["visita_id"];
+            isOneToOne: true;
+            referencedRelation: "visitas";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      peri_valores_base: {
+        Row: {
+          creado_en: string;
+          deleted_at: string | null;
+          distancia_foco_sensor_cm: number | null;
+          equipo_id: string;
+          id: string;
+          kerma_base_mgy: number | null;
+          last_modified: string;
+          sync_status: string;
+          tecnica_kv: number | null;
+          tecnica_ma: number | null;
+          tecnica_mas: number | null;
+          tecnica_tiempo_s: number | null;
+          visita_origen_id: string | null;
+        };
+        Insert: {
+          creado_en?: string;
+          deleted_at?: string | null;
+          distancia_foco_sensor_cm?: number | null;
+          equipo_id: string;
+          id?: string;
+          kerma_base_mgy?: number | null;
+          last_modified?: string;
+          sync_status?: string;
+          tecnica_kv?: number | null;
+          tecnica_ma?: number | null;
+          tecnica_mas?: number | null;
+          tecnica_tiempo_s?: number | null;
+          visita_origen_id?: string | null;
+        };
+        Update: {
+          creado_en?: string;
+          deleted_at?: string | null;
+          distancia_foco_sensor_cm?: number | null;
+          equipo_id?: string;
+          id?: string;
+          kerma_base_mgy?: number | null;
+          last_modified?: string;
+          sync_status?: string;
+          tecnica_kv?: number | null;
+          tecnica_ma?: number | null;
+          tecnica_mas?: number | null;
+          tecnica_tiempo_s?: number | null;
+          visita_origen_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "peri_valores_base_equipo_id_fkey";
+            columns: ["equipo_id"];
+            isOneToOne: true;
+            referencedRelation: "equipos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "peri_valores_base_visita_origen_id_fkey";
+            columns: ["visita_origen_id"];
+            isOneToOne: false;
+            referencedRelation: "visitas";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       plantillas_informe: {
         Row: {
           codigo: string;

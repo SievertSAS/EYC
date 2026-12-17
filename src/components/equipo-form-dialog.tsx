@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useReseedOnOpen } from "@/hooks/use-reseed-on-open";
 import { db } from "@/lib/db";
+import { logger } from "@/lib/logger";
 import { tiposEquipoSeleccionables } from "@/lib/equipos/registry";
 import {
   TIPO_LABELS,
@@ -326,7 +327,11 @@ export function EquipoFormDialog({
           }))
       );
       setIdenBorradas([]);
-    })();
+    })().catch((e) =>
+      // Sin esto, un fallo de lectura (o la base cerrada con la lectura en vuelo)
+      // quedaba como promesa rechazada sin manejar.
+      logger.error("equipo-form", "No se pudieron cargar las partes del equipo", e)
+    );
   });
 
   async function handleSave() {

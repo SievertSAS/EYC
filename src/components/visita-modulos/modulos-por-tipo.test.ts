@@ -7,6 +7,7 @@ import { GrupoAModulo } from "./grupo-a-modulo";
 import { GrupoEModulo } from "./grupo-e-modulo";
 import { PreInformeModulo } from "./pre-informe-modulo";
 import { componenteDeModulo } from "./modulos-por-tipo";
+import { PeriGrupoAModulo } from "./periapical/peri-grupo-a-modulo";
 
 describe("componenteDeModulo", () => {
   it("resuelve los módulos de CONVENCIONAL", () => {
@@ -53,5 +54,23 @@ describe("componenteDeModulo — PERIAPICAL (guard de despacho, periapical-captu
     expect(resueltos).not.toContain("grupo-d");
     expect(resueltos).not.toContain("grupo-e");
     expect(resueltos).not.toContain("pre-informe");
+  });
+});
+
+describe("componenteDeModulo — PERIAPICAL grupo-a (periapical-captura PR2a)", () => {
+  const TIPOS = ["PERIAPICAL", "PERIAPICAL_PORTATIL"] as const;
+  const IDS = ["grupo-a", "grupo-b", "grupo-c", "grupo-d", "grupo-e", "pre-informe"];
+
+  it.each(TIPOS)("%s resuelve grupo-a a PeriGrupoAModulo y no al de CONVENCIONAL", (tipo) => {
+    expect(componenteDeModulo(tipo, "grupo-a")).toBe(PeriGrupoAModulo);
+    expect(componenteDeModulo(tipo, "grupo-a")).not.toBe(GrupoAModulo);
+  });
+
+  it.each(TIPOS)("%s declara exactamente grupo-a entre los módulos por tipo", (tipo) => {
+    expect(IDS.filter((id) => componenteDeModulo(tipo, id) !== undefined)).toEqual(["grupo-a"]);
+  });
+
+  it("CONVENCIONAL sigue resolviendo su propio grupo-a", () => {
+    expect(componenteDeModulo("CONVENCIONAL", "grupo-a")).toBe(GrupoAModulo);
   });
 });

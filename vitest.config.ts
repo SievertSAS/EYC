@@ -45,6 +45,8 @@ export default defineConfig({
         // medido al 100 % hoy; piso = medido - 2. Los kinds nuevos de PR2/PR4
         // deben mantenerlo (o cubrirse con sus propios tests).
         "src/lib/equipos/pruebas/**": { lines: 98, functions: 98, branches: 98 },
+        // Evaluadores PERIAPICAL (periapical-catalogo PR4): medido 97.8 / 100 / 93.9; piso = medido - 2.
+        "src/lib/equipos/periapical/evaluacion.ts": { lines: 95, functions: 98, branches: 91 },
         "src/lib/equipos/convencional/raysafe-parser.ts": {
           lines: 95,
           functions: 95,

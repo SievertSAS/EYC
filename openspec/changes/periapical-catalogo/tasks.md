@@ -89,10 +89,10 @@ Forecast: ~650 lines (catalog text dominates), risk Medium. Decision needed: No.
 
 Branch `feat/periapical-catalogo-grupos-modulos`. Spec: "Groups, modules and manual", "Inspection item lists".
 
-- [ ] 3b.1 RED: `periapical/grupos.test.ts` — each of 3.A.1–3.A.9 exactly once; no empty group. GREEN: `periapical/grupos.ts` (`GRUPOS_PERIAPICAL` a/b/c).
-- [ ] 3b.2 RED: `periapical/modulos.test.ts` — unique ids; `grupo-a/b/c`, `pre-informe`; info/pre-informe follow shared convention. GREEN: `periapical/modulos.ts` (keys wired to `MODULOS_POR_TIPO` only in phase 4).
-- [ ] 3b.3 RED+GREEN: `periapical/inspeccion-items.ts` — 6 equipo + 12 condiciones (CE_NIT B359–B399) + protection elements; test counts and non-empty descriptions.
-- [ ] 3b.4 RED+GREEN: `periapical/manual.ts` (`MANUAL_PERIAPICAL`, lean) — test one entry per test code.
+- [x] 3b.1 RED: `periapical/grupos.test.ts` — each of 3.A.1–3.A.9 exactly once; no empty group. GREEN: `periapical/grupos.ts` (`GRUPOS_PERIAPICAL` a/b/c).
+- [x] 3b.2 RED: `periapical/modulos.test.ts` — unique ids; `grupo-a/b/c`, `pre-informe`; info/pre-informe follow shared convention. GREEN: `periapical/modulos.ts` (keys wired to `MODULOS_POR_TIPO` only in phase 4).
+- [x] 3b.3 RED+GREEN: `periapical/inspeccion-items.ts` — 6 equipo + 12 condiciones (CE_NIT B359–B399) + protection elements; test counts and non-empty descriptions.
+- [x] 3b.4 RED+GREEN: `periapical/manual.ts` (`MANUAL_PERIAPICAL`, lean) — test one entry per test code.
   - Acceptance (PR3b): guards R3/R4 green; no src consumers yet; parity 6/6.
 
 Commit plan: (1) `feat(periapical): grupos y modulos`; (2) `feat(periapical): items de inspeccion`; (3) `feat(periapical): manual de pruebas`.

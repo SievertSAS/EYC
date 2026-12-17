@@ -106,3 +106,37 @@ Completed: 3a.1, 3a.2, 3a.3, 3a.4, 3a.5. Commits (4, matching the plan):
 - 3.A.7 "pending motives" (design mentions catalog motive text) have no field in `SeccionInfoCatalogo`; left for PR4 (decide there: new optional field or `comoSeEvalua`).
 - Intro A148 kept verbatim in 5 paragraphs; it omits the film processing test from the list of tests (CE_NIT wording, not altered).
 - Diff vs origin/main excluding openspec: 792 insertions / 53 deletions (12 files) vs budget 800.
+
+## PR3b — Groups, modules, manual, inspection items (DONE)
+
+Mode: Strict TDD. Branch `feat/periapical-catalogo-pr3b` (from origin/main 3be5ddf). Chain: stacked-to-main. Not pushed.
+Completed: 3b.1, 3b.2, 3b.3, 3b.4. Commits (3, matching the plan):
+1. `feat(periapical): grupos y modulos` (3b.1 + 3b.2)
+2. `feat(periapical): items de inspeccion` (3b.3)
+3. `feat(periapical): manual de pruebas` (3b.4)
+
+### TDD Cycle Evidence (PR3b)
+
+| Task | Layer | Safety net | RED | GREEN | Triangulate | Refactor |
+|------|-------|-----------|-----|-------|-------------|----------|
+| 3b.1 grupos | Unit | N/A (new) | module missing (2 files failed) | 6/6 | partition, no empty, A/B/C composition, catalog consistency, orden_global 1-9 | prettier |
+| 3b.2 modulos | Unit | N/A | module missing | 5/5 | ids, order, per-group module, pre-informe convention (orden 99, not required, ruta) | prettier |
+| 3b.3 items | Unit | N/A | module missing | 5/5 | 6 + 12 counts, non-empty/unique, template order anchors, "Otro" last | prettier |
+| 3b.4 manual | Unit | N/A | module missing (verified by removing file) | 5/5 | one per code, catalog-derived fields, pasos rebuild metodologia, group lookup | prettier |
+
+### Work Unit Evidence (PR3b)
+
+| Evidence | Value |
+|---|---|
+| Focused tests | `npx vitest run src/lib/equipos` -> 27 files / 383 tests green; characterization 79/79 unmodified |
+| Runtime harness | `CI=true` parity 6/6 (twice); `npm run test:coverage` 132 files / 1651 tests green (no flaky failures); `npx next build` OK; tsc, eslint, format:check clean |
+| Rollback boundary | Revert the 3 commits; all new files under `periapical/`, no consumers |
+
+### Notes / deviations
+- Module ids `grupo-a/b/c` + `pre-informe`; `info` not declared (core module), same as CONVENCIONAL. Rutas `peri/grupo-x`.
+- Group C is `requerido: true` (3.A.3 always applies; 3.A.9 resolves to No_aplica on digital).
+- Protection elements (Tabla 5): template rows 97-106 / 403-405 have empty descriptions, so there is no template vocabulary. Reused the app's standardized vocabulary (same 11 entries as `grupo-a-modulo.tsx`) as `CATALOGO_ELEMENTOS_PROTECCION_PERI`. Confirm with the physicist.
+- Equipment items: 6 from CE_NIT B359-B375 (identical to sheet rows 64-73). Condition items 4 and 6 keep the template wording.
+- Manual is derived from the catalog (objetivo, instrumentacion, metodologia split into sentences as pasos, criterio); tips/alertas empty. Helpers `getManualPruebaPeri` / `getManualGrupoPeri` named distinctly from the CONV ones.
+- `grupos.ts` builds pruebas from the catalog `grupo`/`orden` (single source of truth).
+- Diff vs origin/main excluding openspec: 390 insertions (8 files) vs budget 800.

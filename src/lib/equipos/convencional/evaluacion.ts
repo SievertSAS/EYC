@@ -26,6 +26,7 @@ import {
   type UnidadKerma,
 } from "@/lib/equipos/convencional/unidades-raysafe";
 import { promedio, desviacion, cvPct } from "@/lib/equipos/convencional/estadistica";
+import { calcularChr, veredictoChr } from "@/lib/equipos/pruebas/raysafe/chr";
 import { calcularExactitudKv } from "@/lib/equipos/pruebas/raysafe/kv";
 import { calcularExactitudTiempo, veredictoGrupos } from "@/lib/equipos/pruebas/raysafe/tiempo";
 import {
@@ -325,38 +326,14 @@ export interface Resultado26Grupo {
 
 /** 2.6 — CHR promedio por grupo vs. mínimo de referencia según kV. */
 export function calcularResultado26(mediciones: ConvRaysafeMedicion[]): Resultado26Grupo[] {
-  const principales = mediciones.filter(
-    (m) => m.tipo_medicion === "principal" && GRUPOS_TIEMPO_KV_CHR.has(m.grupo_numero ?? -1)
-  );
-  const grupos = new Map<number, ConvRaysafeMedicion[]>();
-  for (const m of principales) {
-    if (m.kv_nominal == null || m.chr_medido_mmal == null) continue;
-    if (!grupos.has(m.kv_nominal)) grupos.set(m.kv_nominal, []);
-    grupos.get(m.kv_nominal)!.push(m);
-  }
-  return [...grupos.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([kv, ms]) => {
-      const chrProm = promedio(ms.map((m) => m.chr_medido_mmal!));
-      const chrMin = chrMinimaParaKv(kv);
-      return {
-        grupoNumero: ms[0].grupo_numero!,
-        kvNominal: kv,
-        chrProm,
-        chrMin,
-        conforme: chrMin != null && chrProm >= chrMin,
-      };
-    });
+  return calcularChr(mediciones, CONFIG_CONV.chr);
 }
 
 /** 2.6 — Capa hemirreductora (CHR promedio ≥ mínimo por kV). */
 function evaluar26(d: DatosEvalConv): Concepto | undefined {
-  const resultados = calcularResultado26(d.raysafeMediciones);
   // Un grupo sin escalón de referencia (kV fuera de rango) no cuenta para el
-  // veredicto — ni a favor ni en contra, igual que antes de este refactor.
-  const evaluables = resultados.filter((r) => r.chrMin != null);
-  if (evaluables.length === 0) return undefined;
-  return evaluables.some((r) => !r.conforme) ? "No_conforme" : "Conforme";
+  // veredicto — ni a favor ni en contra (lo resuelve `veredictoChr`).
+  return veredictoChr(calcularResultado26(d.raysafeMediciones));
 }
 
 /**

@@ -183,3 +183,38 @@ Completed: 2.1, 2.2, 2.3, 2.4, 2.5. Commits (9):
 - PERIAPICAL `config-pruebas.ts` still declares its own `ConfigExactitudPeri/ConfigChrPeri/ConfigRendimientoPeri`: tasks.md/design do not ask to switch them in PR2, so it is left for PR4 (structurally identical to `ConfigExactitud`/`ConfigChr`; `ConfigRendimientoPeri` has no kind counterpart).
 - 2.1 "0.22 mean boundary" was exercised as a desviation boundary (limit equal passes, above fails).
 - Diff vs origin/main excluding openspec: 981 insertions / 172 deletions (14 files; ~590 insertions are tests/ config values). Over the 800 budget on insertions: `size:exception` accepted by the user.
+
+## PR4 — Kerma-base, PERI evaluators, loader, hooks, package (DONE, size:exception accepted)
+
+Mode: Strict TDD (test file written first for each unit; module missing = RED, then GREEN). Branch `feat/periapical-catalogo-pr4` (from origin/main 5c29e06). Chain: stacked-to-main. Not pushed.
+Completed: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8. Commits:
+1. `feat(pruebas): kerma-base`
+2. `feat(periapical): evaluadores 3.A.1–3.A.9` (4.2 + 4.3; also switches `config-pruebas.ts` to the shared `ConfigExactitud`/`ConfigChr`)
+3. `feat(periapical): cargarTablasPeri`
+4. `feat(periapical): concepto general y estado por modulo`
+5. `feat(periapical): PERIAPICAL_PACKAGE sin registrar`
+6. `chore(coverage): umbral de periapical/evaluacion.ts` (4.8)
+7. `docs(sdd): verificar supuestos 13–22 y registrar progreso de PR4` (4.7)
+
+### TDD Cycle Evidence (PR4)
+
+| Task | Layer | Safety net | RED | GREEN | Triangulate | Refactor |
+|------|-------|-----------|-----|-------|-------------|----------|
+| 4.1 kerma-base | Unit | pruebas/ 87 green | module missing | 9/9 | 10 / 22.2 / 20 % boundary, below base, tolerance from config, sin_base, base<=0, tecnica_distinta, sin_medicion precedence | prettier |
+| 4.2/4.3 evaluators | Unit | equipos 484 green | module missing | 49/49 | pending / Conforme / No conforme / boundary / No aplica per evaluator | config types switched to kind types; tsc fix (`DisparoRaysafe`) |
+| 4.4 cargarTablasPeri | Integration (fake-indexeddb) | N/A | `cargarTablasPeri is not a function` (5 failed) | 5/5 | empty, full load, soft-deleted/other visit, kerma conversion, unknown visit | n/a |
+| 4.5 hooks | Integration | N/A | `./estado-modulos` unresolved | 11/11 | favorable, NC, pending, incluida=false, override, deleted/other visit, group states | n/a |
+| 4.6 package | Unit + integration | N/A | `./index` unresolved | 4/4 | contents, stub, hooks direct, not registered | n/a |
+| 4.7 docs | Docs | n/a | n/a | supuestos 13–22 present in `periapical-catalogo/supuestos.md` and the archived `periapical-datos/supuestos.md`; `CONFIG_PERI` citations match | n/a | n/a |
+| 4.8 coverage | Config | `npm run test:coverage` exit 0 | n/a | measured 97.82 / 100 / 93.9 -> thresholds 95 / 98 / 91 | n/a | n/a |
+
+### Notes / deviations
+- `ConfigRendimientoPeri` stays local (no kind counterpart); `ConfigExactitudPeri`/`ConfigChrPeri` replaced by `ConfigExactitud`/`ConfigChr`.
+- `rendimiento.bloqueKerma: 3` re-documented as the block (`grupo_numero`) of the molar superior (3.A.7 source and clinical kVp, supuestos 9 and 14); the earlier comment ("shots per block") was a misreading. Value unchanged, config test untouched.
+- Clinical kVp = `kv_nominal` of block 3; 3.A.8 uses only blocks at that kV (all blocks when block 3 has no kV).
+- 3.A.8 with a single block is pending even if its yield fails (spec literal).
+- 3.A.7 technique comparison (kV, nominal mAs, distance) ignores fields missing on either side; `tecnica_distinta` is a code, motive text left for phase 5 (no catalog field added). Baseline candidate exposed as `candidatoBase`.
+- 3.A.9: `resultado = No_aplica` on a film system -> No aplica; undefined `sistema_adquisicion` is treated as film.
+- 3.A.4 applies #190; 3.A.4/3.A.5 group by (kV, t nominal) per supuesto 13, so shots without nominal time are excluded (pending).
+- Phase 4 note: `conv_raysafe_mediciones` has unique index `[visita_id+toma_numero]`: `toma_numero` must be unique per visit across blocks.
+- `getEstadoPruebasPorGrupoPeri` is the helper behind the `estadoPruebasPorModulo` hook (real hook name; dispatch spec text stale, fix at archive).

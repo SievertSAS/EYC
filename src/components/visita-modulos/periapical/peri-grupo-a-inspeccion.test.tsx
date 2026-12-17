@@ -31,9 +31,16 @@ async function sembrarVisita(): Promise<string> {
 }
 
 /** Módulo montado y los 18 ítems ya sembrados (también evita escrituras tras el teardown). */
+// La siembra crea los 18 ítems de a uno (índice único). Con la máquina cargada
+// (suite completa con cobertura, CI) supera el segundo por defecto de waitFor.
+const ESPERA_SIEMBRA = { timeout: 10_000, interval: 50 };
+
 async function esperarModulo() {
   await screen.findByText(/Volver al workspace/i);
-  await waitFor(async () => expect(await db.conv_inspeccion_items.count()).toBe(TOTAL_ITEMS));
+  await waitFor(
+    async () => expect(await db.conv_inspeccion_items.count()).toBe(TOTAL_ITEMS),
+    ESPERA_SIEMBRA
+  );
   await new Promise((r) => setTimeout(r, 30));
 }
 
@@ -66,7 +73,10 @@ describe("PeriGrupoAModulo — inspección 3.A.2, elementos de protección y fot
     it("crea 6 ítems equipo + 12 condiciones_operacion, item_numero = índice + 1, Conforme", async () => {
       const visitaId = await sembrarVisita();
       render(<PeriGrupoAModulo visitaId={visitaId} />);
-      await waitFor(async () => expect(await db.conv_inspeccion_items.count()).toBe(TOTAL_ITEMS));
+      await waitFor(
+        async () => expect(await db.conv_inspeccion_items.count()).toBe(TOTAL_ITEMS),
+        ESPERA_SIEMBRA
+      );
       const filas = await db.conv_inspeccion_items.where("visita_id").equals(visitaId).toArray();
       const equipo = filas.filter((f) => f.seccion === "equipo");
       const cond = filas.filter((f) => f.seccion === "condiciones_operacion");
@@ -86,7 +96,10 @@ describe("PeriGrupoAModulo — inspección 3.A.2, elementos de protección y fot
           <PeriGrupoAModulo visitaId={visitaId} />
         </StrictMode>
       );
-      await waitFor(async () => expect(await db.conv_inspeccion_items.count()).toBe(TOTAL_ITEMS));
+      await waitFor(
+        async () => expect(await db.conv_inspeccion_items.count()).toBe(TOTAL_ITEMS),
+        ESPERA_SIEMBRA
+      );
       await new Promise((r) => setTimeout(r, 60));
       expect(await db.conv_inspeccion_items.count()).toBe(TOTAL_ITEMS);
     });
@@ -99,7 +112,10 @@ describe("PeriGrupoAModulo — inspección 3.A.2, elementos de protección y fot
           <PeriGrupoAModulo visitaId={visitaId} />
         </>
       );
-      await waitFor(async () => expect(await db.conv_inspeccion_items.count()).toBe(TOTAL_ITEMS));
+      await waitFor(
+        async () => expect(await db.conv_inspeccion_items.count()).toBe(TOTAL_ITEMS),
+        ESPERA_SIEMBRA
+      );
       cleanup();
       render(<PeriGrupoAModulo visitaId={visitaId} />);
       await esperarModulo();
@@ -121,7 +137,10 @@ describe("PeriGrupoAModulo — inspección 3.A.2, elementos de protección y fot
         last_modified: AHORA,
       });
       render(<PeriGrupoAModulo visitaId={visitaId} />);
-      await waitFor(async () => expect(await db.conv_inspeccion_items.count()).toBe(TOTAL_ITEMS));
+      await waitFor(
+        async () => expect(await db.conv_inspeccion_items.count()).toBe(TOTAL_ITEMS),
+        ESPERA_SIEMBRA
+      );
       const previo = await filaItem(visitaId, "equipo", 1);
       expect(previo).toMatchObject({
         id: "previo",

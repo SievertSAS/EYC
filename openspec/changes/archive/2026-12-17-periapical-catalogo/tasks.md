@@ -33,7 +33,7 @@ Decision needed: (1) confirm 6-PR order and stacked-to-main (each PR merges to m
 
 ## T-DOCS: Commit planning artifacts (current branch `chore/cerrar-periapical-datos`)
 
-- [ ] D.1 Stage by explicit path only: `openspec/changes/periapical-datos/{verify-report.md,specs/shared-test-tables/spec.md,supuestos.md}` (or the archived location after the orchestrator archives periapical-datos) and `openspec/changes/periapical-catalogo/*`. NEVER stage `docs/plantilla-informe/`, `docs/pruebas.docx`, `supabase/scripts/diagnostico_visita_cambio_cliente.sql`. Verify with `git diff --cached --stat` that only `openspec/` paths appear.
+- [x] D.1 (done in PR0 #241 docs commit b142f69) Stage by explicit path only: `openspec/changes/periapical-datos/{verify-report.md,specs/shared-test-tables/spec.md,supuestos.md}` (or the archived location after the orchestrator archives periapical-datos) and `openspec/changes/periapical-catalogo/*`. NEVER stage `docs/plantilla-informe/`, `docs/pruebas.docx`, `supabase/scripts/diagnostico_visita_cambio_cliente.sql`. Verify with `git diff --cached --stat` that only `openspec/` paths appear.
   - Acceptance: one commit `docs(sdd): cerrar periapical-datos y planificar periapical-catalogo`; `git status` still shows the 3 excluded paths untracked. No src/ changes.
 
 ## PR0 — Characterization net (tests only, ~320 lines)

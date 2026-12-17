@@ -30,3 +30,28 @@ describe("componenteDeModulo", () => {
     expect(componenteDeModulo("CONVENCIONAL", "grupo-z")).toBeUndefined();
   });
 });
+
+describe("componenteDeModulo — PERIAPICAL (guard de despacho, periapical-captura)", () => {
+  const TIPOS = ["PERIAPICAL", "PERIAPICAL_PORTATIL"] as const;
+  const IDS_CONOCIDOS = [
+    "info",
+    "grupo-a",
+    "grupo-b",
+    "grupo-c",
+    "grupo-d",
+    "grupo-e",
+    "pre-informe",
+  ];
+
+  it.each(TIPOS)("%s no resuelve pre-informe (queda la vista legada, Q1)", (tipo) => {
+    expect(componenteDeModulo(tipo, "pre-informe")).toBeUndefined();
+  });
+
+  it.each(TIPOS)("%s solo declara entradas dentro de info y grupo-a/b/c", (tipo) => {
+    const resueltos = IDS_CONOCIDOS.filter((id) => componenteDeModulo(tipo, id) !== undefined);
+    expect(["info", "grupo-a", "grupo-b", "grupo-c"]).toEqual(expect.arrayContaining(resueltos));
+    expect(resueltos).not.toContain("grupo-d");
+    expect(resueltos).not.toContain("grupo-e");
+    expect(resueltos).not.toContain("pre-informe");
+  });
+});

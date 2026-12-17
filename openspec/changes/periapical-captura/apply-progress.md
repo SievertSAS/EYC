@@ -30,3 +30,20 @@ Deviations / notes:
 - Out of scope (PR2b): image slots, inspection 3.A.2, protection elements, manual drawer.
 
 Gates: G1 79/79 unmodified; parity 6/6 x2 (CI=true); coverage x2 green (150 files / 1833 tests); tsc, eslint, prettier, next build green.
+
+## PR2b (PeriGrupoA inspection 3.A.2, protection elements, photos) - COMPLETE (tasks 2b.1-2b.6)
+
+Branch `feat/periapical-captura-pr2b` (stacked on pr2a). One commit `feat(periapical): inspeccion 3.A.2, elementos de proteccion y evidencias en PeriGrupoA` (plan said two commits; the hunks are interleaved in one component).
+
+Files: `periapical/peri-grupo-a-modulo.tsx` (extended), `periapical/elemento-proteccion-ui.tsx` (new: catalogue combo over `CATALOGO_ELEMENTOS_PROTECCION_PERI` + compact photo cell, local copies; grupo-a-modulo untouched), `periapical/peri-grupo-a-inspeccion.test.tsx` (new, 16 tests). Map entries untouched.
+
+Verified values: `conv_inspeccion_items.seccion` = `"equipo"` | `"condiciones_operacion"` (same as CONVENCIONAL), `item_numero = index + 1`, default `concepto: "Conforme"`; unique `&[visita_id+seccion+item_numero]` (Dexie v22). Evidences in `conv_evidencias`: plano = `prueba_codigo "3.A.1"`, `slot "plano_radiometrico"`; equipo photo = `"3.A.2"` / `"equipo_rayos_x"`; element photo = `"3.A.2"` / `"elemento_<elementoId>"`. Blob path identical to CONVENCIONAL (`blob_local` in `conv_evidencias`, replacement clears `url_storage`, push uploads; `IMAGE_BLOB_TABLES` in sync-engine already includes it).
+
+TDD (Strict): RED observed 16/16 failing before any production code (UI absent); GREEN 16/16 after (49/49 in the periapical dir). Mutations (seed item_numero off by one + reversed render order) failed 2 tests.
+
+Deviations / notes:
+- The two inspection lists render inside `CollapsibleSection defaultOpen={false}`. Reason: 18 `ConceptoSelect` options would make the unmodified PR2a assertions `findByText("Conforme")` / `findByText("No conforme")` ambiguous. UX trade-off to review with the physicist (flip `defaultOpen` and scope those two assertions if wanted).
+- Inspection list is a render function, not an inner component (an inner component remounts each render and loses the open state).
+- No "avisos" list and no "consola" photo (not in PERIAPICAL scope); no manual drawer.
+
+Gates: G1 79/79 unmodified; parity 6/6 x2 (CI=true); coverage x2 green (152 files / 1851 tests); tsc, eslint, prettier, next build green.

@@ -37,8 +37,9 @@ async function esperarModulo() {
   await new Promise((r) => setTimeout(r, 30));
 }
 
+/** Las listas de inspección arrancan abiertas, como la 2.2 del CONVENCIONAL: no se hace clic. */
 async function abrirSeccion(titulo: string) {
-  fireEvent.click(await screen.findByRole("button", { name: new RegExp(titulo) }));
+  await screen.findByRole("button", { name: new RegExp(titulo) });
 }
 
 async function filaElemento(n: number): Promise<HTMLElement> {

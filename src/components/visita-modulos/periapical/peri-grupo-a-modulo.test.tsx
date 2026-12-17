@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { db } from "@/lib/db";
 import { resetTestDb } from "@/test/db-reset";
 import { seedGraph } from "@/test/seed";
@@ -65,6 +65,12 @@ async function ponerLectura(n: number, valor: string) {
   const input = await screen.findByLabelText(`Lectura punto ${n} (μSv/h)`);
   fireEvent.change(input, { target: { value: valor } });
   fireEvent.blur(input);
+}
+
+/** Fila del punto `n`: el concepto se busca solo ahí (la inspección 3.A.2 también muestra conceptos). */
+async function filaPunto(n: number) {
+  const input = await screen.findByLabelText(`Lectura punto ${n} (μSv/h)`);
+  return within(input.closest("tr") as HTMLElement);
 }
 
 async function ponerArea(n: number, valor: string) {
@@ -163,7 +169,7 @@ describe("PeriGrupoAModulo — levantamiento 3.A.1", () => {
         id,
         expect.objectContaining({ concepto: "Conforme", dosis_anual_msv: expect.closeTo(0.625) })
       );
-      expect(await screen.findByText("Conforme")).toBeInTheDocument();
+      expect(await (await filaPunto(1)).findByText("Conforme")).toBeInTheDocument();
     });
 
     it("área supervisada: el límite es 0.5, la misma dosis queda No_conforme", async () => {
@@ -174,7 +180,7 @@ describe("PeriGrupoAModulo — levantamiento 3.A.1", () => {
         expect((await db.conv_mediciones.get(id))?.concepto).toBe("No_conforme")
       );
       expect((await db.conv_mediciones.get(id))?.dosis_anual_msv).toBeCloseTo(0.625, 10);
-      expect(await screen.findByText("No conforme")).toBeInTheDocument();
+      expect(await (await filaPunto(1)).findByText("No conforme")).toBeInTheDocument();
     });
 
     it("cambiar T recalcula y persiste la dosis (T 0.5 -> 0.3125)", async () => {

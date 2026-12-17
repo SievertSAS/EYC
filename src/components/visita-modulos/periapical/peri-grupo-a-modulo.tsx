@@ -419,7 +419,7 @@ export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
   }) {
     const items = (data?.inspeccion ?? []).filter((i) => i.seccion === seccion);
     return (
-      <CollapsibleSection title={titulo} defaultOpen={false}>
+      <CollapsibleSection title={titulo}>
         <div className="space-y-3" data-testid={`peri-inspeccion-${seccion}`}>
           {textos.map((desc, idx) => {
             const item = items.find((i) => i.item_numero === idx + 1);

@@ -26,10 +26,12 @@ import {
   type UnidadKerma,
 } from "@/lib/equipos/convencional/unidades-raysafe";
 import { promedio, desviacion, cvPct, desvNominal } from "@/lib/equipos/convencional/estadistica";
+import { calcularExactitudTiempo, veredictoGrupos } from "@/lib/equipos/pruebas/raysafe/tiempo";
 import {
   CHR_MIN,
   GRUPOS_LINEALIDAD_27,
   GRUPOS_TIEMPO_KV_CHR,
+  CONFIG_CONV,
   chrMinimaParaKv,
 } from "@/lib/equipos/convencional/config-pruebas";
 import { conceptoEfectivo, estadoPorGrupo } from "@/lib/equipos/pruebas/concepto";
@@ -262,45 +264,26 @@ export function calcularResultado24(
   mediciones: ConvRaysafeMedicion[],
   parametrosConsola?: readonly ParametroConsola[] | null
 ): Resultado24Grupo[] {
-  const evaluaExactitud = exactitudTiempoAplica(parametrosConsola);
-  const principales = mediciones.filter(
-    (m) => m.tipo_medicion === "principal" && GRUPOS_TIEMPO_KV_CHR.has(m.grupo_numero ?? -1)
-  );
-  const grupos = new Map<number, ConvRaysafeMedicion[]>();
-  for (const m of principales) {
-    if (m.tiempo_nominal_s == null || m.tiempo_medido_s == null) continue;
-    if (!grupos.has(m.tiempo_nominal_s)) grupos.set(m.tiempo_nominal_s, []);
-    grupos.get(m.tiempo_nominal_s)!.push(m);
-  }
-  return [...grupos.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([nom, ms]) => {
-      const medidos = ms.map((m) => m.tiempo_medido_s!);
-      const tiempoProm = promedio(medidos);
-      const desvPct = desvNominal(medidos, nom);
-      const std = desviacion(medidos);
-      const cv = tiempoProm > 0 ? (std / tiempoProm) * 100 : 0;
-      const conformeExactitud = evaluaExactitud ? desvPct <= 10 : null;
-      const conformeRepetibilidad = cv <= 10;
-      return {
-        grupoNumero: ms[0].grupo_numero!,
-        tiempoNominal: nom,
-        tiempoProm,
-        desvPct,
-        std,
-        cvPct: cv,
-        conformeExactitud,
-        conformeRepetibilidad,
-        conforme: conformeRepetibilidad && (conformeExactitud ?? true),
-      };
-    });
+  return calcularExactitudTiempo(
+    mediciones,
+    CONFIG_CONV.tiempo,
+    exactitudTiempoAplica(parametrosConsola)
+  ).map((r) => ({
+    grupoNumero: r.grupoNumero,
+    tiempoNominal: r.nominal,
+    tiempoProm: r.prom,
+    desvPct: r.desvPct,
+    std: r.std,
+    cvPct: r.cvPct,
+    conformeExactitud: r.conformeExactitud,
+    conformeRepetibilidad: r.conformeRepetibilidad,
+    conforme: r.conforme,
+  }));
 }
 
 /** 2.4 — Exactitud/repetibilidad del tiempo (desv ≤10%, CV ≤10%). */
 function evaluar24(d: DatosEvalConv): Concepto | undefined {
-  const resultados = calcularResultado24(d.raysafeMediciones, d.parametros_consola);
-  if (resultados.length === 0) return undefined;
-  return resultados.some((r) => !r.conforme) ? "No_conforme" : "Conforme";
+  return veredictoGrupos(calcularResultado24(d.raysafeMediciones, d.parametros_consola));
 }
 
 export interface Resultado25Grupo {

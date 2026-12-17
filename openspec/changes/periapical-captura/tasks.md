@@ -68,13 +68,13 @@ Manual checklist: open a CONVENCIONAL visit, grupo-b: import a RaySafe xlsx and 
 
 Spec: 3.A.1 radiometric survey (Dose; Never W 160).
 
-- [ ] 2a.1 RED: `peri-grupo-a-modulo.test.tsx` seeded graph. (i) mount twice (StrictMode) creates one `conv_levantamiento_setup` with `id = visitaId`, `w_estandar 4`, `semanas_laborales 50`; (ii) pre-existing setup not overwritten.
-- [ ] 2a.2 RED: point save with msvH 1.5, T 1, U 1, I 8 persists `dosis_anual_msv 0.625` and `concepto` on the `conv_mediciones` row via `updateAndSync`, plus `carga_trabajo_w`, `corriente_prueba_i`, `factor_uso_u`. Limits 5 / 0.5 from `CONFIG_PERI.levantamiento`.
-- [ ] 2a.3 RED: setup seeded with `w_estandar: 160` still resolves W = 4 through `calcularWUsado(setup.w_estimada ?? 0, CONFIG_PERI.levantamiento.wEstandar, setup.carga_trabajo_modo)`.
-- [ ] 2a.4 RED: point-add lock (double click adds one row), soft-delete via `deleteAndSync`.
-- [ ] 2a.5 GREEN: create `periapical/peri-grupo-a-modulo.tsx` (`{ visitaId }`, levantamiento section only; imports `compartido/`, `pruebas/levantamiento`, `periapical/evaluacion`). Add `grupo-a` PERIAPICAL and PERIAPICAL_PORTATIL entries in `modulos-por-tipo.ts`.
-- [ ] 2a.6 Extend guard test (additive): entries now exactly `grupo-a` for both tipos; pre-informe undefined; isolation scan green.
-- [ ] 2a.7 REFACTOR + gates G1-G8.
+- [x] 2a.1 RED: `peri-grupo-a-modulo.test.tsx` seeded graph. (i) mount twice (StrictMode) creates one `conv_levantamiento_setup` with `id = visitaId`, `w_estandar 4`, `semanas_laborales 50`; (ii) pre-existing setup not overwritten.
+- [x] 2a.2 RED: point save with msvH 1.5, T 1, U 1, I 8 persists `dosis_anual_msv 0.625` and `concepto` on the `conv_mediciones` row via `updateAndSync`, plus `carga_trabajo_w`, `corriente_prueba_i`, `factor_uso_u`. Limits 5 / 0.5 from `CONFIG_PERI.levantamiento`.
+- [x] 2a.3 RED: setup seeded with `w_estandar: 160` still resolves W = 4 through `calcularWUsado(setup.w_estimada ?? 0, CONFIG_PERI.levantamiento.wEstandar, setup.carga_trabajo_modo)`.
+- [x] 2a.4 RED: point-add lock (double click adds one row), soft-delete via `deleteAndSync`.
+- [x] 2a.5 GREEN: create `periapical/peri-grupo-a-modulo.tsx` (`{ visitaId }`, levantamiento section only; imports `compartido/`, `pruebas/levantamiento`, `periapical/evaluacion`). Add `grupo-a` PERIAPICAL and PERIAPICAL_PORTATIL entries in `modulos-por-tipo.ts`.
+- [x] 2a.6 Extend guard test (additive): entries now exactly `grupo-a` for both tipos; pre-informe undefined; isolation scan green.
+- [x] 2a.7 REFACTOR + gates G1-G8.
 
 Commits: (a) `test(periapical): levantamiento 3.A.1 (rojo)` + `feat(periapical): PeriGrupoA levantamiento` squashed as one work unit; (b) `feat(visita-modulos): entrada grupo-a para PERIAPICAL`.
 Rollback: revert PR2a; map entry and component leave together.

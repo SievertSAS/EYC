@@ -70,3 +70,39 @@ Completed: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9. Commits (6, matching the
 - `dosisAnualMsv` returns `undefined` when corriente <= 0 (the UI inline path uses dose 0 for the concepto in that case); only the future PERI capture consumes this.
 - Guard also scans `convencional/` and `periapical/` (R3/R4) today; R2 ignores `*.test.ts`.
 - Diff vs origin/main excluding openspec: 850 insertions / 139 deletions (16 files; ~420 are tests). Budget 800 on insertions: slightly over; net authored non-test ~430.
+
+## PR3a — Catalog types, hook, PERI catalog/config/plantilla (DONE)
+
+Mode: Strict TDD. Branch `feat/periapical-catalogo-pr3a` (from origin/main 8995262). Chain: stacked-to-main. Not pushed.
+Completed: 3a.1, 3a.2, 3a.3, 3a.4, 3a.5. Commits (4, matching the plan):
+1. `refactor(equipos): catalogo-types compartidos y hook catalogoSecciones` (3a.2 + 3a.3)
+2. `feat(periapical): catalogo de secciones 3.A.1–3.A.9` (3a.1)
+3. `feat(periapical): config de pruebas` (3a.4)
+4. `feat(periapical): plantilla base FT-LEC-6a` (3a.5)
+
+### TDD Cycle Evidence (PR3a)
+
+| Task | Layer | Safety net | RED | GREEN | Triangulate | Refactor |
+|------|-------|-----------|-----|-------|-------------|----------|
+| 3a.2/3a.3 types + hook | Unit | equipos suite 331 | `CONVENCIONAL_PACKAGE.catalogoSecciones` undefined (1 of 3 failed) | 3/3; equipos 331 green; tsc clean | fake pkg without / with hook | types moved verbatim, CONV files re-export |
+| 3a.1 catalog | Unit | N/A (new) | module missing | 18/18 | codes/titles/groups/order, 9 subsections, numeric criteria per test, prohibited words, no "radiografía general", no placeholders, 3.A.9 NO APLICA text | prettier |
+| 3a.4 config | Unit | N/A | module missing | 8/8 | CHR 70 vs 70.1, CV 5 vs 10, worked 0.625 case via shared levantamiento + config | prettier |
+| 3a.5 plantilla | Unit | N/A | module removed, import unresolved (verified) | 5/5 | code, title, A148 paragraphs, no variantes, 9 pruebas, Zod parse | prettier |
+
+### Work Unit Evidence (PR3a)
+
+| Evidence | Value |
+|---|---|
+| Focused tests | `npx vitest run src/lib/equipos` -> 22 files / 357 tests green; characterization 79/79 unmodified |
+| Runtime harness | `CI=true` parity 6/6 (twice); `npm run test:coverage` 128 files / 1630 tests green (no flaky failures); `npx next build` OK; tsc, eslint (touched files), format:check clean |
+| Rollback boundary | Revert commits 4, 3, 2 (periapical files, unreferenced) and 1 (types move + hook); no consumers |
+
+### Notes / deviations
+- Commit order follows the plan (types/hook first) although 3a.1 is listed first; the catalog test needs `SeccionInfoCatalogo` from catalogo-types.
+- `analisis` only on 3.A.2 and `descripcionInstalacion` only on 3.A.2 (per design: other tests build the analysis from data; CE_NIT analysis for 3.A.4-3.A.8 was explanatory and its "desviación máxima / lectura más discrepante" wording contradicts supuesto 2, so it was not copied).
+- `comoSeEvalua` authored for all nine tests from the spec evaluator rules (app-side, plain language).
+- Added `SUBSECCIONES_PRUEBA` (manual order) and `CATALOGO_SECCIONES_PERI_PORTATIL` / `CONFIG_PERI_PORTATIL` aliases (supuesto 19, same objects).
+- `ConfigExactitudPeri` / `ConfigChrPeri` / `ConfigRendimientoPeri` are declared in `periapical/config-pruebas.ts` because the PR2 kind types do not exist yet; PR2/PR4 should switch to the kind types (structurally identical to design).
+- 3.A.7 "pending motives" (design mentions catalog motive text) have no field in `SeccionInfoCatalogo`; left for PR4 (decide there: new optional field or `comoSeEvalua`).
+- Intro A148 kept verbatim in 5 paragraphs; it omits the film processing test from the list of tests (CE_NIT wording, not altered).
+- Diff vs origin/main excluding openspec: 792 insertions / 53 deletions (12 files) vs budget 800.

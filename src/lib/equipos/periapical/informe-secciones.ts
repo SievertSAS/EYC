@@ -269,3 +269,6 @@ export const CATALOGO_SECCIONES_PERI: SeccionInfoCatalogo[] = [
       "Se recomienda verificar la hermeticidad de la caja de revelado y las condiciones de iluminación durante el procesamiento manual de las películas. Una vez corregida la condición identificada, se deberá repetir la prueba para verificar el cumplimiento del criterio establecido.",
   },
 ];
+
+/** `PERIAPICAL_PORTATIL` comparte el catálogo de PERIAPICAL (supuesto 19: el TECDOC 3.A no los distingue). */
+export const CATALOGO_SECCIONES_PERI_PORTATIL = CATALOGO_SECCIONES_PERI;

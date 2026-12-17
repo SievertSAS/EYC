@@ -25,7 +25,8 @@ import {
   dapNoAplica,
   type UnidadKerma,
 } from "@/lib/equipos/convencional/unidades-raysafe";
-import { promedio, desviacion, cvPct, desvNominal } from "@/lib/equipos/convencional/estadistica";
+import { promedio, desviacion, cvPct } from "@/lib/equipos/convencional/estadistica";
+import { calcularExactitudKv } from "@/lib/equipos/pruebas/raysafe/kv";
 import { calcularExactitudTiempo, veredictoGrupos } from "@/lib/equipos/pruebas/raysafe/tiempo";
 import {
   CHR_MIN,
@@ -298,40 +299,20 @@ export interface Resultado25Grupo {
 
 /** 2.5 — Exactitud/repetibilidad del kV, por grupo (desv ≤10%, CV ≤5%). */
 export function calcularResultado25(mediciones: ConvRaysafeMedicion[]): Resultado25Grupo[] {
-  const principales = mediciones.filter(
-    (m) => m.tipo_medicion === "principal" && GRUPOS_TIEMPO_KV_CHR.has(m.grupo_numero ?? -1)
-  );
-  const grupos = new Map<number, ConvRaysafeMedicion[]>();
-  for (const m of principales) {
-    if (m.kv_nominal == null || m.kv_medido == null) continue;
-    if (!grupos.has(m.kv_nominal)) grupos.set(m.kv_nominal, []);
-    grupos.get(m.kv_nominal)!.push(m);
-  }
-  return [...grupos.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([nom, ms]) => {
-      const medidos = ms.map((m) => m.kv_medido!);
-      const kvProm = promedio(medidos);
-      const desvPct = desvNominal(medidos, nom);
-      const std = desviacion(medidos);
-      const cv = kvProm > 0 ? (std / kvProm) * 100 : 0;
-      return {
-        grupoNumero: ms[0].grupo_numero!,
-        kvNominal: nom,
-        kvProm,
-        desvPct,
-        std,
-        cvPct: cv,
-        conforme: desvPct <= 10 && cv <= 5,
-      };
-    });
+  return calcularExactitudKv(mediciones, CONFIG_CONV.kv).map((r) => ({
+    grupoNumero: r.grupoNumero,
+    kvNominal: r.nominal,
+    kvProm: r.prom,
+    desvPct: r.desvPct,
+    std: r.std,
+    cvPct: r.cvPct,
+    conforme: r.conforme,
+  }));
 }
 
 /** 2.5 — Exactitud/repetibilidad del kV (desv ≤10%, CV ≤5%). */
 function evaluar25(d: DatosEvalConv): Concepto | undefined {
-  const resultados = calcularResultado25(d.raysafeMediciones);
-  if (resultados.length === 0) return undefined;
-  return resultados.some((r) => !r.conforme) ? "No_conforme" : "Conforme";
+  return veredictoGrupos(calcularResultado25(d.raysafeMediciones));
 }
 
 export interface Resultado26Grupo {

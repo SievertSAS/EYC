@@ -2,7 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowLeft, AlertCircle, Check, Gauge, Loader2, Plus, Trash2, Zap } from "lucide-react";
+import {
+  ArrowLeft,
+  AlertCircle,
+  Check,
+  Eye,
+  Gauge,
+  Image as ImageIcon,
+  Loader2,
+  Plus,
+  Shield,
+  Trash2,
+  Zap,
+} from "lucide-react";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { parseDecimal } from "@/lib/decimal";
@@ -16,7 +28,14 @@ import { irAModulo } from "@/lib/modulo-nav";
 import { useRowSavedFlash } from "@/hooks/use-row-saved";
 import { SetupField } from "@/components/visita-modulos/setup-field";
 import { BotonRecalcular } from "@/components/visita-modulos/boton-recalcular";
-import { Alert, CollapsibleSection, StepHeader, Tip } from "@/components/visita-modulos/compartido";
+import {
+  Alert,
+  CollapsibleSection,
+  ConceptoSelect,
+  ImageSlot,
+  StepHeader,
+  Tip,
+} from "@/components/visita-modulos/compartido";
 import {
   campoDeColumna,
   campoDesactualizado,
@@ -28,13 +47,22 @@ import {
 } from "@/lib/tecnica-exposicion";
 import { calcularWUsado, cargaTrabajoEstimada } from "@/lib/equipos/pruebas/levantamiento";
 import { CONFIG_PERI } from "@/lib/equipos/periapical/config-pruebas";
-import type { PeriMedicionRadiometrica } from "@/lib/equipos/periapical/db/types";
+import {
+  ITEMS_CONDICIONES_OPERACION_PERI,
+  ITEMS_INSPECCION_EQUIPO_PERI,
+} from "@/lib/equipos/periapical/inspeccion-items";
+import type {
+  PeriInspeccionItem,
+  PeriMedicionRadiometrica,
+} from "@/lib/equipos/periapical/db/types";
 import { calcularCamposPunto, type CamposCalculadosPunto } from "./calculo-punto";
-import { sembrarFilaUnica, useSembrarUnaVez } from "./sembrar";
+import { ElementoFotoCell, ElementoProteccionCombo } from "./elemento-proteccion-ui";
+import { agregarIgnorandoDuplicado, sembrarFilaUnica, useSembrarUnaVez } from "./sembrar";
 
 // ============================================================
 //  PeriGrupoAModulo — Grupo A de PERIAPICAL.
-//  Esta entrega cubre solo la prueba 3.A.1 (levantamiento radiométrico).
+//  Cubre 3.A.1 (levantamiento radiométrico) y 3.A.2 (inspección visual,
+//  elementos de protección y fotografías).
 //  La W, las semanas y los límites salen de `CONFIG_PERI.levantamiento`
 //  (W 4, 50 semanas, 5 / 0.5 mSv/año); el `w_estandar` guardado en el setup
 //  no se lee nunca.
@@ -46,6 +74,12 @@ const CAMPOS_TECNICA_SETUP = {
   t: "tecnica_tiempo_s",
   mas: "tecnica_mas",
 } as const;
+
+/** Códigos de prueba y slots de las evidencias (`conv_evidencias`) */
+const PRUEBA_LEVANTAMIENTO = "3.A.1";
+const PRUEBA_INSPECCION = "3.A.2";
+const SLOT_PLANO = { slot: "plano_radiometrico", label: "Plano / Croquis radiométrico de la sala" };
+const SLOT_EQUIPO = { slot: "equipo_rayos_x", label: "Equipo de rayos X" };
 
 const DEBOUNCE_SETUP_MS = 600;
 const FACTORES_T = [1, 0.5, 0.2, 0.05, 0.025];
@@ -74,15 +108,26 @@ export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
     if (!isReady || !visitaId) return null;
     const visita = await db.visitas.get(visitaId);
     if (!visita) return null;
-    const [setup, mediciones] = await Promise.all([
+    const [setup, mediciones, inspeccion, elementos, evidencias] = await Promise.all([
       db.conv_levantamiento_setup.where("visita_id").equals(visitaId).first(),
       db.conv_mediciones
         .where("visita_id")
         .equals(visitaId)
         .filter((r) => !r.deleted_at)
         .sortBy("punto_numero"),
+      db.conv_inspeccion_items.where("visita_id").equals(visitaId).toArray(),
+      db.conv_elementos_proteccion
+        .where("visita_id")
+        .equals(visitaId)
+        .filter((r) => !r.deleted_at)
+        .sortBy("creado_en"),
+      db.conv_evidencias
+        .where("visita_id")
+        .equals(visitaId)
+        .filter((r) => !r.deleted_at)
+        .toArray(),
     ]);
-    return { visita, setup, mediciones };
+    return { visita, setup, mediciones, inspeccion, elementos, evidencias };
   }, [isReady, visitaId]);
 
   // ─── Siembra del setup: id = visitaId, una sola vez por visita ───
@@ -99,6 +144,29 @@ export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
     });
   }, [visitaId]);
   useSembrarUnaVez(visitaId, !!data && !data.setup, sembrarSetup);
+
+  // ─── Siembra de los ítems de inspección (3.A.2): 6 equipo + 12 condiciones ───
+  // Una a una: el índice único [visita_id+seccion+item_numero] descarta los
+  // que ya existen (StrictMode, otra pestaña, sync) sin duplicar ni pisar.
+  const sembrarInspeccion = useCallback(() => {
+    const ahora = new Date().toISOString();
+    const fila = (seccion: PeriInspeccionItem["seccion"], i: number) => ({
+      id: randomUUID(),
+      visita_id: visitaId,
+      seccion,
+      item_numero: i + 1,
+      concepto: "Conforme" as const,
+      creado_en: ahora,
+      sync_status: "pending" as const,
+      last_modified: ahora,
+    });
+    void agregarIgnorandoDuplicado("conv_inspeccion_items", [
+      ...ITEMS_INSPECCION_EQUIPO_PERI.map((_, i) => fila("equipo", i)),
+      ...ITEMS_CONDICIONES_OPERACION_PERI.map((_, i) => fila("condiciones_operacion", i)),
+    ]);
+  }, [visitaId]);
+  const totalItems = ITEMS_INSPECCION_EQUIPO_PERI.length + ITEMS_CONDICIONES_OPERACION_PERI.length;
+  useSembrarUnaVez(visitaId, !!data && data.inspeccion.length < totalItems, sembrarInspeccion);
 
   // ─── Derived values ───
   const setup = data?.setup;
@@ -192,6 +260,101 @@ export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
     deleteAndSync("conv_mediciones", id).catch(falloEscritura("eliminar el punto de medición"));
   }
 
+  // ─── Inspección, elementos de protección y evidencias ───
+  function updateInspeccionItem(id: string, fields: Partial<PeriInspeccionItem>) {
+    updateAndSync("conv_inspeccion_items", id, fields).catch(
+      falloEscritura("guardar el ítem de inspección")
+    );
+  }
+
+  const addElementoLock = useRef(false);
+  async function addElemento() {
+    if (addElementoLock.current) return;
+    addElementoLock.current = true;
+    try {
+      const ahora = new Date().toISOString();
+      const id = randomUUID();
+      await db.conv_elementos_proteccion.add({
+        id,
+        visita_id: visitaId,
+        descripcion: "",
+        creado_en: ahora,
+        sync_status: "pending" as const,
+        last_modified: ahora,
+      });
+      void pushSingle("conv_elementos_proteccion", id);
+    } catch (e) {
+      falloEscritura("agregar el elemento de protección")(e);
+    } finally {
+      addElementoLock.current = false;
+    }
+  }
+
+  function updateElemento(id: string, fields: Record<string, unknown>) {
+    updateAndSync("conv_elementos_proteccion", id, fields).catch(
+      falloEscritura("guardar el elemento de protección")
+    );
+    flash(id);
+  }
+
+  async function removeElemento(id: string) {
+    try {
+      await deleteAndSync("conv_elementos_proteccion", id);
+      // La foto del elemento se borra con él para no dejar evidencias huérfanas.
+      const foto = getEvidencia(PRUEBA_INSPECCION, `elemento_${id}`);
+      if (foto?.id) await deleteAndSync("conv_evidencias", foto.id);
+    } catch (e) {
+      falloEscritura("eliminar el elemento de protección")(e);
+    }
+  }
+
+  function getEvidencia(prueba: string, slot: string) {
+    return data?.evidencias?.find((e) => e.prueba_codigo === prueba && e.slot === slot);
+  }
+
+  async function captureImage(prueba: string, slot: string, file: File) {
+    try {
+      const blob = new Blob([await file.arrayBuffer()], { type: file.type });
+      const ahora = new Date().toISOString();
+      const existente = getEvidencia(prueba, slot);
+      if (existente?.id) {
+        // Reemplazo: re-marcar pending y limpiar url_storage para que el push
+        // vuelva a subir el binario nuevo al bucket.
+        await db.conv_evidencias.update(existente.id, {
+          blob_local: blob,
+          url_storage: null,
+          sync_status: "pending",
+          last_modified: ahora,
+        });
+        void pushSingle("conv_evidencias", existente.id);
+      } else {
+        const id = randomUUID();
+        await db.conv_evidencias.add({
+          id,
+          visita_id: visitaId,
+          prueba_codigo: prueba,
+          slot,
+          blob_local: blob,
+          fecha_captura: ahora,
+          creado_en: ahora,
+          sync_status: "pending" as const,
+          last_modified: ahora,
+        });
+        void pushSingle("conv_evidencias", id);
+      }
+    } catch (e) {
+      falloEscritura("guardar la fotografía")(e);
+    }
+  }
+
+  function removeImage(prueba: string, slot: string) {
+    const existente = getEvidencia(prueba, slot);
+    if (existente?.id)
+      deleteAndSync("conv_evidencias", existente.id).catch(
+        falloEscritura("eliminar la fotografía")
+      );
+  }
+
   // Recalcula los puntos cuando cambia W, I o las semanas (o llega una fila
   // con valores viejos). Solo escribe si el resultado difiere de lo guardado.
   useEffect(() => {
@@ -238,6 +401,80 @@ export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
     );
   }
 
+  /**
+   * (Función de render, no componente: un componente definido aquí se remontaría en cada
+   * render y perdería el estado abierto/cerrado de la sección.)
+   * Lista de ítems de una sección de inspección, en el orden exacto del arreglo
+   * de plantilla (`item_numero = índice + 1`). Colapsada por defecto: la
+   * sección con 18 selectores no debe dominar la pantalla del levantamiento.
+   */
+  function listaInspeccion({
+    seccion,
+    titulo,
+    textos,
+  }: {
+    seccion: PeriInspeccionItem["seccion"];
+    titulo: string;
+    textos: readonly string[];
+  }) {
+    const items = (data?.inspeccion ?? []).filter((i) => i.seccion === seccion);
+    return (
+      <CollapsibleSection title={titulo}>
+        <div className="space-y-3" data-testid={`peri-inspeccion-${seccion}`}>
+          {textos.map((desc, idx) => {
+            const item = items.find((i) => i.item_numero === idx + 1);
+            return (
+              <div
+                key={idx}
+                className="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-2"
+              >
+                <div className="flex items-start gap-3">
+                  <span className="text-xs font-medium text-primary bg-primary/10 rounded-full w-6 h-6 flex items-center justify-center flex-shrink-0">
+                    {idx + 1}
+                  </span>
+                  <p
+                    data-testid="peri-item-texto"
+                    className="text-xs text-slate-700 font-medium leading-relaxed flex-1"
+                  >
+                    {desc}
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2 pl-9">
+                  <ConceptoSelect
+                    value={item?.concepto}
+                    onChange={(v) =>
+                      item?.id &&
+                      updateInspeccionItem(item.id, {
+                        concepto: v,
+                        // La observación solo aplica a no conformidades — limpiar al cambiar
+                        ...(v !== "No_conforme" ? { observacion: undefined } : {}),
+                      })
+                    }
+                  />
+                  <Input
+                    key={`${item?.id}-${item?.concepto}`}
+                    aria-label={`Observación ítem ${idx + 1}`}
+                    className="rounded-lg h-9 text-xs font-medium flex-1 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+                    placeholder={
+                      item?.concepto === "No_conforme"
+                        ? "Describe la no conformidad"
+                        : "Solo aplica si es no conforme"
+                    }
+                    disabled={item?.concepto !== "No_conforme"}
+                    defaultValue={item?.observacion ?? ""}
+                    onBlur={(e) =>
+                      item?.id && updateInspeccionItem(item.id, { observacion: e.target.value })
+                    }
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </CollapsibleSection>
+    );
+  }
+
   const claseSelect =
     "rounded-lg border border-slate-200 h-7 text-xs font-medium px-1 bg-white w-full";
 
@@ -252,14 +489,48 @@ export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
       </button>
 
       <div>
-        <p className="text-xs font-medium text-primary">Grupo A — Prueba 3.A.1</p>
+        <p className="text-xs font-medium text-primary">Grupo A — Pruebas 3.A.1 y 3.A.2</p>
         <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">
-          Levantamiento Radiométrico
+          Levantamiento Radiométrico e Inspección Visual
         </h2>
         <p className="text-slate-500 font-medium text-sm mt-1">
-          Registra las mediciones de tasa de dosis alrededor de la sala.
+          Registra las mediciones de tasa de dosis alrededor de la sala y completa la inspección
+          visual del equipo e instalación.
         </p>
       </div>
+
+      {/* Imágenes y fotografías (plano 3.A.1 + equipo 3.A.2) */}
+      <Card className="border border-slate-200 shadow-none rounded-lg bg-white overflow-hidden">
+        <CardContent className="p-4 sm:p-5 space-y-5">
+          <StepHeader
+            step="Pruebas 3.A.1 y 3.A.2 — Imágenes"
+            title="Imágenes y fotografías"
+            icon={ImageIcon}
+          >
+            Captura el plano radiométrico de la sala y el equipo de rayos X. Las fotos de los
+            elementos de protección se cargan en su tabla más abajo.
+          </StepHeader>
+          <Tip>
+            Usa planos anteriores si están vigentes; lo ideal es solicitar el plano al cliente antes
+            de la visita. Puedes arrastrar una imagen sobre el recuadro o elegir un archivo, además
+            de tomar la foto.
+          </Tip>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <ImageSlot
+              label={SLOT_PLANO.label}
+              evidencia={getEvidencia(PRUEBA_LEVANTAMIENTO, SLOT_PLANO.slot)}
+              onCapture={(file) => captureImage(PRUEBA_LEVANTAMIENTO, SLOT_PLANO.slot, file)}
+              onRemove={() => removeImage(PRUEBA_LEVANTAMIENTO, SLOT_PLANO.slot)}
+            />
+            <ImageSlot
+              label={SLOT_EQUIPO.label}
+              evidencia={getEvidencia(PRUEBA_INSPECCION, SLOT_EQUIPO.slot)}
+              onCapture={(file) => captureImage(PRUEBA_INSPECCION, SLOT_EQUIPO.slot, file)}
+              onRemove={() => removeImage(PRUEBA_INSPECCION, SLOT_EQUIPO.slot)}
+            />
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Paso 1: Parámetros */}
       <Card className="border border-slate-200 shadow-none rounded-lg bg-white overflow-hidden">
@@ -644,6 +915,173 @@ export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
             onClick={addMedicion}
           >
             <Plus className="w-4 h-4 mr-2" /> Agregar punto de medición
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Paso 3: Inspección del equipo */}
+      <Card className="border border-slate-200 shadow-none rounded-lg bg-white overflow-hidden">
+        <CardContent className="p-4 sm:p-5 space-y-5">
+          <StepHeader step="Prueba 3.A.2 — Paso 3" title="Inspección visual del equipo" icon={Eye}>
+            Evalúa el estado físico y funcional del equipo de rayos X.
+          </StepHeader>
+          {listaInspeccion({
+            seccion: "equipo",
+            titulo: `Ítems de inspección del equipo (${ITEMS_INSPECCION_EQUIPO_PERI.length})`,
+            textos: ITEMS_INSPECCION_EQUIPO_PERI,
+          })}
+        </CardContent>
+      </Card>
+
+      {/* Paso 4: Condiciones de operación */}
+      <Card className="border border-slate-200 shadow-none rounded-lg bg-white overflow-hidden">
+        <CardContent className="p-4 sm:p-5 space-y-5">
+          <StepHeader step="Prueba 3.A.2 — Paso 4" title="Condiciones de operación" icon={Shield}>
+            Verifica las condiciones de seguridad y protección radiológica de la instalación.
+          </StepHeader>
+          {listaInspeccion({
+            seccion: "condiciones_operacion",
+            titulo: `Ítems de condiciones de operación (${ITEMS_CONDICIONES_OPERACION_PERI.length})`,
+            textos: ITEMS_CONDICIONES_OPERACION_PERI,
+          })}
+        </CardContent>
+      </Card>
+
+      {/* Paso 5: Elementos de protección */}
+      <Card className="border border-slate-200 shadow-none rounded-lg bg-white overflow-hidden">
+        <CardContent className="p-4 sm:p-5 space-y-5">
+          <StepHeader
+            step="Prueba 3.A.2 — Paso 5"
+            title="Elementos de protección radiológica"
+            icon={Shield}
+          >
+            Registra los elementos disponibles en la sala (chalecos, protectores de tiroides,
+            guantes plomados, etc.)
+          </StepHeader>
+
+          <div className="overflow-x-auto -mx-4 sm:-mx-5 px-4 sm:px-5">
+            <table className="w-full min-w-[760px] text-xs">
+              <thead>
+                <tr className="border-b border-slate-200">
+                  {[
+                    ["#", "w-8"],
+                    ["Elemento", "min-w-[200px]"],
+                    ["Cant.", "w-16"],
+                    ["Tipo", "w-24"],
+                    ["Concepto", "w-28"],
+                    ["Observaciones", "min-w-[160px]"],
+                    ["Foto", "w-16"],
+                    ["", "w-8"],
+                  ].map(([label, cls]) => (
+                    <th
+                      key={label || "acciones"}
+                      className={`text-xs font-medium text-slate-400 text-left py-2 px-1.5 ${cls}`}
+                    >
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {data.elementos.map((elem, idx) => (
+                  <tr
+                    key={elem.id}
+                    aria-label={`Elemento de protección ${idx + 1}`}
+                    className="border-b border-slate-100 hover:bg-slate-50/50"
+                  >
+                    <td className="py-1.5 px-1.5 font-medium text-primary">
+                      <span className="inline-flex items-center gap-1">
+                        {idx + 1}
+                        {elem.id && isSaved(elem.id) && (
+                          <Check className="w-3 h-3 text-emerald-500" />
+                        )}
+                      </span>
+                    </td>
+                    <td className="py-1.5 px-1.5">
+                      <ElementoProteccionCombo
+                        value={elem.descripcion ?? ""}
+                        onChange={(v) => elem.id && updateElemento(elem.id, { descripcion: v })}
+                      />
+                    </td>
+                    <td className="py-1.5 px-1.5">
+                      <Input
+                        aria-label={`Cantidad elemento ${idx + 1}`}
+                        type="number"
+                        className="rounded-lg h-7 text-xs font-medium border-slate-200 w-16"
+                        defaultValue={elem.cantidad ?? ""}
+                        onBlur={(e) =>
+                          elem.id &&
+                          updateElemento(elem.id, {
+                            cantidad: e.target.value ? parseInt(e.target.value, 10) : undefined,
+                          })
+                        }
+                      />
+                    </td>
+                    <td className="py-1.5 px-1.5">
+                      <select
+                        aria-label={`Tipo de paciente elemento ${idx + 1}`}
+                        className="rounded-lg font-bold text-xs h-9 px-2 border border-slate-200 bg-white text-slate-600 min-w-[110px]"
+                        defaultValue={elem.tipo_paciente ?? ""}
+                        onChange={(e) =>
+                          elem.id &&
+                          updateElemento(elem.id, { tipo_paciente: e.target.value || undefined })
+                        }
+                      >
+                        <option value="">Seleccionar</option>
+                        <option value="adulto">Adulto</option>
+                        <option value="pediatrico">Pediátrico</option>
+                      </select>
+                    </td>
+                    <td className="py-1.5 px-1.5">
+                      <ConceptoSelect
+                        value={elem.concepto}
+                        onChange={(v) => elem.id && updateElemento(elem.id, { concepto: v })}
+                      />
+                    </td>
+                    <td className="py-1.5 px-1.5">
+                      <Input
+                        aria-label={`Observaciones elemento ${idx + 1}`}
+                        className="rounded-lg h-7 text-xs font-medium border-slate-200"
+                        placeholder="Estado, grosor, etc."
+                        defaultValue={elem.observacion ?? ""}
+                        onBlur={(e) =>
+                          elem.id && updateElemento(elem.id, { observacion: e.target.value })
+                        }
+                      />
+                    </td>
+                    <td className="py-1.5 px-1.5">
+                      {elem.id && (
+                        <ElementoFotoCell
+                          evidencia={getEvidencia(PRUEBA_INSPECCION, `elemento_${elem.id}`)}
+                          onCapture={(file) =>
+                            captureImage(PRUEBA_INSPECCION, `elemento_${elem.id}`, file)
+                          }
+                          onRemove={() => removeImage(PRUEBA_INSPECCION, `elemento_${elem.id}`)}
+                        />
+                      )}
+                    </td>
+                    <td className="py-1.5 px-1.5">
+                      <button
+                        type="button"
+                        aria-label={`Eliminar elemento ${idx + 1}`}
+                        onClick={() => elem.id && removeElemento(elem.id)}
+                        className="text-red-300 hover:text-red-500 p-0.5"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <Button
+            variant="outline"
+            className="w-full rounded-lg border-dashed border-2 h-10 font-bold text-sm"
+            onClick={addElemento}
+          >
+            <Plus className="w-4 h-4 mr-2" /> Agregar elemento de protección
           </Button>
         </CardContent>
       </Card>

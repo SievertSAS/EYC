@@ -86,12 +86,12 @@ Manual checklist: CONVENCIONAL visit grupo-a unchanged (levantamiento W 160 stil
 
 Spec: Inspection order.
 
-- [ ] 2b.1 RED: seeding creates 6 `equipo` + 12 `condiciones_operacion` items from `ITEMS_INSPECCION_EQUIPO_PERI` / `ITEMS_CONDICIONES_OPERACION_PERI` with `item_numero = index + 1`, default `Conforme`; no duplicates on StrictMode or on second mount (unique compound index respected).
-- [ ] 2b.2 RED: render order equals template array order; editing an item persists through `updateAndSync("conv_inspeccion_items")`.
-- [ ] 2b.3 RED: protection elements add/edit/soft-delete with combo over `CATALOGO_ELEMENTOS_PROTECCION_PERI`.
-- [ ] 2b.4 RED: `ImageSlot` evidence save/remove in `conv_evidencias` for levantamiento.
-- [ ] 2b.5 GREEN: extend `peri-grupo-a-modulo.tsx` (use `agregarIgnorandoDuplicado`). Do not change map entries.
-- [ ] 2b.6 Gates G1-G8.
+- [x] 2b.1 RED: seeding creates 6 `equipo` + 12 `condiciones_operacion` items from `ITEMS_INSPECCION_EQUIPO_PERI` / `ITEMS_CONDICIONES_OPERACION_PERI` with `item_numero = index + 1`, default `Conforme`; no duplicates on StrictMode or on second mount (unique compound index respected).
+- [x] 2b.2 RED: render order equals template array order; editing an item persists through `updateAndSync("conv_inspeccion_items")`.
+- [x] 2b.3 RED: protection elements add/edit/soft-delete with combo over `CATALOGO_ELEMENTOS_PROTECCION_PERI`.
+- [x] 2b.4 RED: `ImageSlot` evidence save/remove in `conv_evidencias` for levantamiento.
+- [x] 2b.5 GREEN: extend `peri-grupo-a-modulo.tsx` (use `agregarIgnorandoDuplicado`). Do not change map entries.
+- [x] 2b.6 Gates G1-G8.
 
 Commits: (a) `feat(periapical): inspeccion 3.A.2 en PeriGrupoA`; (b) `feat(periapical): elementos de proteccion y evidencias`.
 Rollback: revert PR2b leaves 2a functional.

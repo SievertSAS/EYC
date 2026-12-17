@@ -140,3 +140,46 @@ Completed: 3b.1, 3b.2, 3b.3, 3b.4. Commits (3, matching the plan):
 - Manual is derived from the catalog (objetivo, instrumentacion, metodologia split into sentences as pasos, criterio); tips/alertas empty. Helpers `getManualPruebaPeri` / `getManualGrupoPeri` named distinctly from the CONV ones.
 - `grupos.ts` builds pruebas from the catalog `grupo`/`orden` (single source of truth).
 - Diff vs origin/main excluding openspec: 390 insertions (8 files) vs budget 800.
+
+## PR2 — RaySafe kinds + CONV 2.4–2.7 rewiring (DONE, size:exception accepted)
+
+Mode: Strict TDD (kind unit tests RED-first; rewiring guarded by the PR0 characterization net). Branch `feat/periapical-catalogo-pr2` (from origin/main def73ab). Chain: stacked-to-main. Not pushed.
+Completed: 2.1, 2.2, 2.3, 2.4, 2.5. Commits (9):
+1. `feat(pruebas): kinds raysafe disparos, tiempo y kv`
+2. `feat(pruebas): kinds chr y rendimiento`
+3. `refactor(convencional): config-pruebas con constantes y limites de 2.4-2.7`
+4. `refactor(convencional): 2.4 usa el kind tiempo`
+5. `refactor(convencional): 2.5 usa el kind kv`
+6. `refactor(convencional): 2.6 usa el kind chr`
+7. `refactor(convencional): 2.7 usa los kinds de rendimiento`
+8. `test(pruebas): cubrir orden de claves de distinta longitud en agrupar`
+9. `docs(sdd): registrar progreso de apply de periapical-catalogo PR2`
+
+### TDD Cycle Evidence (PR2)
+
+| Task | Layer | Safety net | RED | GREEN | Triangulate | Refactor |
+|------|-------|-----------|-----|-------|-------------|----------|
+| 2.1 disparos/tiempo/kv | Unit | pruebas/ 5 files green | modules missing (3 files failed) | 20 tests | tiempo: 5 % / 8.25 % two configs, evaluaExactitud false, grouping modes, boundary; kv: 66-68, 61-63, 67/70/73 vs 66/70/74 | shared core in `raysafe/exactitud.ts` |
+| 2.2 chr/rendimiento | Unit | pruebas/ green | modules missing (2 files failed) | 18 tests (2 expectation float fixes in the tests only) | chr 60/1.5, 1.4, 75/2.0, 70 vs 70.1, no min; linealidad 3.23 / 14.29 / prev<=0; CV 6.25 not 0.1 | n/a |
+| 2.3 config | Unit | convencional 256 | module missing | 4 tests (values, limits, identity) | frozen values + object identity of re-exports | evaluacion.ts imports + re-exports |
+| 2.4 -> tiempo | Characterization net | caracterizacion 79 + convencional 256 + parity 6 | n/a (PR0 net) | 79/79, 256/256, parity 6/6 | n/a | wrapper maps legacy field names |
+| 2.5 -> kv | Characterization net | same | n/a | 79/79, 256/256, parity 6/6 | n/a | removed unused `desvNominal` import |
+| 2.6 -> chr | Characterization net | same | n/a | 79/79, 256/256, parity 6/6 | n/a | n/a |
+| 2.7 -> rendimiento | Characterization net | same | n/a | 79/79, 256/256, parity 6/6 | n/a | `rendimiento27` = `rendimientoUgyMas(k, mas, d, (80/kv)**2)` |
+
+### Work Unit Evidence (PR2)
+
+| Evidence | Value |
+|---|---|
+| Focused tests | `npx vitest run src/lib/equipos/pruebas` -> 11 files / 87 tests; `convencional` 11 files / 256; characterization 79/79 after EACH of 2.4, 2.5, 2.6, 2.7 and unmodified |
+| Runtime harness | `CI=true` parity 6/6 (after each step and twice at the end); `npm run test:coverage` 138 files / 1694 tests, exit 0 (first run exit 1 from an unhandled Dexie `DatabaseClosedError` in `equipo-form-dialog.test.tsx`, unrelated and not reproduced on rerun); `npx next build` OK; tsc, eslint (touched files), format:check clean |
+| Rollback boundary | Each of commits 4-7 reverts independently (one evaluator each); commit 3 only moves constants; commits 1-2 are unreferenced new files |
+
+### Notes / deviations
+- `pruebas/raysafe/exactitud.ts` (new, not in the design table) holds the shared core of `tiempo` and `kv`; `tiempo.ts` re-exports `ConfigExactitud`, `ResultadoExactitudGrupo`, `veredictoGrupos` as in the design.
+- `repetibilidad([])` returns `undefined` (pending, per the shared-test-kinds spec) instead of zeros; the CONV wrapper maps it to `{0,0,0}` to keep 2.7 identical (hayRep guard).
+- `chrMinimaParaKv` is now a `const` built with `escalonInferior(CHR_MIN)` (still reads the table per call; same signature/values).
+- `CONFIG_CONV` also carries `levantamiento` {5, 0.5, W 160, 50} and a local `ConfigRendimientoConv` (groups + CV 5 / lin 10) because the rendimiento kind functions take plain parameters, not a config object.
+- PERIAPICAL `config-pruebas.ts` still declares its own `ConfigExactitudPeri/ConfigChrPeri/ConfigRendimientoPeri`: tasks.md/design do not ask to switch them in PR2, so it is left for PR4 (structurally identical to `ConfigExactitud`/`ConfigChr`; `ConfigRendimientoPeri` has no kind counterpart).
+- 2.1 "0.22 mean boundary" was exercised as a desviation boundary (limit equal passes, above fails).
+- Diff vs origin/main excluding openspec: 981 insertions / 172 deletions (14 files; ~590 insertions are tests/ config values). Over the 800 budget on insertions: `size:exception` accepted by the user.

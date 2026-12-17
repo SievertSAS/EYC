@@ -1,3 +1,4 @@
+import { db } from "@/lib/db";
 import type { ParametroConsola } from "@/lib/db/types";
 import { muestraParametro } from "@/lib/equipos/parametros-consola";
 import { promedio } from "../pruebas/estadistica";
@@ -5,6 +6,7 @@ import { evaluarInspeccion } from "../pruebas/inspeccion";
 import { evaluarContraBase, type ResultadoBase } from "../pruebas/kerma-base";
 import { evaluarLevantamiento } from "../pruebas/levantamiento";
 import { calcularChr, veredictoChr, type ResultadoChrGrupo } from "../pruebas/raysafe/chr";
+import { convertirKerma } from "../pruebas/raysafe/unidades";
 import { agrupar, principales } from "../pruebas/raysafe/disparos";
 import { calcularExactitudKv } from "../pruebas/raysafe/kv";
 import {
@@ -279,4 +281,63 @@ export function evaluarConceptoPruebaPeri(codigo: string, d: DatosEvalPeri): Ver
 /** ¿La prueba tiene criterio automático? Las nueve de PERIAPICAL sí. */
 export function tieneCriterioPeri(codigo: string): boolean {
   return codigo in EVALUADORES_PERI;
+}
+
+// ─── Carga (única función de PERIAPICAL que toca Dexie) ───
+
+/** Excluye filas soft-deleted. Aplica a TODA lectura (#51). */
+const vivo = (r: { deleted_at?: string | null }): boolean => !r.deleted_at;
+
+/**
+ * Carga las tablas compartidas (`conv_*`) y las `peri_*` de una visita. El
+ * kerma de los disparos se convierte a mGy con la unidad del setup RaySafe.
+ * Tablas vacías -> datos vacíos (pruebas pendientes), nunca error.
+ */
+export async function cargarTablasPeri(visitaId: string): Promise<DatosEvalPeri> {
+  const [
+    levantamientoSetup,
+    mediciones,
+    inspeccion,
+    elementos,
+    raysafeSetup,
+    raysafeCrudas,
+    colimacion,
+    procesamiento,
+    visita,
+  ] = await Promise.all([
+    db.conv_levantamiento_setup.where("visita_id").equals(visitaId).filter(vivo).first(),
+    db.conv_mediciones.where("visita_id").equals(visitaId).filter(vivo).toArray(),
+    db.conv_inspeccion_items.where("visita_id").equals(visitaId).filter(vivo).toArray(),
+    db.conv_elementos_proteccion.where("visita_id").equals(visitaId).filter(vivo).toArray(),
+    db.conv_raysafe_setup.where("visita_id").equals(visitaId).filter(vivo).first(),
+    db.conv_raysafe_mediciones.where("visita_id").equals(visitaId).filter(vivo).toArray(),
+    db.peri_colimacion.where("visita_id").equals(visitaId).filter(vivo).first(),
+    db.peri_procesamiento.where("visita_id").equals(visitaId).filter(vivo).first(),
+    db.visitas.get(visitaId),
+  ]);
+  const equipo = visita?.equipo_id ? await db.equipos.get(visita.equipo_id) : undefined;
+  const valoresBase = visita?.equipo_id
+    ? await db.peri_valores_base.where("equipo_id").equals(visita.equipo_id).filter(vivo).first()
+    : undefined;
+
+  const unidad = raysafeSetup?.unidad_kerma;
+  const raysafeMediciones = raysafeCrudas.map((m) =>
+    m.dosis_medida_mgy == null
+      ? m
+      : { ...m, dosis_medida_mgy: convertirKerma(m.dosis_medida_mgy, unidad) }
+  );
+
+  return {
+    levantamientoSetup,
+    mediciones,
+    inspeccion,
+    elementos,
+    raysafeSetup,
+    raysafeMediciones,
+    colimacion,
+    procesamiento,
+    valoresBase,
+    sistema_adquisicion: equipo?.sistema_adquisicion,
+    parametros_consola: equipo?.parametros_consola ?? null,
+  };
 }

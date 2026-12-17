@@ -62,6 +62,15 @@ describe("agrupar", () => {
     expect(r.map((g) => g.clave[0])).toEqual([9, 80, 100]);
   });
 
+  it("claves de distinta longitud con el mismo prefijo: la más corta va primero", () => {
+    const largo = d({ kv_nominal: 70, tiempo_nominal_s: 0.1 });
+    const corto = d({ kv_nominal: 70 });
+    const r = agrupar([largo, corto], (x) =>
+      x.tiempo_nominal_s == null ? [x.kv_nominal!] : [x.kv_nominal!, x.tiempo_nominal_s]
+    );
+    expect(r.map((g) => g.clave)).toEqual([[70], [70, 0.1]]);
+  });
+
   it("sin disparos -> sin grupos", () => {
     expect(agrupar([d({ kv_nominal: 1 })].slice(1), (x) => [x.kv_nominal!])).toEqual([]);
   });

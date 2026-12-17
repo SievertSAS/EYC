@@ -9,18 +9,18 @@ Keywords MUST/SHOULD/MAY per RFC 2119. Each requirement is tagged PR1 (logic) or
 ### Requirement: Module status dispatch via registry [PR1]
 
 `getModuleStatuses` MUST obtain per-group test status from the package hook
-`getEstadoPruebasPorGrupo(visitaId)` and MUST iterate the modules declared in `pkg.modulos`,
+`estadoPruebasPorModulo(visitaId)` and MUST iterate the modules declared in `pkg.modulos`,
 without hardcoded CONVENCIONAL group ids. The shared `info` and `pre-informe` module logic
 (including the `INFO_CAMPOS` CONVENCIONAL check) MUST remain as today. A package without the
 hook, or a tipo without a package, MUST get the legacy/generic behavior.
 
 #### Scenario: Package with hook
-- GIVEN a fake package with modulos `info`, `grupo-x` and a `getEstadoPruebasPorGrupo` hook
+- GIVEN a fake package with modulos `info`, `grupo-x` and an `estadoPruebasPorModulo` hook
 - WHEN `getModuleStatuses` runs for a visit of that tipo
 - THEN `grupo-x` status and percentage come from the hook result and no CONVENCIONAL branch is executed
 
 #### Scenario: Package without hook
-- GIVEN a registered package that omits `getEstadoPruebasPorGrupo`
+- GIVEN a registered package that omits `estadoPruebasPorModulo`
 - WHEN `getModuleStatuses` runs
 - THEN the legacy/generic status behavior is used and no error is thrown
 
@@ -118,7 +118,7 @@ survey, visual inspection, exposure time accuracy, kVp, HVL, air kerma, tube out
 congruent across tipos. This phase MUST NOT extract shared tests, but MUST NOT block it.
 
 #### Scenario: Fake package reuses CONVENCIONAL hooks
-- GIVEN a fake package of another tipo whose hooks reference the CONVENCIONAL `getEstadoPruebasPorGrupo` / `evaluarConceptoGeneral` implementations
+- GIVEN a fake package of another tipo whose hooks reference the CONVENCIONAL `estadoPruebasPorModulo` / `evaluarConceptoGeneral` implementations
 - WHEN dispatch tests run for the fake tipo
 - THEN it compiles under `tsc` strict and produces the same outputs as CONVENCIONAL for equal inputs
 
@@ -244,3 +244,47 @@ a rendered form. After this change, legacy visits of non-packaged types show "MÃ
 (fallback card) for the pre-informe module, as the pre-informe module is now registered only under
 CONVENCIONAL in the UI module map. This is an intentional behavior change per the spec design and
 was accepted at proposal time. No visits of non-packaged types are known to remain in production.
+
+<!-- Added by periapical-catalogo (archived 2026-12-17) -->
+
+### Requirement: Optional catalogoSecciones hook [PR4]
+
+`EquipmentPackage` MUST accept an optional `catalogoSecciones` hook returning the package's section
+catalog (generic `SeccionInfoCatalogo` shape, no CONVENCIONAL-only types). Core MUST treat absence
+as "use the legacy catalog". CONVENCIONAL MUST NOT be required to implement it and its behavior
+MUST be unchanged. PERIAPICAL implements it (see `periapical-evaluation`).
+
+#### Scenario: Package without hook
+- GIVEN a registered package that omits `catalogoSecciones`
+- WHEN a consumer asks for its catalog through the package
+- THEN the legacy catalog path is used and no error is thrown
+
+#### Scenario: Package with hook
+- GIVEN a fake package whose `catalogoSecciones` returns a known catalog
+- WHEN the hook is read
+- THEN that catalog is returned
+
+#### Scenario: CONVENCIONAL unchanged
+- GIVEN the CONVENCIONAL package
+- WHEN `registry.test.ts`, `registry-completitud.test.ts` and `module-completeness.test.ts` run unmodified
+- THEN all pass
+
+### Requirement: PERIAPICAL remains unregistered [PR4]
+
+`PERIAPICAL` MUST NOT be present in `PACKAGES`. `canCreateVisitFor("PERIAPICAL")` MUST stay false,
+`getPackagedEquipmentTypes()` MUST NOT include it, and the registry guard tests MUST pass without
+modification.
+
+#### Scenario: Visit creation blocked
+- GIVEN `PERIAPICAL_PACKAGE` exists as an exported object
+- WHEN `canCreateVisitFor("PERIAPICAL")` is evaluated
+- THEN it returns false
+
+#### Scenario: Selectors unchanged
+- GIVEN only CONVENCIONAL is registered
+- WHEN the equipment form, Plantillas page and Equipos filter derive options
+- THEN PERIAPICAL is absent from all three
+
+### Note: hook naming
+
+The module-status hook is `estadoPruebasPorModulo(visitaId)` (`src/lib/equipos/types.ts`); `getEstadoPruebasPorGrupo` / `getEstadoPruebasPorGrupoPeri` are only the per-package helpers behind it (corrected by periapical-catalogo).

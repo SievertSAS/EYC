@@ -26,6 +26,12 @@ import {
   type UnidadKerma,
 } from "@/lib/equipos/convencional/unidades-raysafe";
 import { promedio, desviacion, cvPct, desvNominal } from "@/lib/equipos/convencional/estadistica";
+import {
+  CHR_MIN,
+  GRUPOS_LINEALIDAD_27,
+  GRUPOS_TIEMPO_KV_CHR,
+  chrMinimaParaKv,
+} from "@/lib/equipos/convencional/config-pruebas";
 import { conceptoEfectivo, estadoPorGrupo } from "@/lib/equipos/pruebas/concepto";
 import { evaluarInspeccion } from "@/lib/equipos/pruebas/inspeccion";
 import { evaluarLevantamiento } from "@/lib/equipos/pruebas/levantamiento";
@@ -48,35 +54,7 @@ import type { Concepto, EstadoGrupo } from "@/lib/equipos/pruebas/tipos";
 
 export type { Concepto };
 
-/** CHR mínima (mm Al) por kV — tabla de referencia TECDOC (fuente única). */
-export const CHR_MIN: Record<number, number> = {
-  60: 1.8,
-  70: 2.1,
-  80: 2.3,
-  90: 2.5,
-  100: 2.7,
-  110: 3.0,
-  120: 3.2,
-  130: 3.5,
-};
-
-/**
- * CHR mínima aplicable a un kV nominal de campo (ej. 81, 99), que rara vez
- * calza exacto con un escalón de la tabla. Toma el escalón más alto que no
- * supere el kV dado (igual que el VLOOKUP aproximado de la plantilla de
- * referencia); undefined si el kV está por debajo del escalón más bajo.
- */
-export function chrMinimaParaKv(kv: number): number | undefined {
-  const escalones = Object.keys(CHR_MIN)
-    .map(Number)
-    .sort((a, b) => a - b);
-  let resultado: number | undefined;
-  for (const escalon of escalones) {
-    if (escalon > kv) break;
-    resultado = CHR_MIN[escalon];
-  }
-  return resultado;
-}
+export { CHR_MIN, GRUPOS_TIEMPO_KV_CHR, GRUPOS_LINEALIDAD_27, chrMinimaParaKv };
 
 /** Subconjunto de tablas conv_* que necesitan los evaluadores (sin fotos). */
 export interface DatosEvalConv {
@@ -241,14 +219,6 @@ function evaluar23(d: DatosEvalConv): Concepto | undefined {
     esfera === "Centro" || esfera === "Primer circulo" || esfera === "Segundo circulo";
   return colimConf && perpConf ? "Conforme" : "No_conforme";
 }
-
-/**
- * Grupos 1, 2, 6: los tres tiempos/kV/CHR nominales distintos que alimentan
- * las pruebas 2.4, 2.5 y 2.6 (ver protocolo TECDOC). Fuente única — antes
- * `evaluar26` no filtraba por grupo mientras `render26` sí, lo que podía
- * divergir si algún día se capturara CHR en otro grupo.
- */
-export const GRUPOS_TIEMPO_KV_CHR = new Set([1, 2, 6]);
 
 /**
  * Motivo del "No aplica" de la exactitud del tiempo (#190): sin tiempo nominal
@@ -424,13 +394,6 @@ function evaluar26(d: DatosEvalConv): Concepto | undefined {
   if (evaluables.length === 0) return undefined;
   return evaluables.some((r) => !r.conforme) ? "No_conforme" : "Conforme";
 }
-
-/**
- * Grupos de disparos principales que alimentan la 2.7 (ver protocolo TECDOC):
- * variación de mAs a ~80kV para linealidad; el grupo 3 además sirve de
- * repetibilidad (3 tomas en idénticas condiciones).
- */
-export const GRUPOS_LINEALIDAD_27 = new Set([2, 3, 4, 5]);
 
 /**
  * Rendimiento normalizado a 100cm y 80kVp (ver retroalimentación física):

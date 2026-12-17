@@ -103,14 +103,14 @@ Manual checklist: CONVENCIONAL grupo-a 2.2 items unchanged and still default Con
 
 Spec: RaySafe capture 3.A.4-3.A.8 (Cross-block numbering; Parser import renumbering).
 
-- [ ] 3a.1 RED: `periapical/captura-raysafe.test.ts`. `siguienteToma` = max + 1 over all rows including soft-deleted (block 1 has 1-3 -> 4; deleted 9 -> 10; empty -> 1). `filasImportadas`: existing 1-5 plus 3 imported rows -> 6-8, `tipo_medicion "principal"`, chosen `grupo_numero`, field mapping `kv->kv_medido`, `dosis_mgy->dosis_medida_mgy`, `tiempo_s->tiempo_medido_s`, `chr_mmal->chr_medido_mmal`. `tecnicaLineaBase`: kv/mAs/distance from block 3 shots at clinical kVp; mA/time only when all shots agree.
-- [ ] 3a.2 GREEN: create `src/lib/equipos/periapical/captura-raysafe.ts` (pure, no Dexie). Arch guard green.
-- [ ] 3a.3 RED: `peri-grupo-b-modulo.test.tsx`: setup seed `id = visitaId` with `unidad_kerma`; default seed 3 blocks x 3 shots (tomas 1-9); StrictMode no duplicates.
-- [ ] 3a.4 RED: add shot in block 2 after block 1 holds 1-3 gets toma 4; "Add kVp series" appends 3 shots via `siguienteToma`; block nominal edit fans out to that block's shots.
-- [ ] 3a.5 RED: file import (mock `parseRaysafeFile` from `raysafe-archivo`) renumbers 6-8; lock ref prevents a double import; parse failure logged via `logger`, no bare catch.
-- [ ] 3a.6 RED: live results use `calcularTiempoPeri`, `calcularKvPeri`, `calcularChrPeri`, `calcularKermaBasePeri`, `calcularRendimientoPeri` over `cargarTablasPeri(visitaId)`; editing a shot updates the displayed concepto.
-- [ ] 3a.7 GREEN: create `peri-grupo-b-modulo.tsx` (no baseline panel yet). Add `grupo-b` entries for both tipos in `modulos-por-tipo.ts`; extend guard test (additive).
-- [ ] 3a.8 Gates G1-G8.
+- [x] 3a.1 RED: `periapical/captura-raysafe.test.ts`. `siguienteToma` = max + 1 over all rows including soft-deleted (block 1 has 1-3 -> 4; deleted 9 -> 10; empty -> 1). `filasImportadas`: existing 1-5 plus 3 imported rows -> 6-8, `tipo_medicion "principal"`, chosen `grupo_numero`, field mapping `kv->kv_medido`, `dosis_mgy->dosis_medida_mgy`, `tiempo_s->tiempo_medido_s`, `chr_mmal->chr_medido_mmal`. `tecnicaLineaBase`: kv/mAs/distance from block 3 shots at clinical kVp; mA/time only when all shots agree.
+- [x] 3a.2 GREEN: create `src/lib/equipos/periapical/captura-raysafe.ts` (pure, no Dexie). Arch guard green.
+- [x] 3a.3 RED: `peri-grupo-b-modulo.test.tsx`: setup seed `id = visitaId` with `unidad_kerma`; default seed 3 blocks x 3 shots (tomas 1-9); StrictMode no duplicates.
+- [x] 3a.4 RED: add shot in block 2 after block 1 holds 1-3 gets toma 4; "Add kVp series" appends 3 shots via `siguienteToma`; block nominal edit fans out to that block's shots.
+- [x] 3a.5 RED: file import (mock `parseRaysafeFile` from `raysafe-archivo`) renumbers 6-8; lock ref prevents a double import; parse failure logged via `logger`, no bare catch.
+- [x] 3a.6 RED: live results use `calcularTiempoPeri`, `calcularKvPeri`, `calcularChrPeri`, `calcularKermaBasePeri`, `calcularRendimientoPeri` over `cargarTablasPeri(visitaId)`; editing a shot updates the displayed concepto.
+- [x] 3a.7 GREEN: create `peri-grupo-b-modulo.tsx` (no baseline panel yet). Add `grupo-b` entries for both tipos in `modulos-por-tipo.ts`; extend guard test (additive).
+- [x] 3a.8 Gates G1-G8.
 
 Commits: (a) `feat(periapical): helpers puros de captura RaySafe`; (b) `feat(periapical): PeriGrupoB tomas e importacion`; (c) `feat(periapical): resultados en vivo 3.A.4-3.A.8`; (d) `feat(visita-modulos): entrada grupo-b para PERIAPICAL`.
 Rollback: revert PR3a removes grupo-b entry and module; 1 and 2 unaffected.

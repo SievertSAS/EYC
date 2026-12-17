@@ -26,6 +26,12 @@ import {
   type UnidadKerma,
 } from "@/lib/equipos/convencional/unidades-raysafe";
 import { promedio, desviacion, cvPct } from "@/lib/equipos/convencional/estadistica";
+import { agrupar, principales } from "@/lib/equipos/pruebas/raysafe/disparos";
+import {
+  linealidadConsecutiva,
+  rendimientoUgyMas,
+  repetibilidad,
+} from "@/lib/equipos/pruebas/raysafe/rendimiento";
 import { calcularChr, veredictoChr } from "@/lib/equipos/pruebas/raysafe/chr";
 import { calcularExactitudKv } from "@/lib/equipos/pruebas/raysafe/kv";
 import { calcularExactitudTiempo, veredictoGrupos } from "@/lib/equipos/pruebas/raysafe/tiempo";
@@ -350,7 +356,7 @@ export function rendimiento27(
   distanciaCm: number,
   kvNominal: number
 ): number {
-  return (kermaPromMgy / masNominal) * (distanciaCm / 100) ** 2 * 1000 * (80 / kvNominal) ** 2;
+  return rendimientoUgyMas(kermaPromMgy, masNominal, distanciaCm, (80 / kvNominal) ** 2);
 }
 
 export interface Resultado27Linealidad {
@@ -385,38 +391,29 @@ export function calcularResultado27(
   distanciaCm: number,
   unidadKerma: UnidadKerma | undefined
 ): Resultado27 {
+  const cfg = CONFIG_CONV.rendimiento;
   const kerma = (m: { dosis_medida_mgy?: number }) =>
     convertirKerma(m.dosis_medida_mgy!, unidadKerma);
-  const principales = mediciones.filter(
-    (m) => m.tipo_medicion === "principal" && m.dosis_medida_mgy != null
-  );
+  const conDosis = principales(mediciones, null).filter((m) => m.dosis_medida_mgy != null);
 
-  const repShots = principales
-    .filter((m) => m.grupo_numero === 3)
+  const repShots = conDosis
+    .filter((m) => cfg.gruposRepetibilidad.has(m.grupo_numero ?? -1))
     .sort((a, b) => a.toma_numero - b.toma_numero);
   const kermasRep = repShots.map(kerma);
   const hayRep = kermasRep.length > 0;
-  const promRep = hayRep ? promedio(kermasRep) : 0;
-  const stdRep = hayRep ? desviacion(kermasRep) : 0;
-  const cvRep = hayRep ? cvPct(kermasRep) : 0;
+  const rep = repetibilidad(kermasRep) ?? { prom: 0, std: 0, cv: 0 };
+  const { prom: promRep, std: stdRep, cv: cvRep } = rep;
 
-  const gruposLin = new Map<number, ConvRaysafeMedicion[]>();
-  for (const m of principales) {
-    if (
-      m.grupo_numero == null ||
-      !GRUPOS_LINEALIDAD_27.has(m.grupo_numero) ||
-      m.mas_nominal == null ||
-      m.kv_nominal == null
-    )
-      continue;
-    if (!gruposLin.has(m.grupo_numero)) gruposLin.set(m.grupo_numero, []);
-    gruposLin.get(m.grupo_numero)!.push(m);
-  }
-  const entradasLin = [...gruposLin.entries()].sort(([a], [b]) => a - b);
+  const entradasLin = agrupar(conDosis, (m) =>
+    m.grupo_numero == null ||
+    !cfg.gruposLinealidad.has(m.grupo_numero) ||
+    m.mas_nominal == null ||
+    m.kv_nominal == null
+      ? undefined
+      : [m.grupo_numero]
+  );
 
-  let linMax = 0;
-  let prevRend: number | null = null;
-  const linealidad: Resultado27Linealidad[] = entradasLin.map(([grupoNumero, ms]) => {
+  const filas = entradasLin.map(({ clave: [grupoNumero], disparos: ms }) => {
     const kermaProm = promedio(ms.map(kerma));
     const rendimiento = rendimiento27(
       kermaProm,
@@ -424,21 +421,20 @@ export function calcularResultado27(
       distanciaCm,
       ms[0].kv_nominal!
     );
-    const linealidadPct =
-      prevRend != null && prevRend > 0
-        ? (Math.abs(rendimiento - prevRend) / (rendimiento + prevRend)) * 100
-        : null;
-    if (linealidadPct != null && linealidadPct > linMax) linMax = linealidadPct;
-    prevRend = rendimiento;
-    return { grupoNumero, masNominal: ms[0].mas_nominal!, kermaProm, rendimiento, linealidadPct };
+    return { grupoNumero, masNominal: ms[0].mas_nominal!, kermaProm, rendimiento };
   });
+  const { porPaso, maxPct: linMax } = linealidadConsecutiva(filas.map((f) => f.rendimiento));
+  const linealidad: Resultado27Linealidad[] = filas.map((f, i) => ({
+    ...f,
+    linealidadPct: porPaso[i],
+  }));
 
   return {
     linealidad,
     linealidadMaxPct: linMax,
-    conformeLin: linealidad.length <= 1 || linMax <= 10,
+    conformeLin: linealidad.length <= 1 || linMax <= cfg.maxLinPct,
     repetibilidad: { kermasRep, promRep, stdRep, cvRep },
-    conformeRep: !hayRep || cvRep <= 5,
+    conformeRep: !hayRep || cvRep <= cfg.maxCvPct,
   };
 }
 

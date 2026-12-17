@@ -5,6 +5,7 @@ import { generarInformeConvencional } from "./informe";
 import { estadoPruebasPorModulo } from "./estado-modulos";
 import { evaluarConceptoGeneral } from "./concepto-general";
 import { plantillaBase } from "./plantilla-base";
+import { CATALOGO_SECCIONES } from "./informe-secciones";
 
 export const CONVENCIONAL_PACKAGE: EquipmentPackage = {
   tipo_equipo: "CONVENCIONAL",
@@ -16,4 +17,5 @@ export const CONVENCIONAL_PACKAGE: EquipmentPackage = {
   estadoPruebasPorModulo,
   evaluarConceptoGeneral,
   plantillaBase,
+  catalogoSecciones: () => CATALOGO_SECCIONES,
 };

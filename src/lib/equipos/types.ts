@@ -6,6 +6,7 @@
 import type { TipoEquipo } from "@/lib/db/types";
 import type { GrupoPruebaDefinition } from "./grupo-types";
 import type { PlantillaBase } from "@/lib/plantillas/textos-base";
+import type { SeccionInfoCatalogo } from "./catalogo-types";
 
 /** Progreso de las pruebas de un módulo: cuántas hay y cuántas siguen sin concepto. */
 export interface EstadoPruebasModulo {
@@ -57,4 +58,6 @@ export interface EquipmentPackage {
   evaluarConceptoGeneral?: (visitaId: string) => Promise<ConceptoGeneral>;
   /** Textos v0 de la plantilla. Sin hook → plantilla genérica del catálogo seed. */
   plantillaBase?: () => PlantillaBase;
+  /** Catálogo de secciones del informe. Sin hook → catálogo legacy (CONVENCIONAL). */
+  catalogoSecciones?: () => readonly SeccionInfoCatalogo[];
 }

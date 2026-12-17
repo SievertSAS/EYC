@@ -5,17 +5,8 @@
 //  Se muestra en un drawer lateral desde cada grupo.
 // ============================================================
 
-export interface ManualPrueba {
-  codigo: string;
-  nombre: string;
-  grupo: string;
-  objetivo: string;
-  instrumentacion: string[];
-  pasos: string[];
-  criterios: { descripcion: string; limite: string }[];
-  tips: string[];
-  alertas: string[];
-}
+export type { ManualPrueba } from "../catalogo-types";
+import type { ManualPrueba } from "../catalogo-types";
 
 export const MANUAL_CONVENCIONAL: ManualPrueba[] = [
   // ─── GRUPO A ───

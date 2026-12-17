@@ -240,14 +240,27 @@ export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
     }
   }
 
-  async function updateMedicion(id: string, fields: Partial<PeriMedicionRadiometrica>) {
-    const actual = await db.conv_mediciones.get(id);
-    if (!actual) return;
-    const calc = calcularCamposPunto(
-      { ...actual, ...fields },
-      { w: wUsado, corrienteMa: corrientePrueba, semanas: semanasLaborales }
-    );
-    await updateAndSync("conv_mediciones", id, { ...fields, ...calc });
+  // Las escrituras de puntos se encolan: cada una lee la fila recién cuando
+  // terminó la anterior. Sin esto, dos ediciones seguidas del mismo punto
+  // (área y lectura) leían la misma fila vieja y la segunda pisaba a la
+  // primera (dosis guardada con concepto vacío hasta el próximo recálculo).
+  const colaPuntos = useRef<Promise<unknown>>(Promise.resolve());
+  function encolarPunto(tarea: () => Promise<void>): Promise<void> {
+    const siguiente = colaPuntos.current.then(tarea, tarea);
+    colaPuntos.current = siguiente.catch(() => undefined);
+    return siguiente;
+  }
+
+  function updateMedicion(id: string, fields: Partial<PeriMedicionRadiometrica>) {
+    return encolarPunto(async () => {
+      const actual = await db.conv_mediciones.get(id);
+      if (!actual) return;
+      const calc = calcularCamposPunto(
+        { ...actual, ...fields },
+        { w: wUsado, corrienteMa: corrientePrueba, semanas: semanasLaborales }
+      );
+      await updateAndSync("conv_mediciones", id, { ...fields, ...calc });
+    });
   }
 
   function guardarMedicion(id: string | undefined, fields: Partial<PeriMedicionRadiometrica>) {
@@ -360,17 +373,17 @@ export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
   useEffect(() => {
     if (!setup) return;
     for (const m of data?.mediciones ?? []) {
-      if (!m.id) continue;
-      const calc = calcularCamposPunto(m, {
-        w: wUsado,
-        corrienteMa: corrientePrueba,
-        semanas: semanasLaborales,
-      });
-      if (difiere(m, calc)) {
-        updateAndSync("conv_mediciones", m.id, { ...calc }).catch(
-          falloEscritura("recalcular el punto de medición")
-        );
-      }
+      const id = m.id;
+      if (!id) continue;
+      const ctx = { w: wUsado, corrienteMa: corrientePrueba, semanas: semanasLaborales };
+      if (!difiere(m, calcularCamposPunto(m, ctx))) continue;
+      // Se recalcula sobre la fila actual (no la del render) dentro de la cola.
+      encolarPunto(async () => {
+        const actual = await db.conv_mediciones.get(id);
+        if (!actual) return;
+        const calc = calcularCamposPunto(actual, ctx);
+        if (difiere(actual, calc)) await updateAndSync("conv_mediciones", id, { ...calc });
+      }).catch(falloEscritura("recalcular el punto de medición"));
     }
   }, [setup, data?.mediciones, wUsado, corrientePrueba, semanasLaborales]);
 

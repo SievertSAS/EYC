@@ -25,7 +25,23 @@ import {
   dapNoAplica,
   type UnidadKerma,
 } from "@/lib/equipos/convencional/unidades-raysafe";
-import { promedio, desviacion, cvPct, desvNominal } from "@/lib/equipos/convencional/estadistica";
+import { promedio, desviacion, cvPct } from "@/lib/equipos/convencional/estadistica";
+import { agrupar, principales } from "@/lib/equipos/pruebas/raysafe/disparos";
+import {
+  linealidadConsecutiva,
+  rendimientoUgyMas,
+  repetibilidad,
+} from "@/lib/equipos/pruebas/raysafe/rendimiento";
+import { calcularChr, veredictoChr } from "@/lib/equipos/pruebas/raysafe/chr";
+import { calcularExactitudKv } from "@/lib/equipos/pruebas/raysafe/kv";
+import { calcularExactitudTiempo, veredictoGrupos } from "@/lib/equipos/pruebas/raysafe/tiempo";
+import {
+  CHR_MIN,
+  GRUPOS_LINEALIDAD_27,
+  GRUPOS_TIEMPO_KV_CHR,
+  CONFIG_CONV,
+  chrMinimaParaKv,
+} from "@/lib/equipos/convencional/config-pruebas";
 import { conceptoEfectivo, estadoPorGrupo } from "@/lib/equipos/pruebas/concepto";
 import { evaluarInspeccion } from "@/lib/equipos/pruebas/inspeccion";
 import { evaluarLevantamiento } from "@/lib/equipos/pruebas/levantamiento";
@@ -48,35 +64,7 @@ import type { Concepto, EstadoGrupo } from "@/lib/equipos/pruebas/tipos";
 
 export type { Concepto };
 
-/** CHR mínima (mm Al) por kV — tabla de referencia TECDOC (fuente única). */
-export const CHR_MIN: Record<number, number> = {
-  60: 1.8,
-  70: 2.1,
-  80: 2.3,
-  90: 2.5,
-  100: 2.7,
-  110: 3.0,
-  120: 3.2,
-  130: 3.5,
-};
-
-/**
- * CHR mínima aplicable a un kV nominal de campo (ej. 81, 99), que rara vez
- * calza exacto con un escalón de la tabla. Toma el escalón más alto que no
- * supere el kV dado (igual que el VLOOKUP aproximado de la plantilla de
- * referencia); undefined si el kV está por debajo del escalón más bajo.
- */
-export function chrMinimaParaKv(kv: number): number | undefined {
-  const escalones = Object.keys(CHR_MIN)
-    .map(Number)
-    .sort((a, b) => a - b);
-  let resultado: number | undefined;
-  for (const escalon of escalones) {
-    if (escalon > kv) break;
-    resultado = CHR_MIN[escalon];
-  }
-  return resultado;
-}
+export { CHR_MIN, GRUPOS_TIEMPO_KV_CHR, GRUPOS_LINEALIDAD_27, chrMinimaParaKv };
 
 /** Subconjunto de tablas conv_* que necesitan los evaluadores (sin fotos). */
 export interface DatosEvalConv {
@@ -243,14 +231,6 @@ function evaluar23(d: DatosEvalConv): Concepto | undefined {
 }
 
 /**
- * Grupos 1, 2, 6: los tres tiempos/kV/CHR nominales distintos que alimentan
- * las pruebas 2.4, 2.5 y 2.6 (ver protocolo TECDOC). Fuente única — antes
- * `evaluar26` no filtraba por grupo mientras `render26` sí, lo que podía
- * divergir si algún día se capturara CHR en otro grupo.
- */
-export const GRUPOS_TIEMPO_KV_CHR = new Set([1, 2, 6]);
-
-/**
  * Motivo del "No aplica" de la exactitud del tiempo (#190): sin tiempo nominal
  * en la consola no hay valor seleccionado con el cual comparar el medido.
  */
@@ -292,45 +272,26 @@ export function calcularResultado24(
   mediciones: ConvRaysafeMedicion[],
   parametrosConsola?: readonly ParametroConsola[] | null
 ): Resultado24Grupo[] {
-  const evaluaExactitud = exactitudTiempoAplica(parametrosConsola);
-  const principales = mediciones.filter(
-    (m) => m.tipo_medicion === "principal" && GRUPOS_TIEMPO_KV_CHR.has(m.grupo_numero ?? -1)
-  );
-  const grupos = new Map<number, ConvRaysafeMedicion[]>();
-  for (const m of principales) {
-    if (m.tiempo_nominal_s == null || m.tiempo_medido_s == null) continue;
-    if (!grupos.has(m.tiempo_nominal_s)) grupos.set(m.tiempo_nominal_s, []);
-    grupos.get(m.tiempo_nominal_s)!.push(m);
-  }
-  return [...grupos.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([nom, ms]) => {
-      const medidos = ms.map((m) => m.tiempo_medido_s!);
-      const tiempoProm = promedio(medidos);
-      const desvPct = desvNominal(medidos, nom);
-      const std = desviacion(medidos);
-      const cv = tiempoProm > 0 ? (std / tiempoProm) * 100 : 0;
-      const conformeExactitud = evaluaExactitud ? desvPct <= 10 : null;
-      const conformeRepetibilidad = cv <= 10;
-      return {
-        grupoNumero: ms[0].grupo_numero!,
-        tiempoNominal: nom,
-        tiempoProm,
-        desvPct,
-        std,
-        cvPct: cv,
-        conformeExactitud,
-        conformeRepetibilidad,
-        conforme: conformeRepetibilidad && (conformeExactitud ?? true),
-      };
-    });
+  return calcularExactitudTiempo(
+    mediciones,
+    CONFIG_CONV.tiempo,
+    exactitudTiempoAplica(parametrosConsola)
+  ).map((r) => ({
+    grupoNumero: r.grupoNumero,
+    tiempoNominal: r.nominal,
+    tiempoProm: r.prom,
+    desvPct: r.desvPct,
+    std: r.std,
+    cvPct: r.cvPct,
+    conformeExactitud: r.conformeExactitud,
+    conformeRepetibilidad: r.conformeRepetibilidad,
+    conforme: r.conforme,
+  }));
 }
 
 /** 2.4 — Exactitud/repetibilidad del tiempo (desv ≤10%, CV ≤10%). */
 function evaluar24(d: DatosEvalConv): Concepto | undefined {
-  const resultados = calcularResultado24(d.raysafeMediciones, d.parametros_consola);
-  if (resultados.length === 0) return undefined;
-  return resultados.some((r) => !r.conforme) ? "No_conforme" : "Conforme";
+  return veredictoGrupos(calcularResultado24(d.raysafeMediciones, d.parametros_consola));
 }
 
 export interface Resultado25Grupo {
@@ -345,40 +306,20 @@ export interface Resultado25Grupo {
 
 /** 2.5 — Exactitud/repetibilidad del kV, por grupo (desv ≤10%, CV ≤5%). */
 export function calcularResultado25(mediciones: ConvRaysafeMedicion[]): Resultado25Grupo[] {
-  const principales = mediciones.filter(
-    (m) => m.tipo_medicion === "principal" && GRUPOS_TIEMPO_KV_CHR.has(m.grupo_numero ?? -1)
-  );
-  const grupos = new Map<number, ConvRaysafeMedicion[]>();
-  for (const m of principales) {
-    if (m.kv_nominal == null || m.kv_medido == null) continue;
-    if (!grupos.has(m.kv_nominal)) grupos.set(m.kv_nominal, []);
-    grupos.get(m.kv_nominal)!.push(m);
-  }
-  return [...grupos.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([nom, ms]) => {
-      const medidos = ms.map((m) => m.kv_medido!);
-      const kvProm = promedio(medidos);
-      const desvPct = desvNominal(medidos, nom);
-      const std = desviacion(medidos);
-      const cv = kvProm > 0 ? (std / kvProm) * 100 : 0;
-      return {
-        grupoNumero: ms[0].grupo_numero!,
-        kvNominal: nom,
-        kvProm,
-        desvPct,
-        std,
-        cvPct: cv,
-        conforme: desvPct <= 10 && cv <= 5,
-      };
-    });
+  return calcularExactitudKv(mediciones, CONFIG_CONV.kv).map((r) => ({
+    grupoNumero: r.grupoNumero,
+    kvNominal: r.nominal,
+    kvProm: r.prom,
+    desvPct: r.desvPct,
+    std: r.std,
+    cvPct: r.cvPct,
+    conforme: r.conforme,
+  }));
 }
 
 /** 2.5 — Exactitud/repetibilidad del kV (desv ≤10%, CV ≤5%). */
 function evaluar25(d: DatosEvalConv): Concepto | undefined {
-  const resultados = calcularResultado25(d.raysafeMediciones);
-  if (resultados.length === 0) return undefined;
-  return resultados.some((r) => !r.conforme) ? "No_conforme" : "Conforme";
+  return veredictoGrupos(calcularResultado25(d.raysafeMediciones));
 }
 
 export interface Resultado26Grupo {
@@ -391,46 +332,15 @@ export interface Resultado26Grupo {
 
 /** 2.6 — CHR promedio por grupo vs. mínimo de referencia según kV. */
 export function calcularResultado26(mediciones: ConvRaysafeMedicion[]): Resultado26Grupo[] {
-  const principales = mediciones.filter(
-    (m) => m.tipo_medicion === "principal" && GRUPOS_TIEMPO_KV_CHR.has(m.grupo_numero ?? -1)
-  );
-  const grupos = new Map<number, ConvRaysafeMedicion[]>();
-  for (const m of principales) {
-    if (m.kv_nominal == null || m.chr_medido_mmal == null) continue;
-    if (!grupos.has(m.kv_nominal)) grupos.set(m.kv_nominal, []);
-    grupos.get(m.kv_nominal)!.push(m);
-  }
-  return [...grupos.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([kv, ms]) => {
-      const chrProm = promedio(ms.map((m) => m.chr_medido_mmal!));
-      const chrMin = chrMinimaParaKv(kv);
-      return {
-        grupoNumero: ms[0].grupo_numero!,
-        kvNominal: kv,
-        chrProm,
-        chrMin,
-        conforme: chrMin != null && chrProm >= chrMin,
-      };
-    });
+  return calcularChr(mediciones, CONFIG_CONV.chr);
 }
 
 /** 2.6 — Capa hemirreductora (CHR promedio ≥ mínimo por kV). */
 function evaluar26(d: DatosEvalConv): Concepto | undefined {
-  const resultados = calcularResultado26(d.raysafeMediciones);
   // Un grupo sin escalón de referencia (kV fuera de rango) no cuenta para el
-  // veredicto — ni a favor ni en contra, igual que antes de este refactor.
-  const evaluables = resultados.filter((r) => r.chrMin != null);
-  if (evaluables.length === 0) return undefined;
-  return evaluables.some((r) => !r.conforme) ? "No_conforme" : "Conforme";
+  // veredicto — ni a favor ni en contra (lo resuelve `veredictoChr`).
+  return veredictoChr(calcularResultado26(d.raysafeMediciones));
 }
-
-/**
- * Grupos de disparos principales que alimentan la 2.7 (ver protocolo TECDOC):
- * variación de mAs a ~80kV para linealidad; el grupo 3 además sirve de
- * repetibilidad (3 tomas en idénticas condiciones).
- */
-export const GRUPOS_LINEALIDAD_27 = new Set([2, 3, 4, 5]);
 
 /**
  * Rendimiento normalizado a 100cm y 80kVp (ver retroalimentación física):
@@ -446,7 +356,7 @@ export function rendimiento27(
   distanciaCm: number,
   kvNominal: number
 ): number {
-  return (kermaPromMgy / masNominal) * (distanciaCm / 100) ** 2 * 1000 * (80 / kvNominal) ** 2;
+  return rendimientoUgyMas(kermaPromMgy, masNominal, distanciaCm, (80 / kvNominal) ** 2);
 }
 
 export interface Resultado27Linealidad {
@@ -481,38 +391,29 @@ export function calcularResultado27(
   distanciaCm: number,
   unidadKerma: UnidadKerma | undefined
 ): Resultado27 {
+  const cfg = CONFIG_CONV.rendimiento;
   const kerma = (m: { dosis_medida_mgy?: number }) =>
     convertirKerma(m.dosis_medida_mgy!, unidadKerma);
-  const principales = mediciones.filter(
-    (m) => m.tipo_medicion === "principal" && m.dosis_medida_mgy != null
-  );
+  const conDosis = principales(mediciones, null).filter((m) => m.dosis_medida_mgy != null);
 
-  const repShots = principales
-    .filter((m) => m.grupo_numero === 3)
+  const repShots = conDosis
+    .filter((m) => cfg.gruposRepetibilidad.has(m.grupo_numero ?? -1))
     .sort((a, b) => a.toma_numero - b.toma_numero);
   const kermasRep = repShots.map(kerma);
   const hayRep = kermasRep.length > 0;
-  const promRep = hayRep ? promedio(kermasRep) : 0;
-  const stdRep = hayRep ? desviacion(kermasRep) : 0;
-  const cvRep = hayRep ? cvPct(kermasRep) : 0;
+  const rep = repetibilidad(kermasRep) ?? { prom: 0, std: 0, cv: 0 };
+  const { prom: promRep, std: stdRep, cv: cvRep } = rep;
 
-  const gruposLin = new Map<number, ConvRaysafeMedicion[]>();
-  for (const m of principales) {
-    if (
-      m.grupo_numero == null ||
-      !GRUPOS_LINEALIDAD_27.has(m.grupo_numero) ||
-      m.mas_nominal == null ||
-      m.kv_nominal == null
-    )
-      continue;
-    if (!gruposLin.has(m.grupo_numero)) gruposLin.set(m.grupo_numero, []);
-    gruposLin.get(m.grupo_numero)!.push(m);
-  }
-  const entradasLin = [...gruposLin.entries()].sort(([a], [b]) => a - b);
+  const entradasLin = agrupar(conDosis, (m) =>
+    m.grupo_numero == null ||
+    !cfg.gruposLinealidad.has(m.grupo_numero) ||
+    m.mas_nominal == null ||
+    m.kv_nominal == null
+      ? undefined
+      : [m.grupo_numero]
+  );
 
-  let linMax = 0;
-  let prevRend: number | null = null;
-  const linealidad: Resultado27Linealidad[] = entradasLin.map(([grupoNumero, ms]) => {
+  const filas = entradasLin.map(({ clave: [grupoNumero], disparos: ms }) => {
     const kermaProm = promedio(ms.map(kerma));
     const rendimiento = rendimiento27(
       kermaProm,
@@ -520,21 +421,20 @@ export function calcularResultado27(
       distanciaCm,
       ms[0].kv_nominal!
     );
-    const linealidadPct =
-      prevRend != null && prevRend > 0
-        ? (Math.abs(rendimiento - prevRend) / (rendimiento + prevRend)) * 100
-        : null;
-    if (linealidadPct != null && linealidadPct > linMax) linMax = linealidadPct;
-    prevRend = rendimiento;
-    return { grupoNumero, masNominal: ms[0].mas_nominal!, kermaProm, rendimiento, linealidadPct };
+    return { grupoNumero, masNominal: ms[0].mas_nominal!, kermaProm, rendimiento };
   });
+  const { porPaso, maxPct: linMax } = linealidadConsecutiva(filas.map((f) => f.rendimiento));
+  const linealidad: Resultado27Linealidad[] = filas.map((f, i) => ({
+    ...f,
+    linealidadPct: porPaso[i],
+  }));
 
   return {
     linealidad,
     linealidadMaxPct: linMax,
-    conformeLin: linealidad.length <= 1 || linMax <= 10,
+    conformeLin: linealidad.length <= 1 || linMax <= cfg.maxLinPct,
     repetibilidad: { kermasRep, promRep, stdRep, cvRep },
-    conformeRep: !hayRep || cvRep <= 5,
+    conformeRep: !hayRep || cvRep <= cfg.maxCvPct,
   };
 }
 

@@ -8,6 +8,11 @@ export default defineConfig({
     // (jest-dom + cleanup de React). Ver src/test/setup.ts.
     setupFiles: ["fake-indexeddb/auto", "./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
+    // La suite completa con cobertura (CI) satura la máquina: con el límite por
+    // defecto de 5 s fallaban tests sanos por tiempo (formulario de equipo,
+    // generador del PDF, paridad). 15 s sigue detectando cuelgues reales.
+    testTimeout: 15_000,
+    hookTimeout: 15_000,
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],

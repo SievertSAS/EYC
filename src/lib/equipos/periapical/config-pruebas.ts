@@ -6,37 +6,26 @@
 // ============================================================
 
 import type { ConfigLevantamiento } from "../pruebas/levantamiento";
-
-/** Exactitud + repetibilidad de un grupo de disparos (kinds `tiempo` y `kv`, PR2). */
-export interface ConfigExactitudPeri {
-  /** Grupos de disparos RaySafe a evaluar; `null` = todos. */
-  grupos: ReadonlySet<number> | null;
-  /** Agrupa por (kV nominal, tiempo nominal) en vez de solo por valor nominal. */
-  porKvYTiempo: boolean;
-  maxDesvPct: number;
-  maxCvPct: number;
-}
-
-export interface ConfigChrPeri {
-  grupos: ReadonlySet<number> | null;
-  /** CHR mínima (mmAl) para una tensión nominal. */
-  chrMinima(kv: number): number | undefined;
-}
+import type { ConfigChr } from "../pruebas/raysafe/chr";
+import type { ConfigExactitud } from "../pruebas/raysafe/exactitud";
 
 export interface ConfigRendimientoPeri {
   /** Rendimiento mínimo a 1 m (µGy/mAs). */
   minUgyMas: number;
   maxCvPct: number;
   maxLinPct: number;
-  /** Disparos esperados por bloque de kerma. */
+  /**
+   * Bloque (`grupo_numero`) del molar superior: su kerma alimenta la 3.A.7 y su kV
+   * define el kVp clínico de la 3.A.7 y la 3.A.8 (supuestos 9 y 14).
+   */
   bloqueKerma: number;
 }
 
 export interface ConfigPeri {
   levantamiento: ConfigLevantamiento;
-  tiempo: ConfigExactitudPeri;
-  kv: ConfigExactitudPeri;
-  chr: ConfigChrPeri;
+  tiempo: ConfigExactitud;
+  kv: ConfigExactitud;
+  chr: ConfigChr;
   rendimiento: ConfigRendimientoPeri;
   kermaBase: { toleranciaPct: number };
   colimacion: { distanciaMinCm: number; diametroMaxCm: number };
@@ -72,7 +61,7 @@ export const CONFIG_PERI: ConfigPeri = {
     minUgyMas: 25, // supuesto 5: rendimiento >= 25 µGy/mAs a 1 m
     maxCvPct: 10, // supuesto 5: repetibilidad (CV real) <= 10 %
     maxLinPct: 10, // supuesto 5/16: linealidad <= 10 %
-    bloqueKerma: 3, // CE_NIT Tabla 15: tres disparos por bloque
+    bloqueKerma: 3, // supuestos 9 y 14: bloque 3 = molar superior
   },
   kermaBase: { toleranciaPct: 20 }, // supuesto 4: ± 20 % contra la línea base
   colimacion: { distanciaMinCm: 20, diametroMaxCm: 6 }, // supuesto 20 / spec 3.A.3

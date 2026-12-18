@@ -1,6 +1,6 @@
 import type { TipoEquipo } from "@/lib/db/types";
 import { pruebasGenericasDeTipo } from "@/lib/db/seed";
-import { getPackage } from "@/lib/equipos/registry";
+import { getPackage, getPackageImplementado } from "@/lib/equipos/registry";
 import { TEXTOS_PRUEBA_GENERICOS, TEXTO_PRUEBA_GENERICO_DEFECTO } from "./textos-genericos";
 import {
   CODIGO_INFORME_DEFECTO,
@@ -32,7 +32,7 @@ function codigoGenerico(tipo: TipoEquipo): string {
 }
 
 export function plantillaBase(tipo: TipoEquipo): PlantillaBase {
-  const delPaquete = getPackage(tipo)?.plantillaBase?.();
+  const delPaquete = (getPackage(tipo) ?? getPackageImplementado(tipo))?.plantillaBase?.();
   if (delPaquete) return delPaquete;
   return {
     codigo: codigoGenerico(tipo),

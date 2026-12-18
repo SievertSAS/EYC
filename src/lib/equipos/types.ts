@@ -60,4 +60,9 @@ export interface EquipmentPackage {
   plantillaBase?: () => PlantillaBase;
   /** Catálogo de secciones del informe. Sin hook → catálogo legacy (CONVENCIONAL). */
   catalogoSecciones?: () => readonly SeccionInfoCatalogo[];
+  /**
+   * Las pruebas viven en tablas propias del paquete, no en `grupo_pruebas`:
+   * la visita no emite el aviso de "creada SIN pruebas".
+   */
+  pruebasEnTablasPropias?: true;
 }

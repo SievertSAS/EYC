@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import { resetTestDb } from "@/test/db-reset";
 import { seedGraph } from "@/test/seed";
-import { PERIAPICAL_PACKAGE } from "./index";
+import { PERIAPICAL_PACKAGE, PERIAPICAL_PORTATIL_PACKAGE } from "./index";
 import { MODULOS_PERIAPICAL } from "./modulos";
 import { GRUPOS_PERIAPICAL } from "./grupos";
 import { CATALOGO_SECCIONES_PERI } from "./informe-secciones";
@@ -53,5 +53,21 @@ describe("PERIAPICAL_PACKAGE (sin registrar)", () => {
     expect(getPackage("PERIAPICAL")).toBeUndefined();
     expect(canCreateVisitFor("PERIAPICAL")).toBe(false);
     expect(getPackagedEquipmentTypes()).not.toContain("PERIAPICAL");
+  });
+});
+
+describe("PERIAPICAL_PORTATIL_PACKAGE (sin registrar)", () => {
+  it("comparte catálogo y plantilla de PERIAPICAL con su propio tipo y nombre", () => {
+    expect(PERIAPICAL_PORTATIL_PACKAGE.tipo_equipo).toBe("PERIAPICAL_PORTATIL");
+    expect(PERIAPICAL_PORTATIL_PACKAGE.nombre).not.toBe(PERIAPICAL_PACKAGE.nombre);
+    expect(PERIAPICAL_PORTATIL_PACKAGE.catalogoSecciones?.()).toBe(CATALOGO_SECCIONES_PERI);
+    expect(PERIAPICAL_PORTATIL_PACKAGE.plantillaBase?.().codigo).toBe("FT-LEC-6a");
+    expect(PERIAPICAL_PORTATIL_PACKAGE.generarInforme).toBe(PERIAPICAL_PACKAGE.generarInforme);
+  });
+
+  it("no está registrado y marca pruebasEnTablasPropias en ambos paquetes", () => {
+    expect(getPackage("PERIAPICAL_PORTATIL")).toBeUndefined();
+    expect(PERIAPICAL_PACKAGE.pruebasEnTablasPropias).toBe(true);
+    expect(PERIAPICAL_PORTATIL_PACKAGE.pruebasEnTablasPropias).toBe(true);
   });
 });

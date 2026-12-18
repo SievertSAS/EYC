@@ -14,6 +14,7 @@ import { GrupoDModulo } from "./grupo-d-modulo";
 import { GrupoEModulo } from "./grupo-e-modulo";
 import { PreInformeModulo } from "./pre-informe-modulo";
 import { PeriGrupoAModulo } from "./periapical/peri-grupo-a-modulo";
+import { PeriGrupoBModulo } from "./periapical/peri-grupo-b-modulo";
 
 export type ModuloComponent = ComponentType<{ visitaId: string }>;
 
@@ -33,8 +34,8 @@ const MODULOS_POR_TIPO: Partial<Record<TipoEquipo, Record<string, ModuloComponen
     "pre-informe": PreInformeModulo,
   },
   // PERIAPICAL: solo los módulos ya implementados. Sin `pre-informe` (queda la vista legada).
-  PERIAPICAL: { "grupo-a": PeriGrupoAModulo },
-  PERIAPICAL_PORTATIL: { "grupo-a": PeriGrupoAModulo },
+  PERIAPICAL: { "grupo-a": PeriGrupoAModulo, "grupo-b": PeriGrupoBModulo },
+  PERIAPICAL_PORTATIL: { "grupo-a": PeriGrupoAModulo, "grupo-b": PeriGrupoBModulo },
 };
 
 /** Componente de un módulo de visita, o undefined si el tipo no lo declara. */

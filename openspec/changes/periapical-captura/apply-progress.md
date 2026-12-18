@@ -47,3 +47,23 @@ Deviations / notes:
 - No "avisos" list and no "consola" photo (not in PERIAPICAL scope); no manual drawer.
 
 Gates: G1 79/79 unmodified; parity 6/6 x2 (CI=true); coverage x2 green (152 files / 1851 tests); tsc, eslint, prettier, next build green.
+
+## PR3a (PeriGrupoB shots, import, live results 3.A.4-3.A.8) - COMPLETE (tasks 3a.1-3a.8)
+
+Branch `feat/periapical-captura-pr3a`. Commits: `feat(periapical): helpers puros de captura RaySafe`, `feat(periapical): PeriGrupoB tomas, importacion y resultados en vivo 3.A.4-3.A.8` (3a.3-3a.6 and the module are one interleaved unit, committed together like PR2a/2b), `feat(visita-modulos): entrada grupo-b para PERIAPICAL`. Size exception accepted (shipped complete).
+
+Files: `lib/equipos/periapical/captura-raysafe.ts` (+ test, 14 tests: `siguienteToma`, `filasImportadas`, `tecnicaLineaBase`), `periapical/peri-grupo-b-modulo.tsx` (+ test, 29 tests), `modulos-por-tipo.ts` (grupo-b for PERIAPICAL and PERIAPICAL_PORTATIL), `modulos-por-tipo.test.ts` (new describe + one existing assertion relaxed, see below). No baseline panel (PR3b).
+
+Verified: `conv_raysafe_mediciones` / `conv_raysafe_setup` columns (`kv_medido`, `dosis_medida_mgy`, `tiempo_medido_s`, `chr_medido_mmal`, `*_nominal`, `unidad_kerma`, `distancia_foco_sensor_cm`); `cargarTablasPeri` already filters soft-deleted rows for the evaluators and converts kerma to mGy by the setup unit, so the screen stores kerma in the chosen unit.
+
+TDD (Strict): captura-raysafe RED = import failure, GREEN 14/14. Module RED = import failure, GREEN 29/29 (setup id = visitaId, 9 tomas, StrictMode, preexisting setup, soft-deleted rows block default seeding; cross-block numbering, soft-deleted numbering, nominal inheritance, add lock, kVp series, block fan-out, mA x t = mAs, per-toma edit, soft delete, setup unit; import renumbering 6-8, soft-deleted base, nominal inheritance, double-import lock, empty file, parser failure logged `peri:raysafe` + lock released; live 3.A.4-3.A.8 incl. edit-updates-concepto, kerma unit conversion, baseline compare, rendimiento ok / below 25). Mutation check: filtering `deleted_at` rows out of `filasActuales` made 2 tests fail (soft-deleted numbering, import renumbering); reverted. Map guard RED = 4 failures before the entries, GREEN after.
+
+Deviations / notes:
+- Design grouped shots by `(grupo_numero, kv_nominal)`. Implemented per block: a block-level nominal header (fans out to the block's live tomas; shows blank "varios" when they differ) plus editable per-toma nominal. Reason: series with an empty kV would merge into one group and the header fan-out would be ambiguous. "Agregar serie de kVp" (3 tomas, no inherited nominal) exists for blocks 1 and 2 only, not block 3: `calcularKermaBasePeri`/`calcularRendimientoPeri` take the clinical kVp from the first block-3 shot with a kV and that array order is not deterministic.
+- Measured cells (kV, t, kerma, CHR) are editable inputs (CONVENCIONAL shows them read-only, filled by import) so a visit without a RaySafe file can still be captured; it also makes "editing a shot updates the concepto" testable.
+- Default seed has no nominal technique (PERIAPICAL has no fixed template in phase 3; nothing invented).
+- Numbering reads Dexie at click/import time (all rows incl. soft-deleted), not the render snapshot, so a quick second add cannot reuse a stale max.
+- Badges use `evaluarConceptoPruebaPeri` (same evaluators as the pre-informe); detail lines use `calcularTiempoPeri/KvPeri/ChrPeri/KermaBasePeri/RendimientoPeri`.
+- Guard test: the PR2a assertion "exactly grupo-a" became `toContain("grupo-a")` (1 test title+assertion modified; numstat vs origin/main for `modulos-por-tipo.test.ts` is +25/-2). The exact `["grupo-a","grupo-b"]` assertion lives in the new describe. `alcanzables.test.ts` untouched and green.
+
+Gates: G1 79/79 unmodified; parity 6/6 x2 (CI=true); coverage x5 (1899 tests): 4 green, 1 failure in PR2a `peri-grupo-a-modulo.test.tsx` "msvH 1.5, T 1, U 1, I 8" (AssertionError: `concepto` missing when the row is read, i.e. dose and concepto are written in separate steps and the test reads between them under coverage load; the first run failed the same test); isolated reruns 3/3 green; pre-existing, untouched by PR3a. tsc, eslint, prettier, next build green.

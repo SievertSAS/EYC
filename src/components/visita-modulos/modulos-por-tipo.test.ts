@@ -4,10 +4,12 @@ vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({}) }));
 
 import { InfoModulo } from "./info-modulo";
 import { GrupoAModulo } from "./grupo-a-modulo";
+import { GrupoBModulo } from "./grupo-b-modulo";
 import { GrupoEModulo } from "./grupo-e-modulo";
 import { PreInformeModulo } from "./pre-informe-modulo";
 import { componenteDeModulo } from "./modulos-por-tipo";
 import { PeriGrupoAModulo } from "./periapical/peri-grupo-a-modulo";
+import { PeriGrupoBModulo } from "./periapical/peri-grupo-b-modulo";
 
 describe("componenteDeModulo", () => {
   it("resuelve los módulos de CONVENCIONAL", () => {
@@ -66,11 +68,32 @@ describe("componenteDeModulo — PERIAPICAL grupo-a (periapical-captura PR2a)", 
     expect(componenteDeModulo(tipo, "grupo-a")).not.toBe(GrupoAModulo);
   });
 
-  it.each(TIPOS)("%s declara exactamente grupo-a entre los módulos por tipo", (tipo) => {
-    expect(IDS.filter((id) => componenteDeModulo(tipo, id) !== undefined)).toEqual(["grupo-a"]);
+  it.each(TIPOS)("%s declara grupo-a entre los módulos por tipo", (tipo) => {
+    expect(IDS.filter((id) => componenteDeModulo(tipo, id) !== undefined)).toContain("grupo-a");
   });
 
   it("CONVENCIONAL sigue resolviendo su propio grupo-a", () => {
     expect(componenteDeModulo("CONVENCIONAL", "grupo-a")).toBe(GrupoAModulo);
+  });
+});
+
+describe("componenteDeModulo — PERIAPICAL grupo-b (periapical-captura PR3a)", () => {
+  const TIPOS = ["PERIAPICAL", "PERIAPICAL_PORTATIL"] as const;
+  const IDS = ["grupo-a", "grupo-b", "grupo-c", "grupo-d", "grupo-e", "pre-informe"];
+
+  it.each(TIPOS)("%s resuelve grupo-b a PeriGrupoBModulo y no al de CONVENCIONAL", (tipo) => {
+    expect(componenteDeModulo(tipo, "grupo-b")).toBe(PeriGrupoBModulo);
+    expect(componenteDeModulo(tipo, "grupo-b")).not.toBe(GrupoBModulo);
+  });
+
+  it.each(TIPOS)("%s declara exactamente grupo-a y grupo-b entre los módulos por tipo", (tipo) => {
+    expect(IDS.filter((id) => componenteDeModulo(tipo, id) !== undefined)).toEqual([
+      "grupo-a",
+      "grupo-b",
+    ]);
+  });
+
+  it("CONVENCIONAL sigue resolviendo su propio grupo-b", () => {
+    expect(componenteDeModulo("CONVENCIONAL", "grupo-b")).toBe(GrupoBModulo);
   });
 });

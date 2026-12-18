@@ -94,7 +94,7 @@ export function calcularChrPeri(d: DatosEvalPeri): ResultadoChrGrupo[] {
 type Disparo = DisparoRaysafe;
 
 /** kVp clínico: el del bloque del molar superior (`CONFIG_PERI.rendimiento.bloqueKerma`). */
-function kvClinico(d: DatosEvalPeri): number | undefined {
+export function kvClinico(d: DatosEvalPeri): number | undefined {
   return principales(d.raysafeMediciones, null).find(
     (m) => m.grupo_numero === CONFIG_PERI.rendimiento.bloqueKerma && m.kv_nominal != null
   )?.kv_nominal;
@@ -107,7 +107,7 @@ const IGUALES = (a: number, b: number) =>
   Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
 
 /** mAs nominal de un disparo: `mas_nominal` o `mA × t` nominales. */
-function masNominal(m: Disparo): number | undefined {
+export function masNominal(m: Disparo): number | undefined {
   if (m.mas_nominal != null) return m.mas_nominal;
   return m.ma_nominal != null && m.tiempo_nominal_s != null
     ? m.ma_nominal * m.tiempo_nominal_s
@@ -189,10 +189,9 @@ export interface ResultadoRendimientoPeri {
   conforme?: boolean;
 }
 
-export function calcularRendimientoPeri(d: DatosEvalPeri): ResultadoRendimientoPeri {
-  const cfg = CONFIG_PERI.rendimiento;
-  const distancia = d.raysafeSetup?.distancia_foco_sensor_cm ?? 100;
-  const shots = principales(d.raysafeMediciones, null)
+/** Disparos que alimentan la 3.A.8 (y su Tabla 15): kVp clínico con kerma, mA, tiempo y bloque. */
+export function disparosRendimientoPeri(d: DatosEvalPeri): Disparo[] {
+  return principales(d.raysafeMediciones, null)
     .filter(alKvClinico(kvClinico(d)))
     .filter(
       (m) =>
@@ -201,6 +200,12 @@ export function calcularRendimientoPeri(d: DatosEvalPeri): ResultadoRendimientoP
         (m.tiempo_medido_s ?? m.tiempo_nominal_s) != null &&
         m.grupo_numero != null
     );
+}
+
+export function calcularRendimientoPeri(d: DatosEvalPeri): ResultadoRendimientoPeri {
+  const cfg = CONFIG_PERI.rendimiento;
+  const distancia = d.raysafeSetup?.distancia_foco_sensor_cm ?? 100;
+  const shots = disparosRendimientoPeri(d);
   const bloques: BloqueRendimientoPeri[] = [];
   for (const {
     clave: [grupoNumero],

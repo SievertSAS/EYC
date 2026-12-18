@@ -13,7 +13,7 @@
 import { logger } from "@/lib/logger";
 import { ROL_LABELS } from "@/lib/db/types";
 import { textoFechaLarga } from "@/lib/fecha-informe";
-import { conceptoEfectivo, hayNoFavorable } from "@/lib/equipos/pruebas/concepto";
+import { conceptoEfectivo } from "@/lib/equipos/pruebas/concepto";
 import type { Veredicto } from "@/lib/equipos/pruebas/tipos";
 import type { SeccionInfoCatalogo } from "@/lib/equipos/catalogo-types";
 import { evaluarConceptoPruebaPeri } from "@/lib/equipos/periapical/evaluacion";
@@ -108,6 +108,22 @@ export function hayPruebaPendiente(datos: DatosPeriapical): boolean {
   return seccionesEfectivas(datos).some(
     (s) => s.efectivo === undefined || s.efectivo === "No_favorable_no_ejecutada"
   );
+}
+
+/**
+ * Concepto general del PDF: misma regla que el PDF del CONVENCIONAL (#120).
+ * NO FAVORABLE ante cualquier No conforme; si no, PENDIENTE mientras quede una
+ * prueba sin concepto o "no ejecutada" (no es un fallo de conformidad, pero
+ * impide dar FAVORABLE); si no, FAVORABLE.
+ */
+export function conceptoGeneralInforme(
+  efectivos: readonly (Veredicto | undefined)[]
+): "FAVORABLE" | "NO FAVORABLE" | "PENDIENTE" {
+  if (efectivos.some((e) => e === "No_conforme")) return "NO FAVORABLE";
+  if (efectivos.some((e) => e === undefined || e === "No_favorable_no_ejecutada")) {
+    return "PENDIENTE";
+  }
+  return "FAVORABLE";
 }
 
 function etiquetaConcepto(v: Veredicto): string {
@@ -454,15 +470,7 @@ function dibujarResumenYConcepto(l: Lienzo, c: Ctx, secciones: SeccionEfectiva[]
   });
   l.y = l.lastAutoTableFinalY() + SPACE.table.after;
 
-  // CONCEPTO general: NO FAVORABLE ante cualquier No conforme o prueba no
-  // ejecutada (regla de `evaluarConceptoGeneral`); si no, PENDIENTE mientras
-  // falte alguna prueba; si no, FAVORABLE.
-  const pendientes = secciones.filter((s) => s.efectivo === undefined).length;
-  const conceptoGeneral = hayNoFavorable(secciones.map((s) => s.efectivo))
-    ? "NO FAVORABLE"
-    : pendientes > 0
-      ? "PENDIENTE"
-      : "FAVORABLE";
+  const conceptoGeneral = conceptoGeneralInforme(secciones.map((s) => s.efectivo));
 
   l.checkPage(30);
   l.addSectionTitle("CONCEPTO");
@@ -480,11 +488,22 @@ function dibujarResumenYConcepto(l: Lienzo, c: Ctx, secciones: SeccionEfectiva[]
   l.y += lineaSencilla(14) + SPACE.paragraph.after;
 
   if (conceptoGeneral === "PENDIENTE") {
-    l.addParagraph(
-      pendientes === 1
-        ? "Queda 1 prueba sin datos suficientes para emitir concepto. El concepto definitivo del equipo se emitirá al completarla."
-        : `Quedan ${pendientes} pruebas sin datos suficientes para emitir concepto. El concepto definitivo del equipo se emitirá al completarlas.`
-    );
+    const sinDatos = secciones.filter((s) => s.efectivo === undefined).length;
+    const noEjecutadas = secciones.filter((s) => s.efectivo === "No_favorable_no_ejecutada").length;
+    if (sinDatos > 0) {
+      l.addParagraph(
+        sinDatos === 1
+          ? "Queda 1 prueba sin datos suficientes para emitir concepto. El concepto definitivo del equipo se emitirá al completarla."
+          : `Quedan ${sinDatos} pruebas sin datos suficientes para emitir concepto. El concepto definitivo del equipo se emitirá al completarlas.`
+      );
+    }
+    if (noEjecutadas > 0) {
+      l.addParagraph(
+        noEjecutadas === 1
+          ? "Queda 1 prueba que no se pudo ejecutar. El concepto definitivo del equipo se emitirá al realizarla."
+          : `Quedan ${noEjecutadas} pruebas que no se pudieron ejecutar. El concepto definitivo del equipo se emitirá al realizarlas.`
+      );
+    }
   }
 }
 

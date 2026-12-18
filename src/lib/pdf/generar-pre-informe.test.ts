@@ -60,6 +60,19 @@ beforeEach(async () => {
   vi.stubGlobal("fetch", okPngFetch());
 });
 
+/** Texto de la firma "Responsable de visita" (hasta la firma siguiente). */
+function firmaResponsableVisita(text: string): string {
+  const i = text.indexOf("Responsable de visita:");
+  const j = text.indexOf("Responsable de generaci", i);
+  return i < 0 ? "" : text.slice(i, j < 0 ? undefined : j);
+}
+
+/** Texto desde la firma "Responsable de generación de documento". */
+function firmaResponsableGeneracion(text: string): string {
+  const i = text.indexOf("Responsable de generaci");
+  return i < 0 ? "" : text.slice(i);
+}
+
 describe("generarPreInforme — contrato de datos", () => {
   it("visita inexistente → null", async () => {
     expect(await generarPreInforme("no-existe")).toBeNull();
@@ -392,7 +405,9 @@ describe("generarPreInforme — contrato de datos", () => {
     const text = await pdfText((await generarPreInforme(visita!.id!))!);
     expect(text).toContain("RESPONSABLE-VISITA-CLIENTE");
     expect(text).toContain("111222");
-    expect(text).not.toContain("TECNICO-SIEVERT-NO-DEBE-SALIR");
+    // #266: el técnico sí firma, pero como responsable de generación, nunca
+    // en la firma de "Responsable de visita".
+    expect(firmaResponsableVisita(text)).not.toContain("TECNICO-SIEVERT-NO-DEBE-SALIR");
   });
 
   it("#108: sin contacto responsable_visita → muestra '—' en vez del técnico", async () => {
@@ -409,7 +424,36 @@ describe("generarPreInforme — contrato de datos", () => {
     await db.visitas.update(visita!.id!, { tecnico_id: tecnicoId });
 
     const text = await pdfText((await generarPreInforme(visita!.id!))!);
-    expect(text).not.toContain("TECNICO-SIEVERT-SIN-CONTACTO");
+    expect(firmaResponsableVisita(text)).not.toContain("TECNICO-SIEVERT-SIN-CONTACTO");
+  });
+
+  it("#266: 'Responsable de generación' es el técnico asignado, no quien genera el informe", async () => {
+    const { visita } = await seedGraph({ tipoEquipo: "CONVENCIONAL" });
+    const tecnicoId = randomUUID();
+    const aprobadorId = randomUUID();
+    await db.usuarios.bulkAdd([
+      {
+        id: tecnicoId,
+        nombre: "TECNICO-ASIGNADO-FIRMA",
+        cedula: "100",
+        cargo: "tecnico",
+        activo: true,
+      },
+      {
+        id: aprobadorId,
+        nombre: "APROBADOR-NO-FIRMA",
+        cedula: "200",
+        cargo: "coordinador",
+        activo: true,
+      },
+    ]);
+    await db.visitas.update(visita!.id!, { tecnico_id: tecnicoId });
+
+    const text = await pdfText(
+      (await generarPreInforme(visita!.id!, { usuarioGeneradorId: aprobadorId }))!
+    );
+    expect(firmaResponsableGeneracion(text)).toContain("TECNICO-ASIGNADO-FIRMA");
+    expect(text).not.toContain("APROBADOR-NO-FIRMA");
   });
 
   it("#109: 'Responsable de generación de documento' toma nombre y cargo del usuario que genera el informe", async () => {

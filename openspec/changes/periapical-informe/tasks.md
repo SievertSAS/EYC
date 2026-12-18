@@ -135,3 +135,9 @@ Commit plan: `feat(equipos): registrar PERIAPICAL y PERIAPICAL_PORTATIL` (T4.1�
 - PR3 / T3.6: invert the phase-4 assertion in `pre-informe-peri-modulo.test.tsx` ("no PDF button") in PR3 — the
   periapical-capture delta MODIFIES that requirement and the editor stays unwired until PR4, so the button is not
   user-visible. The "only PR4 edits pre-existing tests" invariant gets this single, spec-driven exception.
+- PR2a review (orchestrator): concepto general aligned with the CONVENCIONAL PDF (#120): "no ejecutada" → PENDIENTE,
+  never NO FAVORABLE (`conceptoGeneralInforme`, commit 3a8b857). The pending notice distinguishes missing data from
+  not-executed tests.
+- PR2b MUST also render the equipment identification block of FT-LEC-6a (CE_NIT A98–A142: generador, tubos,
+  colimador / sistema de adquisición, condiciones ambientales, otras identificaciones) — unscheduled gap found in
+  PR2a; the collector must load `tubos` (and the other equipment tables) for it.

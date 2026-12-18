@@ -12,7 +12,7 @@ import type { PeriEvidencia, PeriInformeSeccion } from "@/lib/equipos/periapical
 import { logger } from "@/lib/logger";
 import { descargarEvidencia } from "@/lib/supabase/storage";
 import { reducirParaPdf } from "@/lib/pdf/imagen-pdf";
-import type { DatosPeriapical, EvidenciaPdf } from "../datos-periapical";
+import type { DatosPeriapical, EvidenciaPdf, IdentificacionPdf } from "../datos-periapical";
 
 export const formato = "periapical" as const;
 
@@ -55,6 +55,25 @@ async function resolverEvidencia(ev: PeriEvidencia): Promise<EvidenciaPdf | unde
   }
 }
 
+/**
+ * Foto de identificación del equipo -> data URL. Mismo criterio que las
+ * evidencias: el blob local solo existe en el dispositivo que la capturó. Sin
+ * foto utilizable devuelve `undefined` (se imprime solo el rótulo).
+ */
+async function resolverDataUrlIdentificacion(
+  blobLocal: Blob | null | undefined,
+  urlStorage: string | null | undefined
+): Promise<string | undefined> {
+  try {
+    const original = blobLocal instanceof Blob ? blobLocal : await descargarEvidencia(urlStorage);
+    if (!original) return undefined;
+    return await blobADataUrl(await reducirParaPdf(original));
+  } catch (err) {
+    logger.warn("pdf", "No se pudo resolver la foto de identificación del equipo", err);
+    return undefined;
+  }
+}
+
 /** Recopila los datos del informe PERIAPICAL de una visita (solo lectura de Dexie). */
 export async function recopilarDatos(
   visitaId: string,
@@ -77,6 +96,29 @@ export async function recopilarDatos(
     ? (await db.contactos.where("cliente_id").equals(cliente.id).toArray()).filter(vivo)
     : [];
   const responsableVisita = contactos.find((c) => c.cargo === "responsable_visita");
+
+  const equipoId = visita.equipo_id;
+  const [tubos, filasIdentificaciones, sala] = await Promise.all([
+    equipoId
+      ? db.tubos.where("equipo_id").equals(equipoId).filter(vivo).toArray()
+      : Promise.resolve([]),
+    equipoId
+      ? db.equipo_identificaciones.where("equipo_id").equals(equipoId).filter(vivo).toArray()
+      : Promise.resolve([]),
+    visita.ubicacion_id
+      ? db.sala_dimensiones.where("ubicacion_id").equals(visita.ubicacion_id).first()
+      : Promise.resolve(undefined),
+  ]);
+  const identificaciones: IdentificacionPdf[] = await Promise.all(
+    [...filasIdentificaciones]
+      .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0))
+      .map(async (r) => ({
+        subtabla: r.subtabla ?? "otra",
+        ref_id: r.ref_id,
+        nombre: r.nombre?.trim() || "Identificación",
+        dataUrl: await resolverDataUrlIdentificacion(r.blob_local, r.url_storage),
+      }))
+  );
 
   const [tablas, filasSecciones, evidenciasRaw, configuracionInforme, responsableGeneracion] =
     await Promise.all([
@@ -109,6 +151,9 @@ export async function recopilarDatos(
         : CATALOGO_SECCIONES_PERI,
     secciones,
     evidencias,
+    tubos,
+    identificaciones,
+    sala,
     configuracionInforme,
     responsableGeneracion,
   };

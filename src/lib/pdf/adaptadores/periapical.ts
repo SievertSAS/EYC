@@ -1,6 +1,7 @@
 // Adaptador PDF del paquete PERIAPICAL (y PERIAPICAL_PORTATIL). Se carga con
 // import() dinámico desde `adaptadores-pdf.ts`; nunca importa jsPDF. El render
 // vive en `generar-informe-periapical.ts` (también dinámico).
+import { resolverFirmanteGeneracion } from "../firmante-generacion";
 import { db } from "@/lib/db";
 import { CONFIGURACION_INFORME_ID, type Equipo } from "@/lib/db/types";
 import {
@@ -126,7 +127,7 @@ export async function recopilarDatos(
       db.conv_informe_secciones.where("visita_id").equals(visitaId).filter(vivo).toArray(),
       db.conv_evidencias.where("visita_id").equals(visitaId).filter(vivo).toArray(),
       db.configuracion_informe.get(CONFIGURACION_INFORME_ID),
-      opts?.usuarioGeneradorId ? db.usuarios.get(opts.usuarioGeneradorId) : undefined,
+      resolverFirmanteGeneracion(visita, opts?.usuarioGeneradorId),
     ]);
 
   const secciones = new Map<string, PeriInformeSeccion>(

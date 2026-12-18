@@ -94,6 +94,7 @@ import {
 } from "./secciones-convencional";
 
 import { getLogoBase64, getMarcaAguaBase64 } from "./activos-informe";
+import { resolverFirmanteGeneracion } from "./firmante-generacion";
 export {
   getLogoBase64,
   getMarcaAguaBase64,
@@ -360,9 +361,10 @@ export async function generarPreInforme(
   const datosRaw = await recopilarDatos(visitaId);
   if (!datosRaw) return null;
   const datos: DatosInforme = datosRaw;
-  datos.responsableGeneracion = opts?.usuarioGeneradorId
-    ? await db.usuarios.get(opts.usuarioGeneradorId)
-    : undefined;
+  datos.responsableGeneracion = await resolverFirmanteGeneracion(
+    datos.visita,
+    opts?.usuarioGeneradorId
+  );
   // Se resuelve antes de dibujar: el bloque de FIRMAS es síncrono, igual que
   // el resto de imágenes del informe (`identificaciones`, más abajo).
   const firmaGeneracionDataUrl = await imagenDataUrl(

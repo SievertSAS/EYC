@@ -6,6 +6,8 @@ import { resetTestDb } from "@/test/db-reset";
 import { seedGraph } from "@/test/seed";
 import { hasPackage } from "@/lib/equipos/registry";
 import type { TipoEquipo } from "@/lib/db/types";
+import { pdfTextoOperadores } from "@/test/pdf-text";
+import { plantillaPeri } from "@/test/plantilla-peri";
 
 const mocks = vi.hoisted(() => ({
   sentinel: new Blob(["periapical-sentinel"], { type: "application/pdf" }),
@@ -84,4 +86,23 @@ describe("generarPreInforme — despacho temprano PERIAPICAL", () => {
     expect(await generarPreInforme("no-existe")).toBeNull();
     expect(mocks.generarInformePeriapical).not.toHaveBeenCalled();
   });
+
+  it.each<TipoEquipo>(["PERIAPICAL", "PERIAPICAL_PORTATIL"])(
+    "%s: el texto real del PDF (renderer sin mock) no trae texto de radiografía general",
+    async (tipo) => {
+      const real = await vi.importActual<typeof import("./generar-informe-periapical")>(
+        "./generar-informe-periapical"
+      );
+      mocks.generarInformePeriapical.mockImplementation(real.generarInformePeriapical);
+      const { visita } = await seedGraph({ tipoEquipo: tipo, estadoVisita: "en_progreso" });
+
+      const blob = await generarPreInforme(visita!.id!, { plantilla: plantillaPeri(tipo) });
+
+      expect(blob).toBeInstanceOf(Blob);
+      const texto = await pdfTextoOperadores(blob!);
+      expect(texto).not.toMatch(/radiografía general|RADIOLOGÍA GENERAL/i);
+      expect(texto).toContain("Equipo de radiografía intraoral");
+      expect(mocks.recopilarDatosConv).not.toHaveBeenCalled();
+    }
+  );
 });

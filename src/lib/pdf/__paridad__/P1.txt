@@ -1,0 +1,469 @@
+(Sievert) Tj
+(Protección Radiológica) Tj
+(Informe Técnico:) Tj
+(FT-LEC-6a CONTROL DE CALIDAD Y) Tj
+T* (ESTUDIO AMBIENTAL EN UNIDADES DE) Tj
+T* (RADIOGRAFÍA INTRAORAL) Tj
+(N° de Informe:) Tj
+(INF-SINT-0001) Tj
+(Fecha de Informe:) Tj
+(10 de noviembre de 2026) Tj
+(Versión:) Tj
+(PRE-INFORME  1) Tj
+(Identificación de la Instalación) Tj
+(Razón social:) Tj
+(CLINICA-SINTETICA S.A.S.) Tj
+(NIT:) Tj
+(900000000-0) Tj
+(Sede:) Tj
+(SEDE-SINTETICA) Tj
+(Área - servicio:) Tj
+(SERVICIO-SINTETICO) Tj
+(Dirección:) Tj
+(Carrera 0 # 0-00) Tj
+(Ciudad - Departamento:) Tj
+(CIUDAD-SINT - DEPTO-SINT) Tj
+(Identificación de la Unidad evaluada) Tj
+(Equipo de radiografía intraoral) Tj
+(Marca: MARCA-SINT    Modelo: MODELO-SINT    Serie: SERIE-SINT-0001) Tj
+(Vigencia del Informe: Dos \(2\) años contados a partir de la fecha de emisión, conforme a la Resolución 1811 de 2025) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6a | Versión 1 \(PRE-INFORME\) | Generado: 15/11/2026) Tj
+(Página 1 de 5) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  MARCA-SINT MODELO-SINT) Tj
+(CLINICA-SINTETICA S.A.S.) Tj
+(CONTENIDO) Tj
+(INFORMACIÓN DE LA PRÁCTICA) Tj
+(3) Tj
+(INTRODUCCIÓN) Tj
+(4) Tj
+(RESUMEN DE RESULTADOS) Tj
+(4) Tj
+(CONCEPTO) Tj
+(4) Tj
+(ACCIONES CORRECTIVAS) Tj
+(4) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6a | Versión 1 \(PRE-INFORME\) | Generado: 15/11/2026) Tj
+(Página 2 de 5) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  MARCA-SINT MODELO-SINT) Tj
+(CLINICA-SINTETICA S.A.S.) Tj
+(INFORMACIÓN DE LA PRÁCTICA) Tj
+( Datos Generales) Tj
+(Fecha de Informe) Tj
+(10 de noviembre de 2026) Tj
+(Nombre de la Institución) Tj
+(CLINICA-SINTETICA S.A.S.) Tj
+(Sede de ubicación de la unidad de RX) Tj
+(SEDE-SINTETICA) Tj
+(Dirección) Tj
+(Carrera 0 # 0-00) Tj
+(Teléfono\(s\)) Tj
+(000 0000000) Tj
+(Naturaleza de la Institución) Tj
+(Privada) Tj
+(Nombre del Representante Legal) Tj
+(REPRESENTANTE-SINTETICO) Tj
+(Nombre del Servicio) Tj
+(SERVICIO-SINTETICO) Tj
+(Médico Responsable) Tj
+(MEDICO-SINT) Tj
+(Tecnólogo Responsable del Servicio) Tj
+(TECNOLOGO-SINT) Tj
+(Correo Electrónico Tecnólogo) Tj
+(tecnologo@ejemplo.invalid) Tj
+(Información de Contacto Tecnólogo) Tj
+T* (\(Celular / Fijo\)) Tj
+(000 0000001) Tj
+(Oficial o encargado de protección) Tj
+T* (radiológica) Tj
+(OPR-SINT) Tj
+(Correo Electrónico Institución) Tj
+(contacto@ejemplo.invalid) Tj
+(Responsable de la Visita) Tj
+(RESPONSABLE-VISITA-SINT) Tj
+(Cédula Responsable de la Visita) Tj
+(0000000001) Tj
+( Datos de la Instalación e Identificación del Equipo) Tj
+(Número de la licencia para) Tj
+T* (funcionamiento de equipos de RX) Tj
+(LIC-SINTETICA-0001) Tj
+(Fecha de expiración de la licencia) Tj
+(No reporta) Tj
+(Código de habilitación del servicio) Tj
+(HAB-SINT-0001) Tj
+(Días Laborados por Semana) Tj
+(5) Tj
+(No. de Pacientes por Semana) Tj
+(40) Tj
+(kV máximo usado) Tj
+(70) Tj
+(% de rechazo de Radiografías) Tj
+(2) Tj
+(Horas por día) Tj
+(No reporta) Tj
+(Máximo de disparos/Paciente) Tj
+(2) Tj
+(mAs máximo usado) Tj
+(10) Tj
+(No. de radiografías/semana) Tj
+(80) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6a | Versión 1 \(PRE-INFORME\) | Generado: 15/11/2026) Tj
+(Página 3 de 5) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  MARCA-SINT MODELO-SINT) Tj
+(CLINICA-SINTETICA S.A.S.) Tj
+(INTRODUCCIÓN) Tj
+(El) Tj
+(presente) Tj
+(informe) Tj
+(técnico) Tj
+(documenta) Tj
+(los) Tj
+(resultados) Tj
+(del) Tj
+(control) Tj
+(de) Tj
+(calidad) Tj
+(efectuado) Tj
+(al) Tj
+(equipo) Tj
+(generador) Tj
+(de) Tj
+(radiación) Tj
+(ionizante) Tj
+(destinado) Tj
+(a) Tj
+(la) Tj
+(práctica) Tj
+(de) Tj
+(radiografía) Tj
+(dental) Tj
+(intraoral) Tj
+(\(periapical\),) Tj
+(en) Tj
+(cumplimiento) Tj
+(de) Tj
+(la) Tj
+(Resolución) Tj
+(1811) Tj
+(de) Tj
+(2025 del Ministerio de Salud y Protección Social y demás disposiciones vigentes en materia de protección radiológica.) Tj
+(Las) Tj
+(pruebas) Tj
+(fueron) Tj
+(realizadas) Tj
+(conforme) Tj
+(a) Tj
+(los) Tj
+(lineamientos) Tj
+(establecidos) Tj
+(en) Tj
+(el) Tj
+(documento) Tj
+(IAEA-TECDOC-1958,) Tj
+(Protocolos) Tj
+(de) Tj
+(Control) Tj
+(de) Tj
+(Calidad) Tj
+(para) Tj
+(Radiodiagnóstico) Tj
+(en) Tj
+(América) Tj
+(Latina) Tj
+(y) Tj
+(el) Tj
+(Caribe,) Tj
+(específicamente) Tj
+(en) Tj
+(el) Tj
+(Capítulo) Tj
+(3.A  Radiología Dental: Radiología Intraoral, aplicando la estructura metodológica definida para cada ensayo técnico.) Tj
+(El) Tj
+(control) Tj
+(de) Tj
+(calidad) Tj
+(se) Tj
+(ejecutó) Tj
+(mediante) Tj
+(procedimiento) Tj
+(técnico) Tj
+(no) Tj
+(invasivo,) Tj
+(desarrollado) Tj
+(bajo) Tj
+(condiciones) Tj
+(normales) Tj
+(de) Tj
+(operación) Tj
+(del) Tj
+(equipo) Tj
+(y) Tj
+(sin) Tj
+(intervención) Tj
+(física) Tj
+(sobre) Tj
+(sus) Tj
+(componentes) Tj
+(internos,) Tj
+(con) Tj
+(el) Tj
+(fin) Tj
+(de) Tj
+(verificar) Tj
+(que) Tj
+(los) Tj
+(parámetros) Tj
+(físicos y operacionales se mantengan dentro de los criterios de aceptación establecidos.) Tj
+(Las) Tj
+(pruebas) Tj
+(comprendieron) Tj
+(la) Tj
+(evaluación) Tj
+(de) Tj
+(condiciones) Tj
+(ambientales,) Tj
+(inspección) Tj
+(visual,) Tj
+(sistema) Tj
+(de) Tj
+(colimación) Tj
+(y) Tj
+(distancia) Tj
+(mínima) Tj
+(foco-piel,) Tj
+(exactitud) Tj
+(y) Tj
+(repetibilidad) Tj
+(del) Tj
+(tiempo) Tj
+(de) Tj
+(exposición,) Tj
+(exactitud) Tj
+(y) Tj
+(repetibilidad) Tj
+(de) Tj
+(la) Tj
+(tensión) Tj
+(del) Tj
+(tubo) Tj
+(de) Tj
+(rayos) Tj
+(X,) Tj
+(capa) Tj
+(hemirreductora) Tj
+(\(CHR\),) Tj
+(kerma) Tj
+(en) Tj
+(aire) Tj
+(incidente) Tj
+(y) Tj
+(rendimiento) Tj
+(del) Tj
+(tubo,) Tj
+(conforme) Tj
+(a) Tj
+(lo) Tj
+(indicado) Tj
+(en) Tj
+(el) Tj
+(protocolo) Tj
+(técnico) Tj
+(de) Tj
+(referencia.) Tj
+(Con) Tj
+(base) Tj
+(en) Tj
+(los) Tj
+(resultados) Tj
+(obtenidos,) Tj
+(se) Tj
+(emite) Tj
+(el) Tj
+(correspondiente) Tj
+(concepto) Tj
+(técnico) Tj
+(respecto al cumplimiento del equipo frente a los estándares de protección radiológica aplicables.) Tj
+(El) Tj
+(presente) Tj
+(informe) Tj
+(tendrá) Tj
+(una) Tj
+(vigencia) Tj
+(máxima) Tj
+(de) Tj
+(dos) Tj
+(\(2\)) Tj
+(años) Tj
+(contados) Tj
+(a) Tj
+(partir) Tj
+(de) Tj
+(la) Tj
+(fecha) Tj
+(de) Tj
+(su) Tj
+(emisión,) Tj
+(siempre) Tj
+(que no se presenten modificaciones técnicas, estructurales u operativas que alteren las condiciones evaluadas.) Tj
+(RESUMEN DE RESULTADOS) Tj
+(Tabla 18. Resumen de resultados de las pruebas de control de calidad.) Tj
+(Prueba realizada) Tj
+(Concepto) Tj
+(3.A.1 Evaluación de las Condiciones Ambientales o Estudio Ambiental o Levantamiento) Tj
+T* (Radiométrico) Tj
+(NO FAVORABLE) Tj
+(3.A.2 Inspección visual, descripción de blindajes y de la instalación) Tj
+(FAVORABLE) Tj
+(3.A.3 Sistema de colimación del haz y distancia mínima foco-piel) Tj
+(PENDIENTE) Tj
+(3.A.4 Exactitud y repetibilidad del tiempo de exposición) Tj
+(PENDIENTE) Tj
+(3.A.5 Exactitud y repetibilidad de la tensión del tubo de rayos X) Tj
+(NO APLICA) Tj
+(3.A.6 Capa hemirreductora \(CHR\)) Tj
+(PENDIENTE) Tj
+(3.A.7 Kerma en aire incidente) Tj
+(PENDIENTE) Tj
+(3.A.8 Valor del rendimiento del tubo de rayos X, repetibilidad y linealidad) Tj
+(PENDIENTE) Tj
+(3.A.9 Sistema de procesamiento de películas) Tj
+(NO EJECUTADA) Tj
+(CONCEPTO) Tj
+(Con) Tj
+(base) Tj
+(en) Tj
+(los) Tj
+(resultados) Tj
+(obtenidos) Tj
+(en) Tj
+(las) Tj
+(pruebas) Tj
+(de) Tj
+(control) Tj
+(de) Tj
+(calidad) Tj
+(realizadas) Tj
+(al) Tj
+(equipo) Tj
+(de) Tj
+(radiografía) Tj
+(intraoral,) Tj
+(y) Tj
+(de) Tj
+(acuerdo) Tj
+(con) Tj
+(los) Tj
+(criterios) Tj
+(establecidos) Tj
+(en) Tj
+(los) Tj
+(protocolos) Tj
+(de) Tj
+(control) Tj
+(de) Tj
+(calidad) Tj
+(aplicables,) Tj
+(se) Tj
+(concluye) Tj
+(que) Tj
+(el) Tj
+(desempeño del equipo evaluado es:) Tj
+(NO FAVORABLE) Tj
+(ACCIONES CORRECTIVAS) Tj
+(3.A.1. Evaluación de las Condiciones Ambientales o Estudio Ambiental o Levantamiento Radiométrico) Tj
+(Se) Tj
+(recomienda) Tj
+(evaluar) Tj
+(las) Tj
+(condiciones) Tj
+(de) Tj
+(blindaje) Tj
+(de) Tj
+(la) Tj
+(instalación,) Tj
+(revisar) Tj
+(la) Tj
+(carga) Tj
+(de) Tj
+(trabajo) Tj
+(del) Tj
+(equipo) Tj
+(y) Tj
+(adoptar) Tj
+(las) Tj
+(medidas) Tj
+(de) Tj
+(protección) Tj
+(radiológica) Tj
+(necesarias) Tj
+(para) Tj
+(garantizar) Tj
+(el) Tj
+(cumplimiento) Tj
+(de) Tj
+(los) Tj
+(niveles) Tj
+(de) Tj
+(restricción) Tj
+(de) Tj
+(dosis) Tj
+(establecidos.) Tj
+(Una) Tj
+(vez) Tj
+(subsanada) Tj
+(la) Tj
+(condición) Tj
+(identificada,) Tj
+(se) Tj
+(deberá) Tj
+(repetir) Tj
+(el) Tj
+(estudio) Tj
+(radiométrico) Tj
+(para) Tj
+(verificar) Tj
+(el) Tj
+(cumplimiento de los criterios establecidos.) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6a | Versión 1 \(PRE-INFORME\) | Generado: 15/11/2026) Tj
+(Página 4 de 5) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj
+(Sievert) Tj
+(Control de Calidad  MARCA-SINT MODELO-SINT) Tj
+(CLINICA-SINTETICA S.A.S.) Tj
+(3.A.9. Sistema de procesamiento de películas) Tj
+(Corregir la falla que impidió la ejecución de la prueba y reprogramar su realización en una visita posterior.) Tj
+(FIRMAS) Tj
+(Responsable Sievert S.A.S:) Tj
+(DIRECTOR-SINT) Tj
+(C.C. 0000000003) Tj
+(Director Técnico Sintético) Tj
+(Lic. SINT-0000) Tj
+(Responsable de visita:) Tj
+(RESPONSABLE-VISITA-SINT) Tj
+(C.C. 0000000001) Tj
+(Responsable de generación de documento:) Tj
+(GENERADOR-SINT) Tj
+(Físico Técnico) Tj
+(PRE-INFORME) Tj
+(FT-LEC-6a | Versión 1 \(PRE-INFORME\) | Generado: 15/11/2026) Tj
+(Página 5 de 5) Tj
+(www.sievert.com.co) Tj
+(estudiosycontroles@sievert.com.co) Tj
+(316 523 6658) Tj

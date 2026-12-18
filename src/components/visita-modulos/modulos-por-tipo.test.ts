@@ -5,11 +5,13 @@ vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({}) }));
 import { InfoModulo } from "./info-modulo";
 import { GrupoAModulo } from "./grupo-a-modulo";
 import { GrupoBModulo } from "./grupo-b-modulo";
+import { GrupoCModulo } from "./grupo-c-modulo";
 import { GrupoEModulo } from "./grupo-e-modulo";
 import { PreInformeModulo } from "./pre-informe-modulo";
 import { componenteDeModulo } from "./modulos-por-tipo";
 import { PeriGrupoAModulo } from "./periapical/peri-grupo-a-modulo";
 import { PeriGrupoBModulo } from "./periapical/peri-grupo-b-modulo";
+import { PeriGrupoCModulo } from "./periapical/peri-grupo-c-modulo";
 
 describe("componenteDeModulo", () => {
   it("resuelve los módulos de CONVENCIONAL", () => {
@@ -86,14 +88,41 @@ describe("componenteDeModulo — PERIAPICAL grupo-b (periapical-captura PR3a)", 
     expect(componenteDeModulo(tipo, "grupo-b")).not.toBe(GrupoBModulo);
   });
 
-  it.each(TIPOS)("%s declara exactamente grupo-a y grupo-b entre los módulos por tipo", (tipo) => {
-    expect(IDS.filter((id) => componenteDeModulo(tipo, id) !== undefined)).toEqual([
-      "grupo-a",
-      "grupo-b",
-    ]);
+  it.each(TIPOS)("%s declara grupo-a y grupo-b entre los módulos por tipo", (tipo) => {
+    expect(IDS.filter((id) => componenteDeModulo(tipo, id) !== undefined)).toEqual(
+      expect.arrayContaining(["grupo-a", "grupo-b"])
+    );
   });
 
   it("CONVENCIONAL sigue resolviendo su propio grupo-b", () => {
     expect(componenteDeModulo("CONVENCIONAL", "grupo-b")).toBe(GrupoBModulo);
+  });
+});
+
+describe("componenteDeModulo — PERIAPICAL grupo-c (periapical-captura PR4)", () => {
+  const TIPOS = ["PERIAPICAL", "PERIAPICAL_PORTATIL"] as const;
+  const IDS = ["grupo-a", "grupo-b", "grupo-c", "grupo-d", "grupo-e", "pre-informe"];
+
+  it.each(TIPOS)("%s resuelve grupo-c a PeriGrupoCModulo y no al de CONVENCIONAL", (tipo) => {
+    expect(componenteDeModulo(tipo, "grupo-c")).toBe(PeriGrupoCModulo);
+    expect(componenteDeModulo(tipo, "grupo-c")).not.toBe(GrupoCModulo);
+  });
+
+  it.each(TIPOS)("%s declara exactamente grupo-a, grupo-b y grupo-c", (tipo) => {
+    expect(IDS.filter((id) => componenteDeModulo(tipo, id) !== undefined)).toEqual([
+      "grupo-a",
+      "grupo-b",
+      "grupo-c",
+    ]);
+  });
+
+  it.each(TIPOS)("%s no resuelve pre-informe, grupo-d ni grupo-e", (tipo) => {
+    expect(componenteDeModulo(tipo, "pre-informe")).toBeUndefined();
+    expect(componenteDeModulo(tipo, "grupo-d")).toBeUndefined();
+    expect(componenteDeModulo(tipo, "grupo-e")).toBeUndefined();
+  });
+
+  it("CONVENCIONAL sigue resolviendo su propio grupo-c", () => {
+    expect(componenteDeModulo("CONVENCIONAL", "grupo-c")).toBe(GrupoCModulo);
   });
 });

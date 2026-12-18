@@ -74,3 +74,20 @@ Gates: G1 79/79 unmodified; parity 6/6 x2 (CI=true); coverage x5 (1899 tests): 4
 - 42501 notice: live query on `sync_retry[["peri_valores_base", rowId]]`, non-blocking `role="status"`, `logger.warn` once per mount (ref guard).
 - Tests: `peri-grupo-b-linea-base.test.tsx` (11). Mutations verified: editable inputs and removed once-guard each fail tests. Note: 3b.4 test passes before implementation (panel absent by default), so it was not observed RED.
 - Gates: characterization 79/79, parity 6/6 x2, coverage x3 green (1911 tests), tsc, eslint, prettier, next build OK.
+
+## PR 4 (PeriGrupoC 3.A.3 + 3.A.9) - COMPLETE (tasks 4.1-4.7)
+
+Branch `feat/periapical-captura-pr4` (stacked on pr3b). Commits: `test(periapical): vocabulario sistemasSinPelicula vs SISTEMAS_ADQUISICION`; `feat(periapical): PeriGrupoC colimacion 3.A.3 y procesamiento 3.A.9 con sistemas sin pelicula`; `feat(visita-modulos): entrada grupo-c para PERIAPICAL`; fix lint (ref update in effect).
+
+Files: `periapical/peri-grupo-c-modulo.tsx` (+ test, 19 tests), `lib/equipos/periapical/vocabulario-sistemas.test.ts` (4), `modulos-por-tipo.ts` (grupo-c for both tipos), `modulos-por-tipo.test.ts` (relaxed PR3a exact [a,b] to arrayContaining; new PR4 describe asserting exactly grupo-a/b/c, no pre-informe/d/e; numstat 32/3).
+
+Verified columns: `PeriColimacion` (distancia_foco_piel_min_cm, diametro_campo_medido_cm, cono interno/externo nominal), `PeriProcesamiento.resultado` (Visible | No_visible | No_aplica); evaluators read `colimacion` and `procesamiento.resultado` + `sistema_adquisicion` via `cargarTablasPeri`.
+
+TDD (Strict): 4.1 vocabulary test passes on first run (characterization of existing data); mutation "Digitalisado" fails it. 4.2-4.5 RED = import failure, GREEN 19/19. Mutations: writing `resultado` on digital (guard removed) fails 2 tests; "Digitalizado" treated as film (config mutated) fails 1 test. Guard RED: with map entry stashed, 4 tests fail.
+
+Deviations / notes:
+- Digital selector shows "Seleccionar" (stored value ignored) and is disabled; `resultado` never written.
+- 3.A.3 captures distancia, diametro del campo and cone diameters; no kV/mA/t/mAs or photos (not requested). 3.A.9 captures only `resultado` (no distancia_foco_pelicula / tecnica).
+- Pending 3.A.3 edits are flushed on unmount. No read-compute-write, so no write queue needed.
+
+Gates: G1 79/79; parity 6/6 x2 (CI=true); coverage x3 green (158 files / 1942 tests); tsc, eslint, prettier, next build OK.

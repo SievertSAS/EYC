@@ -152,6 +152,7 @@ function PanelLineaBase({
   datos: DatosEvalPeri | undefined;
 }) {
   const guardandoRef = useRef(false);
+  const [noFijada, setNoFijada] = useState(false);
   const avisadoRef = useRef(false);
 
   const estado = useLiveQuery(async () => {
@@ -204,9 +205,18 @@ function PanelLineaBase({
       if (resultado !== "existente") return;
       // Fila previa (p. ej. llegada por sync con kerma vacío): se actualiza esa misma fila.
       const previa = await db.peri_valores_base.where("equipo_id").equals(equipoId).first();
-      if (previa?.id && previa.kerma_base_mgy == null) {
+      if (previa?.id && previa.kerma_base_mgy == null && !previa.deleted_at) {
         await updateAndSync("peri_valores_base", previa.id, datosBase);
+        return;
       }
+      // La fila existe pero no se puede reutilizar (p. ej. un coordinador la
+      // reinició marcándola como borrada): el trigger solo deja a un
+      // coordinador cambiarla. No se escribe nada y se avisa en vez de callar.
+      setNoFijada(true);
+      logger.warn(
+        "peri:linea-base",
+        `no se pudo fijar la línea base del equipo ${equipoId.slice(0, 8)}: ya existe una fila previa`
+      );
     } catch (e) {
       falloEscritura("fijar la línea base")(e);
     } finally {
@@ -229,6 +239,14 @@ function PanelLineaBase({
           <Alert>
             El servidor rechazó la línea base de este equipo porque ya existe una fijada en otra
             visita. Puedes seguir capturando; la base local se corregirá al sincronizar.
+          </Alert>
+        </div>
+      )}
+      {noFijada && !fijada && (
+        <div role="status">
+          <Alert>
+            No se pudo fijar la línea base: este equipo ya tiene una registrada (posiblemente
+            reiniciada). Un coordinador debe habilitar una nueva.
           </Alert>
         </div>
       )}

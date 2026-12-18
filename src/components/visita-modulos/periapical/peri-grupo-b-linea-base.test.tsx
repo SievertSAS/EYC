@@ -192,6 +192,28 @@ describe("PeriGrupoBModulo — línea base de kerma (3.A.7)", () => {
     );
   });
 
+  it("base reiniciada por coordinador (fila borrada con kerma): fijar no es silencioso", async () => {
+    const { visitaId, equipoId } = await escenario();
+    await db.peri_valores_base.add(
+      filaBase(equipoId, { kerma_base_mgy: 2, deleted_at: AHORA, visita_origen_id: "vieja" })
+    );
+    const warn = vi.spyOn(logger, "warn");
+    render(<PeriGrupoBModulo visitaId={visitaId} />);
+    const boton = await screen.findByRole("button", { name: BOTON });
+    await waitFor(() => expect(boton).toBeEnabled(), ESPERA_SIEMBRA);
+    fireEvent.click(boton);
+    expect(
+      await screen.findByText(/no se pudo fijar la l[ií]nea base/i, {}, ESPERA_SIEMBRA)
+    ).toBeInTheDocument();
+    expect(warn).toHaveBeenCalledWith(
+      "peri:linea-base",
+      expect.stringContaining("no se pudo fijar")
+    );
+    const fila = await db.peri_valores_base.get(equipoId);
+    expect(fila?.kerma_base_mgy).toBe(2);
+    expect(fila?.deleted_at).toBe(AHORA);
+  });
+
   it("3b.4 visita sin equipo_id: el panel no se muestra", async () => {
     const { visitaId } = await escenario();
     await db.visitas.update(visitaId, { equipo_id: undefined } as never);

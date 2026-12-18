@@ -108,3 +108,28 @@ Commits: f924ac7 (collector: tubos, identificaciones, sala), b5e4b1c (tablas + t
   fallback). The "sin PDF" describe in `pre-informe-peri-modulo.test.tsx` (button assertion AND the source-import guard,
   which also forbade `generar-pre-informe`/`obtenerPlantillaVigente`) was inverted into "con PDF" (63+/8-). Editor stays unwired.
 - T3.7 No baseline-reset control introduced (diff review).
+
+
+## PR4 — switch (completed by the orchestrator after the apply agent stalled)
+
+Commits: a38cea5 (registration + `pre-informe` map entry + guard tests), b71e4f5 (cleanup SQL), 9c35715 (cleanup SQL
+hardening by the orchestrator: client name must contain PRUEBA; dry-run by default ending in ROLLBACK; single final
+result with row counts per table and Storage paths, because the SQL Editor shows only the last result).
+
+Pre-existing tests edited (visibility guards only): alcanzables.test.ts, modulos-por-tipo.test.ts,
+pre-informe-peri-modulo.test.tsx, periapical/index.test.ts, registry.test.ts (T4.3–T4.7) plus
+plantillas/page.test.tsx and equipo-form-dialog.test.tsx, whose only change is the type selectors now listing
+Periapical / Periapical Portátil (the intended effect). registry-completitud passes unedited.
+
+Checks: coverage ×3 green (2094), F1–F6 6/6 (CI), P1/P2 unchanged, characterization 79/79, tsc, lint 0 errors,
+format, next build.
+
+### Rollback
+
+- Revert ONLY this PR (#PR4). That restores the PR3 state: PERIAPICAL* out of `PACKAGES`, visit creation blocked
+  again, selectors back to Convencional only, and `getPackageImplementado` back to resolving the FT-LEC-6a texts
+  without registration.
+- PERIAPICAL visits already created stay in the database. Their visit page falls back to the default modules
+  (cannot progress), but their PDF stays generable: the dispatch resolves the periapical adapter from the adapter
+  map, independent of registration.
+- Test data from the manual check: `supabase/scripts/limpieza_cliente_prueba_periapical.sql` (soft delete only).

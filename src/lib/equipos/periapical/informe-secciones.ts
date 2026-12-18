@@ -272,3 +272,7 @@ export const CATALOGO_SECCIONES_PERI: SeccionInfoCatalogo[] = [
 
 /** `PERIAPICAL_PORTATIL` comparte el catálogo de PERIAPICAL (supuesto 19: el TECDOC 3.A no los distingue). */
 export const CATALOGO_SECCIONES_PERI_PORTATIL = CATALOGO_SECCIONES_PERI;
+
+/** Motivo mostrado en el módulo y en el PDF (Tabla 14) cuando la técnica de 3.A.7 difiere de la línea base. */
+export const MOTIVO_TECNICA_DISTINTA_3A7 =
+  "La técnica utilizada en esta visita (tensión, exposición o distancia) difiere de la registrada con el valor base institucional, por lo que la comparación no es concluyente.";

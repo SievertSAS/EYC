@@ -5,6 +5,7 @@ import { generarPreInforme } from "@/lib/pdf/generar-pre-informe";
 import { updateAndSync } from "@/lib/supabase/sync-engine";
 import { logger } from "@/lib/logger";
 import { obtenerPlantillaVigente } from "@/lib/plantillas/resolver";
+import { TIPO_INFORME_SIN_EQUIPO } from "@/lib/pdf/adaptadores-pdf";
 import { resolverConceptoReferencia28 } from "@/lib/workflow/concepto-referencia-28";
 
 // ============================================================
@@ -45,7 +46,7 @@ export async function publicarVersionOficial(
     const visita = await db.visitas.get(visitaId);
     const equipo = visita?.equipo_id ? await db.equipos.get(visita.equipo_id) : undefined;
     const plantilla = await obtenerPlantillaVigente(
-      equipo?.tipo_equipo ?? "CONVENCIONAL",
+      equipo?.tipo_equipo ?? TIPO_INFORME_SIN_EQUIPO,
       equipo?.tipo_instalacion ?? "fijo"
     );
 

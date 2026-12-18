@@ -6,6 +6,7 @@
 import { TIPOS_EQUIPO, type TipoEquipo } from "@/lib/db/types";
 import type { EquipmentPackage, ModuloVisita } from "./types";
 import { CONVENCIONAL_PACKAGE } from "./convencional";
+import { PERIAPICAL_PACKAGE, PERIAPICAL_PORTATIL_PACKAGE } from "./periapical";
 
 /** Paquetes disponibles — agregar nuevos tipos aquí */
 const PACKAGES: Partial<Record<TipoEquipo, EquipmentPackage>> = {
@@ -13,6 +14,15 @@ const PACKAGES: Partial<Record<TipoEquipo, EquipmentPackage>> = {
   // CT: CT_PACKAGE,
   // MAMOGRAFO: MAMOGRAFO_PACKAGE,
   // PANORAMICO: PANORAMICO_PACKAGE,
+};
+
+/**
+ * Paquetes ya implementados pero aún sin registrar (PR4 los registra). Solo
+ * sirven para resolver textos de plantilla; NO habilitan la creación de visitas.
+ */
+const IMPLEMENTADOS_SIN_REGISTRO: Partial<Record<TipoEquipo, EquipmentPackage>> = {
+  PERIAPICAL: PERIAPICAL_PACKAGE,
+  PERIAPICAL_PORTATIL: PERIAPICAL_PORTATIL_PACKAGE,
 };
 
 /**
@@ -77,6 +87,14 @@ const MODULOS_DEFAULT: ModuloVisita[] = [
  */
 export function getPackage(tipoEquipo: TipoEquipo): EquipmentPackage | undefined {
   return PACKAGES[tipoEquipo];
+}
+
+/**
+ * Paquete registrado o, si no, el implementado sin registrar. SOLO para
+ * resolver la plantilla; selectores y creación de visitas usan `getPackage`.
+ */
+export function getPackageImplementado(tipoEquipo: TipoEquipo): EquipmentPackage | undefined {
+  return PACKAGES[tipoEquipo] ?? IMPLEMENTADOS_SIN_REGISTRO[tipoEquipo];
 }
 
 /**

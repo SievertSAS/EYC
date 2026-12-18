@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { randomUUID } from "@/lib/uuid";
 import { logger } from "@/lib/logger";
 import type { VisitaEjecucion, PruebaResultado, GrupoResultado, Solicitud } from "@/lib/db/types";
-import { hasPackage, assertCanCreateVisitFor, NoPackageError } from "@/lib/equipos";
+import { hasPackage, getPackage, assertCanCreateVisitFor, NoPackageError } from "@/lib/equipos";
 
 // ============================================================
 //  Servicio de creación de visitas
@@ -168,7 +168,12 @@ export async function crearVisitaDesdeSolicitud(
     // siempre porque el catálogo agrupado (grupo_pruebas) no se sembró
     // (seedFromPackage está comentado, ver issue #36). No se falla la
     // creación, pero se registra para no perder el rastro.
-    if (equipo.tipo_equipo && hasPackage(equipo.tipo_equipo) && pruebasCreadas === 0) {
+    if (
+      equipo.tipo_equipo &&
+      hasPackage(equipo.tipo_equipo) &&
+      !getPackage(equipo.tipo_equipo)?.pruebasEnTablasPropias &&
+      pruebasCreadas === 0
+    ) {
       logger.warn(
         "visita:crear",
         `Visita ${visitaId!} creada SIN pruebas (catálogo grupo_pruebas vacío para ${equipo.tipo_equipo}?)`

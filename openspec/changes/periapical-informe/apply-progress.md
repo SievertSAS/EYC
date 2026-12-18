@@ -89,3 +89,22 @@ Commits: f924ac7 (collector: tubos, identificaciones, sala), b5e4b1c (tablas + t
   (the golden text extraction drops the em dash, so those cells show as `()` in the goldens).
 - Evidence images use the shared `drawImagenCard` (fixed 58x44 card, as CONVENCIONAL "otras identificaciones").
 - Photos of generador/tubo/colimador are drawn as a card under their table (not side by side as in CONVENCIONAL).
+
+## PR3 — Fixes, UI and package objects, still unregistered (T3.1–T3.7, all done)
+
+- T3.1 `getPackageImplementado` (registry.ts: `PACKAGES[t] ?? IMPLEMENTADOS_SIN_REGISTRO[t]`); `plantillas/base.ts` uses
+  `getPackage(t) ?? getPackageImplementado(t)` so the existing `base.test.ts` mock of `getPackage` keeps working.
+  `PACKAGES`, `getPackage`, `hasPackage`, `canCreateVisitFor`, selectors untouched. Test: `plantillas/resolver-peri.test.ts`.
+  The PDF tests still inject `src/test/plantilla-peri.ts` (optional switch not done; P1/P2 byte-identical).
+- T3.2 `TIPO_INFORME_SIN_EQUIPO` at `publicar-informe.ts` and `generar-pre-informe.ts` (same value). Test:
+  `workflow/publicar-informe-tipo.test.ts` (mocks the constant).
+- T3.3 `PERIAPICAL_PORTATIL_PACKAGE` (not registered). Test: `equipos/periapical/portatil.test.ts`.
+- T3.4 `EquipmentPackage.pruebasEnTablasPropias?: true` on both packages; `visita-service` skips the warn when set.
+  Test: `workflow/visita-service-peri.test.ts` (mock simulates the registration; PACKAGES untouched).
+- T3.5 `MOTIVO_TECNICA_DISTINTA_3A7` (informe-secciones.ts, same text as the former provisional constant, so P1/P2 are
+  unchanged); used by Tabla 14 note and `peri-grupo-b-modulo.tsx`. Test: `peri-grupo-b-motivo.test.tsx`.
+- T3.6 PDF button in `PreInformePeriModulo` (generate/download, `role?.usuarioId`, `null` -> alert message, errors via
+  logger, enabled in read-only states, plantilla via `obtenerPlantillaVigente` with `PERIAPICAL_PACKAGE.plantillaBase()`
+  fallback). The "sin PDF" describe in `pre-informe-peri-modulo.test.tsx` (button assertion AND the source-import guard,
+  which also forbade `generar-pre-informe`/`obtenerPlantillaVigente`) was inverted into "con PDF" (63+/8-). Editor stays unwired.
+- T3.7 No baseline-reset control introduced (diff review).

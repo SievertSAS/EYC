@@ -4,7 +4,7 @@ import { GRUPOS_PERIAPICAL } from "./grupos";
 import { estadoPruebasPorModulo } from "./estado-modulos";
 import { evaluarConceptoGeneral } from "./concepto-general";
 import { plantillaBase } from "./plantilla-base";
-import { CATALOGO_SECCIONES_PERI } from "./informe-secciones";
+import { CATALOGO_SECCIONES_PERI, CATALOGO_SECCIONES_PERI_PORTATIL } from "./informe-secciones";
 
 /**
  * Paquete de PERIAPICAL (FT-LEC-6a). NO está registrado en `PACKAGES`: hasta la
@@ -16,10 +16,24 @@ export const PERIAPICAL_PACKAGE: EquipmentPackage = {
   plantilla_informe: "FT-LEC-6a",
   modulos: MODULOS_PERIAPICAL,
   grupos: GRUPOS_PERIAPICAL,
-  // Stub hasta la fase 5: no produce documento.
+  // Hook sin uso (como CONVENCIONAL): el PDF sale por `generarPreInforme`.
   generarInforme: async () => null,
   estadoPruebasPorModulo,
   evaluarConceptoGeneral,
   plantillaBase,
   catalogoSecciones: () => CATALOGO_SECCIONES_PERI,
+  pruebasEnTablasPropias: true,
+};
+
+/**
+ * Paquete de PERIAPICAL_PORTATIL: mismo catálogo y plantilla que PERIAPICAL
+ * (supuesto 19). NO está registrado en `PACKAGES`. Su `generarInforme` es el
+ * mismo hook sin uso (devuelve `null`, como CONVENCIONAL): el PDF se genera por
+ * `generarPreInforme`.
+ */
+export const PERIAPICAL_PORTATIL_PACKAGE: EquipmentPackage = {
+  ...PERIAPICAL_PACKAGE,
+  tipo_equipo: "PERIAPICAL_PORTATIL",
+  nombre: "Equipo de radiografía intraoral portátil (periapical)",
+  catalogoSecciones: () => CATALOGO_SECCIONES_PERI_PORTATIL,
 };

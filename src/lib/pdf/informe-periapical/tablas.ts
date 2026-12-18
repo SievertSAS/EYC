@@ -12,6 +12,7 @@ import { esPortatil, type Tubo } from "@/lib/db/types";
 import { formatCapturado, formatDecimal } from "@/lib/decimal";
 import { formatFechaParcial } from "@/lib/fecha-parcial";
 import { CONFIG_PERI } from "@/lib/equipos/periapical/config-pruebas";
+import { MOTIVO_TECNICA_DISTINTA_3A7 } from "@/lib/equipos/periapical/informe-secciones";
 import {
   ITEMS_CONDICIONES_OPERACION_PERI,
   ITEMS_INSPECCION_EQUIPO_PERI,
@@ -392,20 +393,13 @@ export function tabla14(d: DatosPeriapical): TablaPdf {
   return { head, body: [[PROGRAMA_KERMA, cap(medido, 4), baseTexto, dif, concepto]] };
 }
 
-/**
- * Motivo provisional de "técnica distinta" hasta que PR3 lo reemplace por
- * `MOTIVO_TECNICA_DISTINTA_3A7` (periapical/informe-secciones.ts).
- */
-export const MOTIVO_TECNICA_DISTINTA_PROVISIONAL =
-  "La técnica utilizada en esta visita (tensión, exposición o distancia) difiere de la registrada con el valor base institucional, por lo que la comparación no es concluyente.";
-
 /** Nota bajo la Tabla 14: línea base nueva o motivo de "técnica distinta"; `undefined` si no hay nota. */
 export function notaKerma(d: DatosPeriapical): string | undefined {
   const r = calcularKermaBasePeri(d.tablas);
   if (r.estado === "sin_base" && r.candidatoBase != null) {
     return `El equipo no tiene un valor base institucional registrado: el kerma medido en esta visita (${cap(r.candidatoBase, 4)} mGy) queda como línea base para las evaluaciones posteriores.`;
   }
-  if (r.estado === "tecnica_distinta") return MOTIVO_TECNICA_DISTINTA_PROVISIONAL;
+  if (r.estado === "tecnica_distinta") return MOTIVO_TECNICA_DISTINTA_3A7;
   return undefined;
 }
 

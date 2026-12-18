@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
+import { MOTIVO_TECNICA_DISTINTA_3A7 } from "@/lib/equipos/periapical/informe-secciones";
 import { parseDecimal } from "@/lib/decimal";
 import { randomUUID } from "@/lib/uuid";
 import { useDb } from "@/components/db-provider";
@@ -460,9 +461,7 @@ function ResultadosEnVivo({ datos }: { datos: DatosEvalPeri | undefined }) {
             {fmt(kermaBase.candidatoBase, 2)} mGy (candidato a línea base).
           </p>
         )}
-        {kermaBase.estado === "tecnica_distinta" && (
-          <p>La técnica actual difiere de la de la línea base: la comparación queda pendiente.</p>
-        )}
+        {kermaBase.estado === "tecnica_distinta" && <p>{MOTIVO_TECNICA_DISTINTA_3A7}</p>}
         {kermaBase.estado === "evaluado" && (
           <p>
             Diferencia contra la línea base: {fmt(kermaBase.difPct, 1)} % (límite ±

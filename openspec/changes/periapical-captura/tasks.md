@@ -158,12 +158,12 @@ Manual checklist: CONVENCIONAL grupo-c and info unchanged; `sistema_adquisicion`
 
 Spec: Pre-informe editor without PDF; Isolation. NOT in `MODULOS_POR_TIPO`, NOT in the map.
 
-- [ ] 5.1 RED: `pre-informe-peri-modulo.test.tsx` (direct import): seeds missing sections from `CATALOGO_SECCIONES_PERI` one row at a time with `agregarIgnorandoDuplicado`; pre-existing sections kept; unique error ignored.
-- [ ] 5.2 RED: shows conceptos from `evaluarConceptoPruebaPeri(codigo, await cargarTablasPeri(id))` and texts from `PERIAPICAL_PACKAGE.plantillaBase()` (not `obtenerPlantillaVigente`); section edit persists via `updateAndSync("conv_informe_secciones")`.
-- [ ] 5.3 RED: no PDF button, no `generarInforme`/`generar-pre-informe` import (static import scan).
-- [ ] 5.4 GREEN: create `periapical/pre-informe-peri-modulo.tsx`. Do NOT touch `pre-informe-modulo.tsx`, the map or `MODULOS_POR_TIPO`.
-- [ ] 5.5 Guard additive: `componenteDeModulo(PERIAPICAL*, "pre-informe")` still `undefined`; PERIAPICAL not in `PACKAGES`; isolation scan green.
-- [ ] 5.6 Gates G1-G8 plus `git diff main -- src/components/visita-modulos/convencional src/lib/equipos/registry.ts` shows no change in G4 files.
+- [x] 5.1 RED: `pre-informe-peri-modulo.test.tsx` (direct import): seeds missing sections from `CATALOGO_SECCIONES_PERI` one row at a time with `agregarIgnorandoDuplicado`; pre-existing sections kept; unique error ignored.
+- [x] 5.2 RED: shows conceptos from `evaluarConceptoPruebaPeri(codigo, await cargarTablasPeri(id))` and texts from `PERIAPICAL_PACKAGE.plantillaBase()` (not `obtenerPlantillaVigente`); section edit persists via `updateAndSync("conv_informe_secciones")`.
+- [x] 5.3 RED: no PDF button, no `generarInforme`/`generar-pre-informe` import (static import scan).
+- [x] 5.4 GREEN: create `periapical/pre-informe-peri-modulo.tsx`. Do NOT touch `pre-informe-modulo.tsx`, the map or `MODULOS_POR_TIPO`.
+- [x] 5.5 Guard additive: `componenteDeModulo(PERIAPICAL*, "pre-informe")` still `undefined`; PERIAPICAL not in `PACKAGES`; isolation scan green.
+- [x] 5.6 Gates G1-G8 plus `git diff main -- src/components/visita-modulos/convencional src/lib/equipos/registry.ts` shows no change in G4 files.
 
 Commits: (a) `feat(periapical): editor de secciones del pre-informe`; (b) `test(periapical): guards sin PDF y sin registro`.
 Rollback: revert PR5; nothing depends on it until phase 5.

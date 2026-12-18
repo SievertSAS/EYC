@@ -1,0 +1,391 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
+import { ArrowLeft, FileText, Loader2, ToggleLeft, ToggleRight, Wrench } from "lucide-react";
+import { db } from "@/lib/db";
+import { logger } from "@/lib/logger";
+import { randomUUID } from "@/lib/uuid";
+import { useDb } from "@/components/db-provider";
+import { updateAndSync } from "@/lib/supabase/sync-engine";
+import type { SyncStatus } from "@/lib/db/types";
+import { Card, CardContent } from "@/components/ui/card";
+import { irAModulo } from "@/lib/modulo-nav";
+import { Alert, StepHeader } from "@/components/visita-modulos/compartido";
+import type { PlantillaBase } from "@/lib/plantillas/textos-base";
+import type { TextosPrueba } from "@/lib/plantillas/types";
+import { PERIAPICAL_PACKAGE } from "@/lib/equipos/periapical";
+import {
+  CATALOGO_SECCIONES_PERI,
+  CATALOGO_SECCIONES_PERI_PORTATIL,
+} from "@/lib/equipos/periapical/informe-secciones";
+import { cargarTablasPeri, evaluarConceptoPruebaPeri } from "@/lib/equipos/periapical/evaluacion";
+import type { PeriInformeSeccion } from "@/lib/equipos/periapical/db/types";
+import { agregarIgnorandoDuplicado, useSembrarUnaVez } from "./sembrar";
+
+// ============================================================
+//  Editor de secciones del pre-informe de PERIAPICAL (PR5, sin cablear).
+//
+//  Refleja los campos editables del editor CONVENCIONAL (incluida,
+//  "no se pudo ejecutar", acciones correctivas, análisis y motivo de no
+//  aplica) sobre `conv_informe_secciones`, pero sin PDF: la generación del
+//  informe es de la fase 5. Los textos salen de `PERIAPICAL_PACKAGE
+//  .plantillaBase()` porque el resolver de plantillas vigentes devuelve la base
+//  genérica mientras PERIAPICAL no esté registrado.
+// ============================================================
+
+const DEBOUNCE_MS = 800;
+const NO_EJECUTADA = "No_favorable_no_ejecutada";
+
+type CatalogoSeccion = (typeof CATALOGO_SECCIONES_PERI)[number];
+
+/** El portátil comparte los códigos pero tiene su propio catálogo. */
+function catalogoDeTipo(tipo: string | null | undefined): readonly CatalogoSeccion[] {
+  return tipo === "PERIAPICAL_PORTATIL"
+    ? CATALOGO_SECCIONES_PERI_PORTATIL
+    : CATALOGO_SECCIONES_PERI;
+}
+
+function etiquetaConcepto(
+  seccion: PeriInformeSeccion,
+  automatico: string | undefined
+): { texto: string; clase: string } {
+  if (!seccion.incluida) return { texto: "No aplica", clase: "bg-slate-100 text-slate-500" };
+  if (seccion.concepto === NO_EJECUTADA) {
+    return { texto: "No favorable (no ejecutada)", clase: "bg-amber-100 text-amber-700" };
+  }
+  if (automatico === "Conforme")
+    return { texto: "Conforme", clase: "bg-emerald-100 text-emerald-700" };
+  if (automatico === "No_conforme") {
+    return { texto: "No conforme", clase: "bg-red-100 text-red-700" };
+  }
+  return { texto: "Pendiente", clase: "bg-slate-100 text-slate-500" };
+}
+
+/**
+ * Textarea con guardado diferido: escribe tras `DEBOUNCE_MS` sin cambios, al
+ * perder el foco y al desmontar (nunca se pierde el último texto tecleado).
+ */
+function CampoTexto({
+  etiqueta,
+  valorInicial,
+  alto,
+  placeholder,
+  onGuardar,
+}: {
+  etiqueta: string;
+  valorInicial: string;
+  alto: string;
+  placeholder: string;
+  onGuardar: (v: string) => void;
+}) {
+  const [valor, setValor] = useState(valorInicial);
+  const pendiente = useRef<string | null>(null);
+  const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const guardarRef = useRef(onGuardar);
+  useEffect(() => {
+    guardarRef.current = onGuardar;
+  });
+
+  const volcar = useCallback(() => {
+    if (temporizador.current) clearTimeout(temporizador.current);
+    temporizador.current = null;
+    if (pendiente.current === null) return;
+    const v = pendiente.current;
+    pendiente.current = null;
+    guardarRef.current(v);
+  }, []);
+
+  useEffect(() => volcar, [volcar]);
+
+  return (
+    <textarea
+      aria-label={etiqueta}
+      className={`w-full rounded-lg border border-slate-200 p-2.5 text-xs font-medium resize-none ${alto} focus:outline-none focus:ring-2 focus:ring-primary/20`}
+      value={valor}
+      placeholder={placeholder}
+      onChange={(e) => {
+        setValor(e.target.value);
+        pendiente.current = e.target.value;
+        if (temporizador.current) clearTimeout(temporizador.current);
+        temporizador.current = setTimeout(volcar, DEBOUNCE_MS);
+      }}
+      onBlur={volcar}
+    />
+  );
+}
+
+function SeccionPeri({
+  seccion,
+  catalogo,
+  textos,
+  conceptoAuto,
+  onUpdate,
+}: {
+  seccion: PeriInformeSeccion;
+  catalogo: CatalogoSeccion;
+  textos: TextosPrueba;
+  conceptoAuto: string | undefined;
+  onUpdate: (fields: Partial<PeriInformeSeccion>) => void;
+}) {
+  const aplica = seccion.incluida;
+  const noEjecutada = seccion.concepto === NO_EJECUTADA;
+  const etiqueta = etiquetaConcepto(seccion, conceptoAuto);
+  const accionDefault =
+    conceptoAuto === "Conforme"
+      ? textos.accionesConforme
+      : conceptoAuto === "No_conforme"
+        ? textos.accionesNoConforme
+        : undefined;
+  const analisisGuardado = seccion.observaciones?.trim() ? seccion.observaciones : undefined;
+  const motivoGuardado = seccion.metodologia_no_aplica?.trim()
+    ? seccion.metodologia_no_aplica
+    : undefined;
+
+  return (
+    <section
+      aria-label={`Sección ${catalogo.codigo}`}
+      className={`rounded-lg border bg-white ${
+        aplica ? "border-slate-200" : "border-dashed border-slate-300 bg-slate-50/50"
+      }`}
+    >
+      <div className="flex items-center gap-2 p-3">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={aplica}
+          aria-label={`La prueba ${catalogo.codigo} aplica`}
+          onClick={() => onUpdate({ incluida: !seccion.incluida })}
+          className="flex-shrink-0"
+        >
+          {aplica ? (
+            <ToggleRight className="w-6 h-6 text-primary" />
+          ) : (
+            <ToggleLeft className="w-6 h-6 text-slate-300" />
+          )}
+        </button>
+        <button
+          type="button"
+          aria-label={`No se pudo ejecutar ${catalogo.codigo}`}
+          aria-pressed={noEjecutada}
+          title="Marcar: no se pudo ejecutar por falla de un componente"
+          onClick={() =>
+            // `null`, no `undefined`: un `undefined` no sobrevive el JSON del push y el
+            // valor viejo volvería en el siguiente pull.
+            onUpdate({ concepto: noEjecutada ? null : NO_EJECUTADA })
+          }
+          className={`flex-shrink-0 p-1 rounded-lg ${noEjecutada ? "bg-amber-100" : "hover:bg-slate-100"}`}
+        >
+          <Wrench className={`w-3.5 h-3.5 ${noEjecutada ? "text-amber-600" : "text-slate-300"}`} />
+        </button>
+        <div className="flex-1 min-w-0">
+          <span className="text-xs font-medium text-primary">{catalogo.codigo}</span>{" "}
+          <span className="text-xs font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">
+            Grupo {catalogo.grupo}
+          </span>
+          <p className="text-xs font-bold text-slate-800 truncate">{catalogo.nombre}</p>
+        </div>
+        <span
+          data-testid={`concepto-${catalogo.codigo}`}
+          className={`text-xs font-bold px-2 py-0.5 rounded ${etiqueta.clase}`}
+        >
+          {etiqueta.texto}
+        </span>
+      </div>
+
+      <div className="px-3 pb-3 ml-8 space-y-3 border-t border-slate-100 pt-3">
+        {aplica ? (
+          <>
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-slate-400">Acciones correctivas</label>
+              <CampoTexto
+                key={`${seccion.id}-${conceptoAuto ?? ""}`}
+                etiqueta={`Acciones correctivas ${catalogo.codigo}`}
+                valorInicial={seccion.acciones_correctivas ?? accionDefault ?? ""}
+                alto="h-20"
+                placeholder="Describa las acciones correctivas requeridas..."
+                onGuardar={(v) => onUpdate({ acciones_correctivas: v || undefined })}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-slate-400">Análisis</label>
+              <CampoTexto
+                key={seccion.id}
+                etiqueta={`Análisis ${catalogo.codigo}`}
+                valorInicial={analisisGuardado ?? textos.analisis ?? ""}
+                alto="h-32"
+                placeholder="Análisis de los resultados de la prueba..."
+                onGuardar={(v) =>
+                  // Igual al predeterminado (o vacío) = sin texto propio. `null` para limpiar.
+                  onUpdate({
+                    observaciones: !v.trim() || v === textos.analisis ? null : v,
+                  })
+                }
+              />
+            </div>
+          </>
+        ) : (
+          <div className="space-y-1">
+            <label className="text-xs font-medium text-slate-400">
+              Metodología (motivo de no aplica)
+            </label>
+            <CampoTexto
+              key={seccion.id}
+              etiqueta={`Motivo de no aplica ${catalogo.codigo}`}
+              valorInicial={motivoGuardado ?? textos.metodologiaNoAplica ?? ""}
+              alto="h-20"
+              placeholder="Motivo por el que la prueba no aplica..."
+              onGuardar={(v) =>
+                onUpdate({
+                  metodologia_no_aplica: !v.trim() || v === textos.metodologiaNoAplica ? null : v,
+                })
+              }
+            />
+          </div>
+        )}
+
+        <details>
+          <summary className="text-xs font-bold text-slate-400 cursor-pointer hover:text-primary">
+            Ver textos del informe (objetivo, metodología, criterio)
+          </summary>
+          <div className="mt-2 space-y-2 text-xs text-slate-500 leading-relaxed">
+            <div>
+              <span className="font-medium text-slate-600">Objetivo: </span>
+              {textos.objetivo}
+            </div>
+            <div>
+              <span className="font-medium text-slate-600">Instrumentación: </span>
+              {textos.instrumentacion}
+            </div>
+            <div>
+              <span className="font-medium text-slate-600">Metodología: </span>
+              {textos.metodologia}
+            </div>
+            <div>
+              <span className="font-medium text-slate-600">Criterio: </span>
+              {textos.criterio}
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+  );
+}
+
+export function PreInformePeriModulo({ visitaId }: { visitaId: string }) {
+  const { isReady } = useDb();
+
+  const data = useLiveQuery(async () => {
+    if (!isReady || !visitaId) return null;
+    const visita = await db.visitas.get(visitaId);
+    if (!visita) return null;
+    const equipo = visita.equipo_id ? await db.equipos.get(visita.equipo_id) : undefined;
+    const secciones = await db.conv_informe_secciones
+      .where("visita_id")
+      .equals(visitaId)
+      .filter((s) => !s.deleted_at)
+      .sortBy("orden");
+    const datos = await cargarTablasPeri(visitaId);
+    return { visita, tipo: equipo?.tipo_equipo, secciones, datos };
+  }, [isReady, visitaId]);
+
+  const catalogo = useMemo(() => catalogoDeTipo(data?.tipo), [data?.tipo]);
+
+  // ─── Siembra: solo las secciones que faltan, una a una ───
+  const faltantes = useMemo(() => {
+    if (!data) return [];
+    const existentes = new Set(data.secciones.map((s) => s.prueba_codigo));
+    return catalogo.filter((c) => !existentes.has(c.codigo));
+  }, [data, catalogo]);
+
+  const sembrar = useCallback(() => {
+    const ahora = new Date().toISOString();
+    const filas: PeriInformeSeccion[] = faltantes.map((c) => ({
+      id: randomUUID(),
+      visita_id: visitaId,
+      prueba_codigo: c.codigo,
+      orden: c.orden,
+      incluida: true,
+      creado_en: ahora,
+      // Sin esto la fila queda invisible para pushAllPending/fullSync.
+      sync_status: "pending" as SyncStatus,
+      last_modified: ahora,
+    })) as PeriInformeSeccion[];
+    agregarIgnorandoDuplicado(
+      "conv_informe_secciones",
+      filas as (PeriInformeSeccion & { id: string })[]
+    ).catch((e) => logger.error("peri:pre-informe", "No se pudo sembrar las secciones", e));
+  }, [faltantes, visitaId]);
+  useSembrarUnaVez(visitaId, faltantes.length > 0, sembrar);
+
+  // ─── Textos de la plantilla del paquete (no el resolver, ver cabecera) ───
+  const plantilla: PlantillaBase = useMemo(() => PERIAPICAL_PACKAGE.plantillaBase!(), []);
+  const textosDe = useMemo(() => {
+    const m = new Map<string, TextosPrueba>();
+    for (const p of plantilla.pruebas) m.set(p.codigo, p.textos);
+    return m;
+  }, [plantilla]);
+
+  async function updateSeccion(id: string | undefined, fields: Partial<PeriInformeSeccion>) {
+    if (!id) return;
+    try {
+      await updateAndSync("conv_informe_secciones", id, fields);
+    } catch (e) {
+      logger.error("peri:pre-informe", "No se pudo guardar la sección", e);
+    }
+  }
+
+  if (!isReady || data === undefined) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 gap-4">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+        <p className="text-slate-500 font-bold">Cargando módulo...</p>
+      </div>
+    );
+  }
+  if (data === null) {
+    return <Alert>No se pudo cargar la visita.</Alert>;
+  }
+
+  const readOnly = data.visita.estado_visita !== "en_progreso";
+  const porCodigo = new Map(data.secciones.map((s) => [s.prueba_codigo, s]));
+
+  return (
+    <div className="space-y-6 pb-10">
+      <button
+        type="button"
+        onClick={() => irAModulo(visitaId)}
+        className="flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-primary"
+      >
+        <ArrowLeft className="w-4 h-4" /> Volver al workspace
+      </button>
+
+      <StepHeader step="Pre-informe" title="Secciones del informe" icon={FileText}>
+        <p className="text-xs text-slate-500">
+          Revisa los conceptos automáticos y ajusta los textos de cada prueba.
+        </p>
+      </StepHeader>
+
+      <Card>
+        <CardContent
+          className={`space-y-2 p-4 ${readOnly ? "pointer-events-none opacity-60" : ""}`}
+        >
+          {catalogo.map((cat) => {
+            const seccion = porCodigo.get(cat.codigo);
+            if (!seccion) return null;
+            return (
+              <SeccionPeri
+                key={seccion.id}
+                seccion={seccion}
+                catalogo={cat}
+                textos={textosDe.get(cat.codigo) ?? {}}
+                conceptoAuto={evaluarConceptoPruebaPeri(cat.codigo, data.datos)}
+                onUpdate={(fields) => updateSeccion(seccion.id, fields)}
+              />
+            );
+          })}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

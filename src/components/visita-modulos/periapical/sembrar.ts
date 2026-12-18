@@ -24,7 +24,11 @@ export type TablaFilaUnica =
   | "conv_raysafe_setup";
 
 /** Tablas multi-fila sembradas por defecto (items de inspección, tomas). */
-export type TablaMultiFila = TablaFilaUnica | "conv_inspeccion_items" | "conv_raysafe_mediciones";
+export type TablaMultiFila =
+  | TablaFilaUnica
+  | "conv_inspeccion_items"
+  | "conv_raysafe_mediciones"
+  | "conv_informe_secciones";
 
 async function agregarUna(tabla: string, fila: { id: string }): Promise<ResultadoSiembra> {
   try {

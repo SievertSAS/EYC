@@ -14,15 +14,21 @@ import {
 import { TIPOS_EQUIPO } from "@/lib/db/types";
 
 describe("registry — paquetes por tipo de equipo", () => {
-  it("solo CONVENCIONAL tiene paquete hoy", () => {
-    expect(getPackagedEquipmentTypes()).toEqual(["CONVENCIONAL"]);
+  it("CONVENCIONAL y los dos periapicales tienen paquete hoy", () => {
+    expect(getPackagedEquipmentTypes()).toEqual([
+      "CONVENCIONAL",
+      "PERIAPICAL",
+      "PERIAPICAL_PORTATIL",
+    ]);
     expect(hasPackage("CONVENCIONAL")).toBe(true);
     expect(getPackage("CONVENCIONAL")).toBeDefined();
   });
 
   it("los demás tipos no tienen paquete", () => {
     for (const tipo of TIPOS_EQUIPO) {
-      if (tipo === "CONVENCIONAL") continue;
+      if (tipo === "CONVENCIONAL" || tipo === "PERIAPICAL" || tipo === "PERIAPICAL_PORTATIL") {
+        continue;
+      }
       expect(hasPackage(tipo), tipo).toBe(false);
       expect(getPackage(tipo), tipo).toBeUndefined();
     }
@@ -67,14 +73,14 @@ describe("registry — guard del hallazgo #7 (canCreateVisitFor)", () => {
 
 describe("NoPackageError — mensaje genérico", () => {
   it("incluye el tipo, no nombra a CONVENCIONAL y conserva la referencia al hallazgo #7", () => {
-    const msg = new NoPackageError("PERIAPICAL").message;
-    expect(msg).toContain("PERIAPICAL");
+    const msg = new NoPackageError("CT").message;
+    expect(msg).toContain("CT");
     expect(msg).not.toContain("CONVENCIONAL");
     expect(msg).toContain("#7");
   });
 
   it("canCreateVisitFor sigue rechazando un tipo sin paquete", () => {
-    expect(canCreateVisitFor("PERIAPICAL")).toBe(false);
+    expect(canCreateVisitFor("CT")).toBe(false);
   });
 });
 
@@ -85,23 +91,42 @@ describe("registry — hooks de los paquetes registrados", () => {
     expect(pkg.evaluarConceptoGeneral).toBeTypeOf("function");
     expect(pkg.plantillaBase).toBeTypeOf("function");
   });
+
+  it.each(["PERIAPICAL", "PERIAPICAL_PORTATIL"] as const)(
+    "%s define los tres hooks de despacho y permite crear visitas",
+    (tipo) => {
+      const pkg = getPackage(tipo)!;
+      expect(pkg.estadoPruebasPorModulo).toBeTypeOf("function");
+      expect(pkg.evaluarConceptoGeneral).toBeTypeOf("function");
+      expect(pkg.plantillaBase).toBeTypeOf("function");
+      expect(canCreateVisitFor(tipo)).toBe(true);
+    }
+  );
 });
 
 describe("tiposEquipoSeleccionables — selector de tipos con paquete", () => {
-  it("ofrece solo los tipos con paquete (hoy CONVENCIONAL)", () => {
-    expect(tiposEquipoSeleccionables()).toEqual(["CONVENCIONAL"]);
+  it("ofrece solo los tipos con paquete (CONVENCIONAL y periapicales)", () => {
+    expect(tiposEquipoSeleccionables()).toEqual([
+      "CONVENCIONAL",
+      "PERIAPICAL",
+      "PERIAPICAL_PORTATIL",
+    ]);
   });
 
   it("editar un equipo de un tipo sin paquete conserva ese tipo y ningún otro no empaquetado", () => {
     const tipos = tiposEquipoSeleccionables("VARIOS_RX");
     expect(tipos).toContain("CONVENCIONAL");
     expect(tipos).toContain("VARIOS_RX");
-    expect(tipos).toHaveLength(2);
+    expect(tipos).toHaveLength(4);
   });
 
   it("un equipo legacy RX_PORTATIL sigue mostrando su tipo al editarlo (#187)", () => {
     expect(tiposEquipoSeleccionables("RX_PORTATIL")).toContain("RX_PORTATIL");
-    expect(tiposEquipoSeleccionables("CONVENCIONAL")).toEqual(["CONVENCIONAL"]);
+    expect(tiposEquipoSeleccionables("CONVENCIONAL")).toEqual([
+      "CONVENCIONAL",
+      "PERIAPICAL",
+      "PERIAPICAL_PORTATIL",
+    ]);
   });
 
   it("un tipo recién registrado aparece sin tocar el selector", () => {

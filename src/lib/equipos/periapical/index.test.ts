@@ -8,7 +8,7 @@ import { GRUPOS_PERIAPICAL } from "./grupos";
 import { CATALOGO_SECCIONES_PERI } from "./informe-secciones";
 import { canCreateVisitFor, getPackage, getPackagedEquipmentTypes } from "@/lib/equipos/registry";
 
-describe("PERIAPICAL_PACKAGE (sin registrar)", () => {
+describe("PERIAPICAL_PACKAGE (registrado)", () => {
   it("expone módulos, grupos, plantilla y catálogo de PERIAPICAL", () => {
     expect(PERIAPICAL_PACKAGE.tipo_equipo).toBe("PERIAPICAL");
     expect(PERIAPICAL_PACKAGE.plantilla_informe).toBe("FT-LEC-6a");
@@ -49,9 +49,10 @@ describe("PERIAPICAL_PACKAGE (sin registrar)", () => {
     });
   });
 
-  it("no está registrado: sin paquete, sin creación de visita, fuera de los tipos con paquete", () => {
-    expect(getPackage("PERIAPICAL")).toBeUndefined();
-    expect(canCreateVisitFor("PERIAPICAL")).toBe(false);
-    expect(getPackagedEquipmentTypes()).not.toContain("PERIAPICAL");
+  it("está registrado: con paquete, creación de visita permitida y entre los tipos con paquete", () => {
+    expect(getPackage("PERIAPICAL")).toBe(PERIAPICAL_PACKAGE);
+    expect(canCreateVisitFor("PERIAPICAL")).toBe(true);
+    expect(canCreateVisitFor("PERIAPICAL_PORTATIL")).toBe(true);
+    expect(getPackagedEquipmentTypes()).toContain("PERIAPICAL");
   });
 });

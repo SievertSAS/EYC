@@ -91,3 +91,16 @@ Deviations / notes:
 - Pending 3.A.3 edits are flushed on unmount. No read-compute-write, so no write queue needed.
 
 Gates: G1 79/79; parity 6/6 x2 (CI=true); coverage x3 green (158 files / 1942 tests); tsc, eslint, prettier, next build OK.
+
+## PR 5 — PreInformePeriModulo (unwired)
+
+Done 5.1–5.6. `periapical/pre-informe-peri-modulo.tsx` + test (19 tests), direct import only; not in `MODULOS_POR_TIPO`/map.
+- Catalog by tipo: `CATALOGO_SECCIONES_PERI_PORTATIL` for `PERIAPICAL_PORTATIL` (same array today; test mocks it as a subset so using the fixed one fails).
+- Seeding: only missing codes, `agregarIgnorandoDuplicado` (added `conv_informe_secciones` to `TablaMultiFila`), `sync_status: "pending"`, ref guard once per visita.
+- Concepto: `evaluarConceptoPruebaPeri(codigo, cargarTablasPeri(id))`; texts from `PERIAPICAL_PACKAGE.plantillaBase()`.
+- Mirrored editable fields (CONVENCIONAL `SeccionCard`): `incluida` toggle, "no se pudo ejecutar" override (`concepto`, null to clear), `acciones_correctivas`, `observaciones` (Análisis, cleared with null when equal to default/empty), `metodologia_no_aplica` (when off). Text edits debounced 800 ms, flushed on blur and unmount.
+- Intentionally omitted: `noAplicaAutomatico` rules (CONVENCIONAL-only), "Restaurar predeterminado" button, datos-faltantes panel, summary stats, toggle-all, reorder, PDF.
+- Guards: `componenteDeModulo(PERIAPICAL*, "pre-informe")` undefined; PERIAPICAL absent from PACKAGES (in the same test file).
+- Mutation checks: omitting sync_status pending and using the fixed catalog for portátil each fail a test.
+
+Gates: G1 79/79; parity 6/6 x2 (CI=true); coverage x3 green (159 files / 1961 tests); tsc, eslint, prettier, next build OK.

@@ -138,7 +138,9 @@ export function PeriGrupoCModulo({ visitaId }: { visitaId: string }) {
   // seguidos descartaría todos menos el último.
   const colimacionPending = useRef<Partial<Record<CampoColimacion, number | undefined>>>({});
   const colimacionIdRef = useRef<string | undefined>(undefined);
-  colimacionIdRef.current = colimacionId;
+  useEffect(() => {
+    colimacionIdRef.current = colimacionId;
+  }, [colimacionId]);
 
   const volcarColimacion = useCallback(() => {
     if (colimacionTimer.current) clearTimeout(colimacionTimer.current);

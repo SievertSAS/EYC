@@ -140,13 +140,13 @@ Manual checklist: CONVENCIONAL visits unchanged; no PERIAPICAL screen reachable;
 
 Spec: 3.A.3 and 3.A.9 (Vocabulary match; Film-less system; Film system). Info module not edited (design decision: `sistema_adquisicion` already captured).
 
-- [ ] 4.1 RED: vocabulary test: every entry of `CONFIG_PERI.sistemasSinPelicula` is in `SISTEMAS_ADQUISICION` (`db/types.ts`) exactly ("Digital", "Digitalizado").
-- [ ] 4.2 RED: `peri-grupo-c-modulo.test.tsx`: `peri_colimacion` and `peri_procesamiento` seeded with `id = visitaId`; StrictMode one row each; existing row not overwritten.
-- [ ] 4.3 RED: 3.A.3 numeric inputs debounced 600 ms (`vi.useFakeTimers`) then `updateAndSync`; live concepto from peri evaluators.
-- [ ] 4.4 RED: equipo with Digital or Digitalizado -> selector disabled, notice, live result "No aplica", `resultado` never written.
-- [ ] 4.5 RED: film system, undefined, "No Aplica", "Monitor analogo" treated as film; "No visible" persists `No_visible` and shows Conforme; "Visible" shows No conforme.
-- [ ] 4.6 GREEN: create `peri-grupo-c-modulo.tsx`; add `grupo-c` entries (both tipos) in `modulos-por-tipo.ts`; guard test now asserts entries exactly `grupo-a/b/c`, no `info`/`pre-informe`.
-- [ ] 4.7 Gates G1-G8. `registry-completitud` and `PACKAGES` tests unmodified.
+- [x] 4.1 RED: vocabulary test: every entry of `CONFIG_PERI.sistemasSinPelicula` is in `SISTEMAS_ADQUISICION` (`db/types.ts`) exactly ("Digital", "Digitalizado").
+- [x] 4.2 RED: `peri-grupo-c-modulo.test.tsx`: `peri_colimacion` and `peri_procesamiento` seeded with `id = visitaId`; StrictMode one row each; existing row not overwritten.
+- [x] 4.3 RED: 3.A.3 numeric inputs debounced 600 ms (`vi.useFakeTimers`) then `updateAndSync`; live concepto from peri evaluators.
+- [x] 4.4 RED: equipo with Digital or Digitalizado -> selector disabled, notice, live result "No aplica", `resultado` never written.
+- [x] 4.5 RED: film system, undefined, "No Aplica", "Monitor analogo" treated as film; "No visible" persists `No_visible` and shows Conforme; "Visible" shows No conforme.
+- [x] 4.6 GREEN: create `peri-grupo-c-modulo.tsx`; add `grupo-c` entries (both tipos) in `modulos-por-tipo.ts`; guard test now asserts entries exactly `grupo-a/b/c`, no `info`/`pre-informe`.
+- [x] 4.7 Gates G1-G8. `registry-completitud` and `PACKAGES` tests unmodified.
 
 Commits: (a) `test(periapical): vocabulario sistemasSinPelicula vs SISTEMAS_ADQUISICION`; (b) `feat(periapical): PeriGrupoC colimacion 3.A.3`; (c) `feat(periapical): procesamiento 3.A.9 con sistemas sin pelicula`; (d) `feat(visita-modulos): entrada grupo-c para PERIAPICAL`.
 Rollback: revert PR4; 3.A.9 vocabulary test is independent.

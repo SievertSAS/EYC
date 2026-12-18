@@ -27,7 +27,7 @@ import {
   etiquetaTipoEquipo,
   type ConfiguracionInforme,
 } from "@/lib/db/types";
-import { cargarAdaptadorPdf } from "@/lib/pdf/adaptadores-pdf";
+import { cargarAdaptadorPdf, TIPO_INFORME_SIN_EQUIPO } from "@/lib/pdf/adaptadores-pdf";
 import { logger } from "@/lib/logger";
 import { descargarEvidencia } from "@/lib/supabase/storage";
 import { reducirParaPdf } from "@/lib/pdf/imagen-pdf";
@@ -373,7 +373,7 @@ export async function generarPreInforme(
   const plantilla =
     opts?.plantilla ??
     (await obtenerPlantillaVigente(
-      datos.equipo?.tipo_equipo ?? "CONVENCIONAL",
+      datos.equipo?.tipo_equipo ?? TIPO_INFORME_SIN_EQUIPO,
       // #187: el portátil usa la variante portátil de la plantilla.
       datos.equipo?.tipo_instalacion ?? "fijo"
     ));

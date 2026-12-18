@@ -68,14 +68,14 @@ Commit plan (work-unit-commits, conventional): `refactor(pdf): mover cargadores 
 
 Commit plan: `feat(pdf): lienzo de layout para informe periapical` (T2a.1); `feat(pdf): carcasa del informe periapical con golden P1` (T2a.2–T2a.4).
 
-## PR2b — Test sections 3.A.1–3.A.9, Tablas 1–17, evidence (~650 lines)
+## PR2b — Test sections 3.A.1–3.A.9, Tablas 1–17, evidence + equipment block (DONE; size exception)
 
-- [ ] T2b.1 RED then GREEN: 3.A heading and 3.A.1–3.A.9 over `SUBSECCIONES_PRUEBA` (Objetivo, Instrumentación, Metodología, Resultados, Análisis, Criterio, Evidencia, Concepto, Acciones), `textosDePrueba` overlaid by `conv_informe_secciones`; `incluida=false` uses `renderNoAplicaCompacto`. Files: `generar-informe-periapical.ts` (may split into `informe-periapical/*.ts` helpers). Spec: Report structure (Full report); Data collection (Section edits honored).
-- [ ] T2b.2 RED then GREEN: Tablas 1–2 (shared pure calculation behind `evaluarLevantamiento`; export it purely if needed, results unchanged, G2 79/79), 3 and 5 (inspección, protección), 4 (`parametros_consola`, `raysafeSetup`), 6 (colimación). Spec: Report structure (Tablas 1–18 present).
-- [ ] T2b.3 RED then GREEN: Tablas 7–8, 9–10, 11–12 (`calcularTiempoPeri`, `calcularKvPeri`, `calcularChrPeri`), 13–14 (kerma 3.A.7 via `calcularKermaBasePeri`; `sin_base` shows "becomes the baseline" note; `tecnica_distinta` shows a placeholder motive until PR3), 15–16 (`calcularRendimientoPeri`), 17 (procesamiento, "No aplica" acquisition). Spec: Report structure.
-- [ ] T2b.4 RED then GREEN: evidence images by `prueba_codigo`/`slot` (Gráfica evidence) with `drawImagenCard`. Spec: Report structure.
-- [ ] T2b.5 Golden P1 (fixed) updated and NEW P2 (PORTATIL). RED: P2 text equals P1 text except the tipo-specific fields; scans for placeholders and non-finite values. Never edit `__paridad__` F1–F6. Spec: Texts per tipo; No template placeholders; Synthetic data and peri golden.
-- [ ] T2b.6 Remove the stub `return null` path for non-guarded cases; run G1, G2, G9, `npm run test:coverage`.
+- [x] T2b.1 RED then GREEN: 3.A heading and 3.A.1–3.A.9 over `SUBSECCIONES_PRUEBA` (Objetivo, Instrumentación, Metodología, Resultados, Análisis, Criterio, Evidencia, Concepto, Acciones), `textosDePrueba` overlaid by `conv_informe_secciones`; `incluida=false` uses `renderNoAplicaCompacto`. Files: `generar-informe-periapical.ts` (may split into `informe-periapical/*.ts` helpers). Spec: Report structure (Full report); Data collection (Section edits honored).
+- [x] T2b.2 RED then GREEN: Tablas 1–2 (shared pure calculation behind `evaluarLevantamiento`; export it purely if needed, results unchanged, G2 79/79), 3 and 5 (inspección, protección), 4 (`parametros_consola`, `raysafeSetup`), 6 (colimación). Spec: Report structure (Tablas 1–18 present).
+- [x] T2b.3 RED then GREEN: Tablas 7–8, 9–10, 11–12 (`calcularTiempoPeri`, `calcularKvPeri`, `calcularChrPeri`), 13–14 (kerma 3.A.7 via `calcularKermaBasePeri`; `sin_base` shows "becomes the baseline" note; `tecnica_distinta` shows a placeholder motive until PR3), 15–16 (`calcularRendimientoPeri`), 17 (procesamiento, "No aplica" acquisition). Spec: Report structure.
+- [x] T2b.4 RED then GREEN: evidence images by `prueba_codigo`/`slot` (Gráfica evidence) with `drawImagenCard`. Spec: Report structure.
+- [x] T2b.5 Golden P1 (fixed) updated and NEW P2 (PORTATIL). RED: P2 text equals P1 text except the tipo-specific fields; scans for placeholders and non-finite values. Never edit `__paridad__` F1–F6. Spec: Texts per tipo; No template placeholders; Synthetic data and peri golden.
+- [x] T2b.6 Remove the stub `return null` path for non-guarded cases; run G1, G2, G9, `npm run test:coverage`.
 
 Commit plan: `feat(pdf): secciones 3.A.1-3.A.9 del informe periapical` (T2b.1); `feat(pdf): tablas 1-17 del informe periapical` (T2b.2–T2b.3); `feat(pdf): evidencias y goldens P1/P2 del informe periapical` (T2b.4–T2b.6).
 

@@ -47,3 +47,45 @@
   other identifications) are NOT scheduled in any PR2a/PR2b task. Datos Generales + Datos de la Instalacion (A65-A96)
   are rendered. Decide whether to add them to PR2b.
 - PR1 test `generar-informe-periapical.test.ts` now stubs `fetch` (the generator renders, so it loads the logo).
+
+## PR2b — Test sections 3.A.1-3.A.9, Tablas 1-17, evidence, equipment block (DONE, local commits, not pushed; size exception)
+
+Commits: f924ac7 (collector: tubos, identificaciones, sala), b5e4b1c (tablas + textos), 898a3b5 (renderer, evidencias, goldens P1/P2).
+
+- Orchestrator addition: equipment identification block (CE_NIT A98-A142) rendered inside INFORMACION DE LA PRACTICA
+  (`informe-periapical/equipo.ts`): generador, tubo(s) (numbered when >1; one all-"No reporta" table when none),
+  colimador / sistema de adquisicion, condiciones ambientales, otras identificaciones (or "No se reportan..."). The
+  collector now loads `tubos`, `equipo_identificaciones` (ordered, photo resolved to data URL) and `sala_dimensiones`
+  (mirrors CONVENCIONAL `recopilarDatos`; read-only reference, CONVENCIONAL untouched).
+- T2b.1 `informe-periapical/secciones.ts`: 3.A heading + 3.A.n.1-9 over `SUBSECCIONES_PRUEBA`; `incluida=false` ->
+  Metodologia with `metodologia_no_aplica` (or catalog default) + `renderNoAplicaCompacto`; "no ejecutada" keeps the
+  full format; `observaciones` replaces the Analisis; `acciones_correctivas` replaces the catalog actions.
+- T2b.2-T2b.3 `informe-periapical/tablas.ts` (pure row builders, unit-tested without a PDF). Data source per table:
+  T1 `conv_mediciones` (tasa mSv/h) | T2 `conv_mediciones` persisted dosis_anual/T/tipo_area/concepto + `levantamientoSetup`
+  (carga de trabajo) | T3 `conv_inspeccion_items` seccion=equipo vs `ITEMS_INSPECCION_EQUIPO_PERI` | T4
+  `conv_inspeccion_items` seccion=condiciones_operacion vs `ITEMS_CONDICIONES_OPERACION_PERI` | T5
+  `conv_elementos_proteccion` | T6 `peri_colimacion` | T7/T9 raw RaySafe principal shots | T8 `calcularTiempoPeri` | T10
+  `calcularKvPeri` | T11 raw shots with chr | T12 `calcularChrPeri` | T13 bloque 3 shots at the clinical kV | T14
+  `calcularKermaBasePeri` (+ `peri_valores_base`) | T15 `disparosRendimientoPeri` | T16 `calcularRendimientoPeri` +
+  `linealidadConsecutiva` | T17 `peri_procesamiento` / `sistema_adquisicion` | T18 (PR2a) effective concepts.
+- T2b.4 evidences by `prueba_codigo`/`slot` via `drawImagenCard` (3.A.1 plano, 3.A.2 equipo + elemento_<id>).
+- T2b.5 goldens: P1 regenerated (local, reviewed), P2 NEW (portatil); a third test asserts P2 == P1 except the cover
+  tipo line and "Foco grueso" (No aplica). Shared synthetic fixture: `src/test/peri-sintetica.ts` (all nine tests
+  complete: 3.A.1 NO FAVORABLE, 3.A.9 no ejecutada).
+- T2b.6 the only `return null` left is the final+pending guard (the stub path was removed in PR2a).
+
+### Deviations / notes
+- Tabla 4 follows the TEMPLATE (CE_NIT A379: "Condiciones de operacion del equipo" checklist, 12 items), not the
+  design table row ("parametros_consola, raysafeSetup"); `parametros_consola` is honored by Tabla 8/10 through
+  `calcularTiempoPeri` (exactitud "—" when the console shows no time).
+- `evaluacion.ts` (periapical) got ADDITIVE exports only: `kvClinico`, `masNominal`, `disparosRendimientoPeri` (the
+  latter extracted from `calcularRendimientoPeri`, same filter). `pruebas/levantamiento.ts` untouched (Tabla 1-2 read
+  the persisted per-point values; carga de trabajo uses `cargaTrabajoEstimada`). G2 79/79.
+- 3.A.7 `tecnica_distinta` shows `MOTIVO_TECNICA_DISTINTA_PROVISIONAL` (tablas.ts); PR3 T3.5 replaces it with the
+  shared constant. `sin_base` shows the "queda como linea base" note with the candidate value.
+- Tests extended (not on main): `adaptadores/periapical.test.ts` (PR1) +1 test; `periapical-paridad.test.ts` (PR2a)
+  fixture moved to `src/test/peri-sintetica.ts`, P1 assertions kept (+ 3.A heading in the order check), P2 added.
+- Tables with no data print one "Sin datos registrados." row (the 17 tables always appear); empty cells print "—"
+  (the golden text extraction drops the em dash, so those cells show as `()` in the goldens).
+- Evidence images use the shared `drawImagenCard` (fixed 58x44 card, as CONVENCIONAL "otras identificaciones").
+- Photos of generador/tubo/colimador are drawn as a card under their table (not side by side as in CONVENCIONAL).

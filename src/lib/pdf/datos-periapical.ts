@@ -10,7 +10,10 @@ import type {
   Contacto,
   Equipo,
   Informe,
+  SalaDimensiones,
   Sede,
+  SubtablaIdentificacion,
+  Tubo,
   UbicacionRx,
   Usuario,
   VisitaEjecucion,
@@ -31,6 +34,16 @@ export interface EvidenciaPdf {
   height: number;
 }
 
+/** Identificación del equipo (foto de la placa o "otra identificación") ya resuelta. */
+export interface IdentificacionPdf {
+  subtabla: SubtablaIdentificacion;
+  /** Para `tubo`: id del tubo al que pertenece la foto. */
+  ref_id?: string;
+  nombre: string;
+  /** `undefined` si la foto no se pudo resolver (el informe imprime solo el rótulo). */
+  dataUrl?: string;
+}
+
 export interface DatosPeriapical {
   visita: VisitaEjecucion;
   equipo?: Equipo;
@@ -48,6 +61,12 @@ export interface DatosPeriapical {
   /** Ediciones del físico por código de prueba (`conv_informe_secciones`). */
   secciones: Map<string, PeriInformeSeccion>;
   evidencias: EvidenciaPdf[];
+  /** Tubos vivos del equipo (bloque de identificación del equipo, A111-A123). */
+  tubos: Tubo[];
+  /** Fotos de generador/tubo/colimador y "otras identificaciones", en orden. */
+  identificaciones: IdentificacionPdf[];
+  /** Dimensiones de la sala de la ubicación (descripción de la instalación 3.A.2.4). */
+  sala?: SalaDimensiones;
   /** Director Técnico configurado por el coordinador. */
   configuracionInforme?: ConfiguracionInforme;
   /** Usuario que genera el informe (firma de generación). */

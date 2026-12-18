@@ -5,9 +5,10 @@
 //  forma estática. NO importar `generar-pre-informe` (los activos salen de
 //  `activos-informe.ts`).
 //
-//  Carcasa (PR2a): portada, CONTENIDO, INFORMACIÓN DE LA PRÁCTICA, INTRODUCCIÓN,
-//  RESUMEN (Tabla 18), CONCEPTO, ACCIONES CORRECTIVAS y FIRMAS. Las pruebas
-//  3.A.1-3.A.9 y las Tablas 1-17 llegan en la fase siguiente (PR2b).
+//  Portada, CONTENIDO, INFORMACIÓN DE LA PRÁCTICA (con la identificación del
+//  equipo), INTRODUCCIÓN, 3.A (3.A.1-3.A.9, Tablas 1-17), RESUMEN (Tabla 18),
+//  CONCEPTO, ACCIONES CORRECTIVAS y FIRMAS. Las pruebas y sus tablas viven en
+//  `informe-periapical/`.
 // ============================================================
 
 import { logger } from "@/lib/logger";
@@ -31,11 +32,14 @@ import type { AdaptadorPdfPeriapical } from "./adaptadores-pdf";
 import type { DatosPeriapical } from "./datos-periapical";
 import { getLogoBase64, getMarcaAguaBase64 } from "./activos-informe";
 import { crearLienzo, type Lienzo } from "./lienzo-informe";
+import { tablaClaveValor } from "./informe-periapical/dibujo";
+import { dibujarEquipo } from "./informe-periapical/equipo";
+import { dibujarPruebas } from "./informe-periapical/secciones";
+import { ACCION_NO_EJECUTADA, etiquetaConcepto } from "./informe-periapical/textos";
 import {
   COLOR_ALT_ROW,
   COLOR_BLACK,
   COLOR_GRAY,
-  COLOR_HEADER_BG,
   COLOR_PRIMARY,
   CONTENT_RIGHT,
   CONTENT_WIDTH,
@@ -63,8 +67,6 @@ export interface OpcionesInformePeriapical {
 
 const NO_REPORTA = "No reporta";
 const SIN_ACCIONES = "No se requieren acciones correctivas";
-const ACCION_NO_EJECUTADA =
-  "Corregir la falla que impidió la ejecución de la prueba y reprogramar su realización en una visita posterior.";
 const TEXTO_CONCEPTO =
   "Con base en los resultados obtenidos en las pruebas de control de calidad realizadas al equipo de radiografía intraoral, y de acuerdo con los criterios establecidos en los protocolos de control de calidad aplicables, se concluye que el desempeño del equipo evaluado es:";
 const VIGENCIA =
@@ -126,21 +128,6 @@ export function conceptoGeneralInforme(
   return "FAVORABLE";
 }
 
-function etiquetaConcepto(v: Veredicto): string {
-  switch (v) {
-    case "Conforme":
-      return "FAVORABLE";
-    case "No_conforme":
-      return "NO FAVORABLE";
-    case "No_aplica":
-      return "NO APLICA";
-    case "No_favorable_no_ejecutada":
-      return "NO EJECUTADA";
-    default:
-      return "PENDIENTE";
-  }
-}
-
 // ─── Formato de campos ───
 
 function textoCampo(v: string | null | undefined, fallback = NO_REPORTA): string {
@@ -188,23 +175,6 @@ interface Ctx {
   opts?: OpcionesInformePeriapical;
   firmaDirector?: string;
   firmaGeneracion?: string;
-}
-
-function tablaClaveValor(l: Lienzo, filas: string[][]) {
-  l.autoTable(l.doc, {
-    startY: l.y,
-    margin: TABLE_MARGIN,
-    body: filas,
-    theme: "grid",
-    rowPageBreak: "avoid",
-    bodyStyles: { fontSize: FONT.tableBody, textColor: COLOR_BLACK },
-    alternateRowStyles: { fillColor: COLOR_ALT_ROW },
-    columnStyles: {
-      0: { fontStyle: "bold", cellWidth: 60, fillColor: COLOR_HEADER_BG },
-      1: { cellWidth: CONTENT_WIDTH - 60 },
-    },
-  });
-  l.y = l.lastAutoTableFinalY() + SPACE.table.after;
 }
 
 function dibujarPortada(l: Lienzo, c: Ctx, logoBase64: string) {
@@ -434,6 +404,9 @@ function dibujarInformacionPractica(l: Lienzo, c: Ctx) {
     ["mAs máximo usado", texto(datos.visita.mas_maximo_usado)],
     ["No. de radiografías/semana", texto(datos.visita.radiografias_por_semana)],
   ]);
+
+  // Identificación del equipo (A98-A142): generador, tubos, colimador, ambiente y otras.
+  dibujarEquipo(l, datos);
 }
 
 function dibujarIntroduccion(l: Lienzo, c: Ctx) {
@@ -705,7 +678,7 @@ export async function generarInformePeriapical(
   dibujarPortada(l, ctx, logoBase64);
   dibujarInformacionPractica(l, ctx);
   dibujarIntroduccion(l, ctx);
-  // PR2b: 3.A (3.A.1-3.A.9, Tablas 1-17) va aquí, entre la introducción y el resumen.
+  dibujarPruebas(l, { datos, plantilla, secciones });
   dibujarResumenYConcepto(l, ctx, secciones);
   dibujarAccionesCorrectivas(l, ctx, secciones);
   dibujarFirmas(l, ctx);

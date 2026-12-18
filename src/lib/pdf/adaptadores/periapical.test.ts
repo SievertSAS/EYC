@@ -219,4 +219,64 @@ describe("adaptador PDF periapical — recopilarDatos", () => {
       CATALOGO_SECCIONES_PERI_PORTATIL
     );
   });
+  it("carga tubos vivos, identificaciones del equipo (orden y foto) y sala (bloque del equipo)", async () => {
+    const g = await visitaPeri();
+    const eq = g.equipo.id!;
+    // seedGraph ya agrega un tubo; uno extra soft-deleted no debe aparecer.
+    await db.tubos.add({
+      id: "t-borrado",
+      equipo_id: eq,
+      marca: "BORRADO",
+      deleted_at: "2026-01-02T00:00:00Z",
+      ...S,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+    await db.equipo_identificaciones.bulkAdd([
+      {
+        id: "i2",
+        equipo_id: eq,
+        subtabla: "otra",
+        nombre: "Segunda",
+        orden: 2,
+        url_storage: "eq/i2.png",
+        ...S,
+      },
+      {
+        id: "i1",
+        equipo_id: eq,
+        subtabla: "generador",
+        nombre: "Placa generador",
+        orden: 1,
+        url_storage: "eq/i1.png",
+        ...S,
+      },
+      {
+        id: "i3",
+        equipo_id: eq,
+        subtabla: "otra",
+        nombre: "Borrada",
+        orden: 3,
+        deleted_at: "2026-01-02T00:00:00Z",
+        ...S,
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ] as any);
+    await db.sala_dimensiones.add({
+      id: "s1",
+      ubicacion_id: g.ubicacion.id!,
+      ancho_m: 3,
+      largo_m: 4,
+      alto_m: 2.5,
+      area_m2: 12,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+    const d = await recopilarDatos(g.visita!.id!, g.equipo);
+    expect(d.tubos.map((t) => t.id)).not.toContain("t-borrado");
+    expect(d.tubos.length).toBeGreaterThan(0);
+    expect(d.identificaciones.map((i) => i.nombre)).toEqual(["Placa generador", "Segunda"]);
+    expect(d.identificaciones[0].subtabla).toBe("generador");
+    expect(d.identificaciones[1].subtabla).toBe("otra");
+    expect(d.identificaciones[0].dataUrl).toMatch(/^data:/);
+    expect(d.sala?.area_m2).toBe(12);
+  });
 });

@@ -39,7 +39,11 @@ describe("PlantillasPage", () => {
     const campo = (await screen.findByText("Tipo de equipo")).parentElement!;
     fireEvent.click(within(campo).getByRole("combobox"));
     const opciones = await screen.findAllByRole("option");
-    expect(opciones.map((o) => o.textContent)).toEqual(["Convencional"]);
+    expect(opciones.map((o) => o.textContent)).toEqual([
+      "Convencional",
+      "Periapical",
+      "Periapical Portátil",
+    ]);
   });
 
   it("sin versiones publicadas, precarga los textos del sistema y lo indica", async () => {

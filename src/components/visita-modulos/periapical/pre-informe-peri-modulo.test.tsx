@@ -411,15 +411,17 @@ describe("PreInformePeriModulo", () => {
     });
   });
 
-  describe("guards (sin cablear, sin registrar)", () => {
-    it("no hay componente pre-informe para PERIAPICAL*", () => {
-      expect(componenteDeModulo("PERIAPICAL", "pre-informe")).toBeUndefined();
-      expect(componenteDeModulo("PERIAPICAL_PORTATIL", "pre-informe")).toBeUndefined();
+  describe("cableado (registrado)", () => {
+    it("PERIAPICAL* resuelve pre-informe a PreInformePeriModulo", () => {
+      expect(componenteDeModulo("PERIAPICAL", "pre-informe")).toBe(PreInformePeriModulo);
+      expect(componenteDeModulo("PERIAPICAL_PORTATIL", "pre-informe")).toBe(PreInformePeriModulo);
     });
 
-    it("PERIAPICAL sigue fuera del registro de paquetes", () => {
-      expect(getPackage("PERIAPICAL")).toBeUndefined();
-      expect(getPackagedEquipmentTypes()).not.toContain("PERIAPICAL");
+    it("PERIAPICAL* está en el registro de paquetes", () => {
+      expect(getPackage("PERIAPICAL")).toBeDefined();
+      expect(getPackagedEquipmentTypes()).toEqual(
+        expect.arrayContaining(["PERIAPICAL", "PERIAPICAL_PORTATIL"])
+      );
     });
   });
 });

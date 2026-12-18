@@ -7,15 +7,15 @@ beforeEach(async () => {
   await resetTestDb();
 });
 
-describe("cargarAdaptadorPdf — PERIAPICAL (sin registro en PACKAGES)", () => {
+describe("cargarAdaptadorPdf — PERIAPICAL (registrados en PACKAGES)", () => {
   it("PERIAPICAL y PERIAPICAL_PORTATIL resuelven el adaptador de formato periapical", async () => {
     expect((await cargarAdaptadorPdf("PERIAPICAL"))?.formato).toBe("periapical");
     expect((await cargarAdaptadorPdf("PERIAPICAL_PORTATIL"))?.formato).toBe("periapical");
   });
 
-  it("la resolución no depende del registro: ninguno está en PACKAGES", () => {
-    expect(hasPackage("PERIAPICAL")).toBe(false);
-    expect(hasPackage("PERIAPICAL_PORTATIL")).toBe(false);
+  it("ambos tipos están registrados en PACKAGES", () => {
+    expect(hasPackage("PERIAPICAL")).toBe(true);
+    expect(hasPackage("PERIAPICAL_PORTATIL")).toBe(true);
   });
 
   it("CONVENCIONAL sigue resolviendo el adaptador convencional", async () => {

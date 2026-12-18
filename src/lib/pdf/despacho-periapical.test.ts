@@ -38,8 +38,7 @@ describe("generarPreInforme — despacho temprano PERIAPICAL", () => {
   it.each<TipoEquipo>(["PERIAPICAL", "PERIAPICAL_PORTATIL"])(
     "%s devuelve el resultado del generador periapical sin tocar el flujo legacy",
     async (tipo) => {
-      // Sin registro: el despacho no depende de PACKAGES.
-      expect(hasPackage(tipo)).toBe(false);
+      expect(hasPackage(tipo)).toBe(true);
       const { visita } = await seedGraph({ tipoEquipo: tipo });
       const prueba = vi.spyOn(db.prueba_resultados, "where");
       const opts = { usuarioGeneradorId: "u-1", qrDataUrl: "data:image/png;base64,AAAA" };

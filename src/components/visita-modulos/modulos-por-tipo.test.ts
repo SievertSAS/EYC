@@ -12,6 +12,7 @@ import { componenteDeModulo } from "./modulos-por-tipo";
 import { PeriGrupoAModulo } from "./periapical/peri-grupo-a-modulo";
 import { PeriGrupoBModulo } from "./periapical/peri-grupo-b-modulo";
 import { PeriGrupoCModulo } from "./periapical/peri-grupo-c-modulo";
+import { PreInformePeriModulo } from "./periapical/pre-informe-peri-modulo";
 
 describe("componenteDeModulo", () => {
   it("resuelve los módulos de CONVENCIONAL", () => {
@@ -48,16 +49,21 @@ describe("componenteDeModulo — PERIAPICAL (guard de despacho, periapical-captu
     "pre-informe",
   ];
 
-  it.each(TIPOS)("%s no resuelve pre-informe (queda la vista legada, Q1)", (tipo) => {
-    expect(componenteDeModulo(tipo, "pre-informe")).toBeUndefined();
-  });
+  it.each(TIPOS)(
+    "%s resuelve pre-informe a PreInformePeriModulo y no al de CONVENCIONAL",
+    (tipo) => {
+      expect(componenteDeModulo(tipo, "pre-informe")).toBe(PreInformePeriModulo);
+      expect(componenteDeModulo(tipo, "pre-informe")).not.toBe(PreInformeModulo);
+    }
+  );
 
-  it.each(TIPOS)("%s solo declara entradas dentro de info y grupo-a/b/c", (tipo) => {
+  it.each(TIPOS)("%s solo declara entradas dentro de info, grupo-a/b/c y pre-informe", (tipo) => {
     const resueltos = IDS_CONOCIDOS.filter((id) => componenteDeModulo(tipo, id) !== undefined);
-    expect(["info", "grupo-a", "grupo-b", "grupo-c"]).toEqual(expect.arrayContaining(resueltos));
+    expect(["info", "grupo-a", "grupo-b", "grupo-c", "pre-informe"]).toEqual(
+      expect.arrayContaining(resueltos)
+    );
     expect(resueltos).not.toContain("grupo-d");
     expect(resueltos).not.toContain("grupo-e");
-    expect(resueltos).not.toContain("pre-informe");
   });
 });
 
@@ -108,16 +114,16 @@ describe("componenteDeModulo — PERIAPICAL grupo-c (periapical-captura PR4)", (
     expect(componenteDeModulo(tipo, "grupo-c")).not.toBe(GrupoCModulo);
   });
 
-  it.each(TIPOS)("%s declara exactamente grupo-a, grupo-b y grupo-c", (tipo) => {
+  it.each(TIPOS)("%s declara exactamente grupo-a, grupo-b, grupo-c y pre-informe", (tipo) => {
     expect(IDS.filter((id) => componenteDeModulo(tipo, id) !== undefined)).toEqual([
       "grupo-a",
       "grupo-b",
       "grupo-c",
+      "pre-informe",
     ]);
   });
 
-  it.each(TIPOS)("%s no resuelve pre-informe, grupo-d ni grupo-e", (tipo) => {
-    expect(componenteDeModulo(tipo, "pre-informe")).toBeUndefined();
+  it.each(TIPOS)("%s no resuelve grupo-d ni grupo-e", (tipo) => {
     expect(componenteDeModulo(tipo, "grupo-d")).toBeUndefined();
     expect(componenteDeModulo(tipo, "grupo-e")).toBeUndefined();
   });

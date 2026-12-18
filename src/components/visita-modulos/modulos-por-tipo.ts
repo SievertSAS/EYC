@@ -16,6 +16,7 @@ import { PreInformeModulo } from "./pre-informe-modulo";
 import { PeriGrupoAModulo } from "./periapical/peri-grupo-a-modulo";
 import { PeriGrupoBModulo } from "./periapical/peri-grupo-b-modulo";
 import { PeriGrupoCModulo } from "./periapical/peri-grupo-c-modulo";
+import { PreInformePeriModulo } from "./periapical/pre-informe-peri-modulo";
 
 export type ModuloComponent = ComponentType<{ visitaId: string }>;
 
@@ -34,16 +35,17 @@ const MODULOS_POR_TIPO: Partial<Record<TipoEquipo, Record<string, ModuloComponen
     "grupo-e": GrupoEModulo,
     "pre-informe": PreInformeModulo,
   },
-  // PERIAPICAL: solo los módulos ya implementados. Sin `pre-informe` (queda la vista legada).
   PERIAPICAL: {
     "grupo-a": PeriGrupoAModulo,
     "grupo-b": PeriGrupoBModulo,
     "grupo-c": PeriGrupoCModulo,
+    "pre-informe": PreInformePeriModulo,
   },
   PERIAPICAL_PORTATIL: {
     "grupo-a": PeriGrupoAModulo,
     "grupo-b": PeriGrupoBModulo,
     "grupo-c": PeriGrupoCModulo,
+    "pre-informe": PreInformePeriModulo,
   },
 };
 

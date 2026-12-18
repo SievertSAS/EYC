@@ -338,6 +338,19 @@ export async function generarPreInforme(
     conceptoReferencia28?: boolean;
   }
 ): Promise<Blob | null> {
+  // Despacho temprano: una visita PERIAPICAL* nunca entra al flujo
+  // CONVENCIONAL/legacy. Se resuelve por el adaptador (no por el registro) y el
+  // generador se carga con import() dinámico, fuera del grafo del paquete.
+  const visitaDespacho = await db.visitas.get(visitaId);
+  const equipoDespacho = visitaDespacho?.equipo_id
+    ? await db.equipos.get(visitaDespacho.equipo_id)
+    : undefined;
+  const adaptadorDespacho = await cargarAdaptadorPdf(equipoDespacho?.tipo_equipo);
+  if (adaptadorDespacho?.formato === "periapical") {
+    const { generarInformePeriapical } = await import("./generar-informe-periapical");
+    return generarInformePeriapical(visitaId, adaptadorDespacho, opts);
+  }
+
   const [{ jsPDF }, { default: autoTable }, logoBase64] = await Promise.all([
     import("jspdf"),
     import("jspdf-autotable"),

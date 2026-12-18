@@ -122,13 +122,13 @@ Manual checklist: CONVENCIONAL grupo-b import and numbering unchanged; PDF parid
 
 Spec: Kerma baseline (First visit writes baseline; Baseline already set; Trigger conflict). Identical for PERIAPICAL_PORTATIL (Q2).
 
-- [ ] 3b.1 RED: no baseline -> "Fijar linea base" writes `peri_valores_base` with `id = equipo_id`, `kerma_base_mgy` (mGy), technique from `tecnicaLineaBase`, `visita_origen_id = visitaId`.
-- [ ] 3b.2 RED: `kerma_base_mgy` set -> all baseline inputs `readOnly`/disabled and origin visit shown; test with both tipos.
-- [ ] 3b.3 RED: `"existente"` row with null kerma (synced with empty value) -> `updateAndSync` on that row id, not a second row.
-- [ ] 3b.4 RED: visit without `equipo_id` -> panel hidden.
-- [ ] 3b.5 RED: `sync_retry[["peri_valores_base", id]]` with `last_error_code "42501"` -> non-blocking notice, `logger.warn` exactly once per mount (rerender does not repeat), other inputs remain enabled.
-- [ ] 3b.6 GREEN: baseline panel in `peri-grupo-b-modulo.tsx` using `sembrarFilaUnica("peri_valores_base", ...)` and live query on `sync_retry`.
-- [ ] 3b.7 Gates G1-G8.
+- [x] 3b.1 RED: no baseline -> "Fijar linea base" writes `peri_valores_base` with `id = equipo_id`, `kerma_base_mgy` (mGy), technique from `tecnicaLineaBase`, `visita_origen_id = visitaId`.
+- [x] 3b.2 RED: `kerma_base_mgy` set -> all baseline inputs `readOnly`/disabled and origin visit shown; test with both tipos.
+- [x] 3b.3 RED: `"existente"` row with null kerma (synced with empty value) -> `updateAndSync` on that row id, not a second row.
+- [x] 3b.4 RED: visit without `equipo_id` -> panel hidden.
+- [x] 3b.5 RED: `sync_retry[["peri_valores_base", id]]` with `last_error_code "42501"` -> non-blocking notice, `logger.warn` exactly once per mount (rerender does not repeat), other inputs remain enabled.
+- [x] 3b.6 GREEN: baseline panel in `peri-grupo-b-modulo.tsx` using `sembrarFilaUnica("peri_valores_base", ...)` and live query on `sync_retry`.
+- [x] 3b.7 Gates G1-G8.
 
 Commits: (a) `feat(periapical): panel de linea base de kerma`; (b) `feat(periapical): aviso de conflicto 42501 en linea base`.
 Rollback: revert PR3b leaves 3a functional (live kerma-base calc stays).

@@ -67,3 +67,10 @@ Deviations / notes:
 - Guard test: the PR2a assertion "exactly grupo-a" became `toContain("grupo-a")` (1 test title+assertion modified; numstat vs origin/main for `modulos-por-tipo.test.ts` is +25/-2). The exact `["grupo-a","grupo-b"]` assertion lives in the new describe. `alcanzables.test.ts` untouched and green.
 
 Gates: G1 79/79 unmodified; parity 6/6 x2 (CI=true); coverage x5 (1899 tests): 4 green, 1 failure in PR2a `peri-grupo-a-modulo.test.tsx` "msvH 1.5, T 1, U 1, I 8" (AssertionError: `concepto` missing when the row is read, i.e. dose and concepto are written in separate steps and the test reads between them under coverage load; the first run failed the same test); isolated reruns 3/3 green; pre-existing, untouched by PR3a. tsc, eslint, prettier, next build green.
+
+## PR 3b (baseline panel + 42501 notice) - done
+
+- `PanelLineaBase` in `peri-grupo-b-modulo.tsx`: hidden without `equipo_id`; "Fijar linea base" via `sembrarFilaUnica("peri_valores_base", { id: equipo_id, ... })` with kerma (mGy, candidate from `calcularKermaBasePeri` without current base), `tecnicaLineaBase`, `visita_origen_id`; `"existente"` with null kerma -> `updateAndSync` on the existing row id. Set baseline: read-only inputs + origin visit (both tipos tested).
+- 42501 notice: live query on `sync_retry[["peri_valores_base", rowId]]`, non-blocking `role="status"`, `logger.warn` once per mount (ref guard).
+- Tests: `peri-grupo-b-linea-base.test.tsx` (11). Mutations verified: editable inputs and removed once-guard each fail tests. Note: 3b.4 test passes before implementation (panel absent by default), so it was not observed RED.
+- Gates: characterization 79/79, parity 6/6 x2, coverage x3 green (1911 tests), tsc, eslint, prettier, next build OK.

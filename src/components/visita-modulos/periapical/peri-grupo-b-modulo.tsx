@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
   AlertCircle,
@@ -44,10 +44,11 @@ import {
 import {
   filasImportadas,
   siguienteToma,
+  tecnicaLineaBase,
   type NominalBloque,
 } from "@/lib/equipos/periapical/captura-raysafe";
 import { CONFIG_PERI } from "@/lib/equipos/periapical/config-pruebas";
-import type { PeriRaysafeMedicion } from "@/lib/equipos/periapical/db/types";
+import type { PeriRaysafeMedicion, PeriValoresBase } from "@/lib/equipos/periapical/db/types";
 import { agregarIgnorandoDuplicado, sembrarFilaUnica, useSembrarUnaVez } from "./sembrar";
 
 // ============================================================
@@ -120,6 +121,171 @@ function patchNominal(fila: PeriRaysafeMedicion, campo: CampoNominal, valor: num
 
 function falloEscritura(operacion: string) {
   return (e: unknown) => logger.error("peri:raysafe", `No se pudo ${operacion}`, e);
+}
+
+// ─── Línea base de kerma (3.A.7) ───
+
+const CODIGO_TRIGGER_RECHAZADO = "42501";
+
+const CAMPOS_BASE: { campo: keyof PeriValoresBase; etiqueta: string }[] = [
+  { campo: "kerma_base_mgy", etiqueta: "Kerma base (mGy)" },
+  { campo: "tecnica_kv", etiqueta: "kV de la base" },
+  { campo: "tecnica_ma", etiqueta: "mA de la base" },
+  { campo: "tecnica_tiempo_s", etiqueta: "t de la base (s)" },
+  { campo: "tecnica_mas", etiqueta: "mAs de la base" },
+  { campo: "distancia_foco_sensor_cm", etiqueta: "Distancia foco-sensor de la base (cm)" },
+];
+
+/**
+ * Línea base de kerma del equipo (`peri_valores_base`, `id = equipo_id`).
+ * Solo se escribe con la acción explícita; una vez fijada queda de solo lectura.
+ * `updateAndSync`/`pushSingle` tragan los errores, así que el rechazo del trigger
+ * (42501) se detecta leyendo `sync_retry` en vivo.
+ */
+function PanelLineaBase({
+  visitaId,
+  equipoId,
+  datos,
+}: {
+  visitaId: string;
+  equipoId: string;
+  datos: DatosEvalPeri | undefined;
+}) {
+  const guardandoRef = useRef(false);
+  const [noFijada, setNoFijada] = useState(false);
+  const avisadoRef = useRef(false);
+
+  const estado = useLiveQuery(async () => {
+    const base = await db.peri_valores_base
+      .where("equipo_id")
+      .equals(equipoId)
+      .filter(vivo)
+      .first();
+    const reintento = await db.sync_retry.get(["peri_valores_base", base?.id ?? equipoId]);
+    return { base, rechazada: reintento?.last_error_code === CODIGO_TRIGGER_RECHAZADO };
+  }, [equipoId]);
+
+  const rechazada = estado?.rechazada ?? false;
+  useEffect(() => {
+    if (!rechazada || avisadoRef.current) return;
+    avisadoRef.current = true;
+    logger.warn(
+      "peri:linea-base",
+      `El servidor rechazó la línea base del equipo ${equipoId.slice(0, 8)} (42501)`
+    );
+  }, [rechazada, equipoId]);
+
+  // El candidato se calcula sin la base actual: una fila con kerma nulo sigue sin base.
+  const candidato = useMemo(
+    () =>
+      datos ? calcularKermaBasePeri({ ...datos, valoresBase: undefined }).candidatoBase : undefined,
+    [datos]
+  );
+
+  const fijar = useCallback(async () => {
+    if (!datos || candidato == null || guardandoRef.current) return;
+    guardandoRef.current = true;
+    try {
+      const datosBase = soloDefinidos({
+        kerma_base_mgy: candidato,
+        ...tecnicaLineaBase({
+          raysafeMediciones: datos.raysafeMediciones,
+          raysafeSetup: datos.raysafeSetup,
+        }),
+        visita_origen_id: visitaId,
+      });
+      const resultado = await sembrarFilaUnica("peri_valores_base", {
+        id: equipoId,
+        equipo_id: equipoId,
+        ...datosBase,
+        creado_en: new Date().toISOString(),
+        sync_status: "pending" as const,
+        last_modified: new Date().toISOString(),
+      });
+      if (resultado !== "existente") return;
+      // Fila previa (p. ej. llegada por sync con kerma vacío): se actualiza esa misma fila.
+      const previa = await db.peri_valores_base.where("equipo_id").equals(equipoId).first();
+      if (previa?.id && previa.kerma_base_mgy == null && !previa.deleted_at) {
+        await updateAndSync("peri_valores_base", previa.id, datosBase);
+        return;
+      }
+      // La fila existe pero no se puede reutilizar (p. ej. un coordinador la
+      // reinició marcándola como borrada): el trigger solo deja a un
+      // coordinador cambiarla. No se escribe nada y se avisa en vez de callar.
+      setNoFijada(true);
+      logger.warn(
+        "peri:linea-base",
+        `no se pudo fijar la línea base del equipo ${equipoId.slice(0, 8)}: ya existe una fila previa`
+      );
+    } catch (e) {
+      falloEscritura("fijar la línea base")(e);
+    } finally {
+      guardandoRef.current = false;
+    }
+  }, [datos, candidato, visitaId, equipoId]);
+
+  if (estado === undefined) return null;
+  const { base } = estado;
+  const fijada = base?.kerma_base_mgy != null;
+
+  return (
+    <section
+      aria-label="Línea base de kerma"
+      className="rounded-lg border border-slate-200 p-4 space-y-3 bg-white"
+    >
+      <h3 className="text-sm font-semibold text-slate-800">Línea base de kerma del equipo</h3>
+      {rechazada && (
+        <div role="status">
+          <Alert>
+            El servidor rechazó la línea base de este equipo porque ya existe una fijada en otra
+            visita. Puedes seguir capturando; la base local se corregirá al sincronizar.
+          </Alert>
+        </div>
+      )}
+      {noFijada && !fijada && (
+        <div role="status">
+          <Alert>
+            No se pudo fijar la línea base: este equipo ya tiene una registrada (posiblemente
+            reiniciada). Un coordinador debe habilitar una nueva.
+          </Alert>
+        </div>
+      )}
+      {fijada ? (
+        <>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {CAMPOS_BASE.map(({ campo, etiqueta }) => (
+              <label key={campo} className="space-y-1 text-xs font-medium text-slate-500">
+                {etiqueta}
+                <Input
+                  readOnly
+                  aria-readonly="true"
+                  aria-label={etiqueta}
+                  className="rounded-lg h-8 text-xs bg-slate-50"
+                  value={base?.[campo] == null ? "" : String(base[campo])}
+                />
+              </label>
+            ))}
+          </div>
+          <p className="text-xs text-slate-500 font-medium">
+            Fijada en la visita{" "}
+            <span className="font-mono">{base?.visita_origen_id?.slice(0, 8) ?? "—"}</span>. No se
+            puede modificar.
+          </p>
+        </>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-slate-600 font-medium">
+            {candidato == null
+              ? `Sin kerma medido en el bloque ${BLOQUE_CLINICO}: no hay candidato a línea base.`
+              : `Candidato del bloque ${BLOQUE_CLINICO}: ${fmt(candidato, 2)} mGy.`}
+          </p>
+          <Button type="button" size="sm" disabled={candidato == null} onClick={() => void fijar()}>
+            Fijar línea base
+          </Button>
+        </div>
+      )}
+    </section>
+  );
 }
 
 // ─── Presentación ───
@@ -849,6 +1015,10 @@ export function PeriGrupoBModulo({ visitaId }: { visitaId: string }) {
           <Alert>Digita el kerma en la unidad elegida arriba: el cálculo lo convierte a mGy.</Alert>
         </CardContent>
       </Card>
+
+      {data.visita.equipo_id && (
+        <PanelLineaBase visitaId={visitaId} equipoId={data.visita.equipo_id} datos={datosEval} />
+      )}
 
       {/* ═══ RESULTADOS EN VIVO ═══ */}
       <Card className="border border-slate-200 shadow-none rounded-lg bg-white overflow-hidden">

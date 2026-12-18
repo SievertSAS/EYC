@@ -4,6 +4,11 @@
 --  Uso: correr en Supabase -> SQL Editor tras la prueba manual de la vista
 --  previa de PR4. Reemplazar el UNICO placeholder de abajo por el id (uuid)
 --  del cliente de prueba sintetico. No commitear el id real.
+--  El nombre del cliente de prueba DEBE contener "PRUEBA" (guardia contra
+--  pegar por error el id de un cliente real).
+--  Dos pasos: (1) correr tal cual -> termina en ROLLBACK (simulacion) y
+--  muestra filas por tabla y archivos de Storage; (2) si los conteos son los
+--  esperados, cambiar la ultima linea ROLLBACK por COMMIT y volver a correr.
 --
 --  - Solo `UPDATE ... SET deleted_at = now() WHERE deleted_at IS NULL`.
 --    NUNCA DELETE fisico. Reversible poniendo `deleted_at = NULL`.
@@ -43,6 +48,13 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Cliente de prueba no encontrado o ya eliminado';
   END IF;
+  -- Protección contra pegar el id de un cliente real: el nombre debe decir PRUEBA.
+  IF NOT EXISTS (
+    SELECT 1 FROM clientes c JOIN _objetivo o ON o.id = c.id
+    WHERE c.nombre_cliente ILIKE '%PRUEBA%'
+  ) THEN
+    RAISE EXCEPTION 'El cliente no es de prueba: su nombre debe contener PRUEBA';
+  END IF;
 END $$;
 
 -- Alcance (solo filas activas)
@@ -63,6 +75,8 @@ WHERE v.equipo_id IN (SELECT id FROM _objetivo_equipos)
 -- ------------------------------------------------------------
 --  Vista previa: filas activas que se marcaran, por tabla
 -- ------------------------------------------------------------
+CREATE TEMP TABLE _reporte (tabla text, filas bigint) ON COMMIT DROP;
+INSERT INTO _reporte (tabla, filas)
 SELECT 'conv_levantamiento_setup' AS tabla, count(*) AS filas FROM conv_levantamiento_setup WHERE deleted_at IS NULL AND visita_id IN (SELECT id FROM _objetivo_visitas)
 UNION ALL
 SELECT 'conv_mediciones' AS tabla, count(*) AS filas FROM conv_mediciones WHERE deleted_at IS NULL AND visita_id IN (SELECT id FROM _objetivo_visitas)
@@ -187,6 +201,8 @@ UPDATE clientes SET deleted_at = now() WHERE deleted_at IS NULL AND id = (SELECT
 -- ------------------------------------------------------------
 --  Archivos de Storage a borrar a mano (Dashboard -> Storage)
 -- ------------------------------------------------------------
+CREATE TEMP TABLE _archivos (origen text, ruta text) ON COMMIT DROP;
+INSERT INTO _archivos (origen, ruta)
 SELECT 'conv_evidencias' AS origen, COALESCE(storage_path, url_storage) AS ruta
 FROM conv_evidencias WHERE visita_id IN (SELECT id FROM _objetivo_visitas)
   AND COALESCE(storage_path, url_storage) IS NOT NULL
@@ -203,4 +219,14 @@ SELECT 'informe_versiones (PDF)', iv.pdf_url
 FROM informe_versiones iv JOIN informes i ON i.id = iv.informe_id
 WHERE i.visita_id IN (SELECT id FROM _objetivo_visitas) AND iv.pdf_url IS NOT NULL;
 
-COMMIT;
+-- ------------------------------------------------------------
+--  Resultado (el SQL Editor muestra solo la última consulta):
+--  filas por tabla (antes de marcar) + archivos de Storage a borrar a mano.
+-- ------------------------------------------------------------
+SELECT tabla AS origen, filas::text AS filas, NULL AS ruta FROM _reporte WHERE filas > 0
+UNION ALL
+SELECT origen, NULL, ruta FROM _archivos;
+
+-- PASO 1 (simulación, por defecto): ROLLBACK no aplica nada; revisar el resultado.
+-- PASO 2: si los conteos son los esperados, cambiar ROLLBACK por COMMIT y correr de nuevo.
+ROLLBACK;

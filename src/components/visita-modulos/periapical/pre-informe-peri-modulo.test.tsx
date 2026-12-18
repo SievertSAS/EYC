@@ -19,6 +19,14 @@ vi.mock("@/lib/equipos/periapical/informe-secciones", async (importOriginal) => 
   return { ...real, CATALOGO_SECCIONES_PERI_PORTATIL: real.CATALOGO_SECCIONES_PERI.slice(0, 3) };
 });
 
+vi.mock("@/components/role-provider", () => ({
+  useRole: () => ({ role: { usuarioId: "u1" } }),
+}));
+const generarPreInforme = vi.fn();
+vi.mock("@/lib/pdf/generar-pre-informe", () => ({
+  generarPreInforme: (...a: unknown[]) => generarPreInforme(...a),
+}));
+
 import { pushSingle, updateAndSync } from "@/lib/supabase/sync-engine";
 import { PERIAPICAL_PACKAGE } from "@/lib/equipos/periapical";
 import { CATALOGO_SECCIONES_PERI } from "@/lib/equipos/periapical/informe-secciones";
@@ -46,6 +54,8 @@ describe("PreInformePeriModulo", () => {
     await resetTestDb();
     vi.mocked(updateAndSync).mockClear();
     vi.mocked(pushSingle).mockClear();
+    generarPreInforme.mockReset().mockResolvedValue(new Blob(["pdf"]));
+    URL.createObjectURL = vi.fn(() => "blob:peri-pdf");
   });
   afterEach(() => {
     cleanup();
@@ -327,17 +337,62 @@ describe("PreInformePeriModulo", () => {
     });
   });
 
-  describe("sin PDF", () => {
-    it("no renderiza ningún botón de PDF", async () => {
+  describe("con PDF", () => {
+    it("renderiza el botón de generar PDF", async () => {
       const visitaId = await sembrarVisita();
       render(<PreInformePeriModulo visitaId={visitaId} />);
       await esperarFilas(visitaId, CATALOGO_SECCIONES_PERI.length);
       await screen.findByRole("region", { name: "Sección 3.A.4" }, ESPERA_SIEMBRA);
-      expect(screen.queryByText(/pdf/i)).toBeNull();
-      expect(screen.queryByRole("button", { name: /pdf|generar|descargar/i })).toBeNull();
+      expect(screen.getByRole("button", { name: /generar informe/i })).toBeTruthy();
     });
 
-    it("el fuente no importa el generador de PDF ni obtenerPlantillaVigente", () => {
+    it("generar llama a generarPreInforme con el usuario generador y ofrece la descarga", async () => {
+      const visitaId = await sembrarVisita();
+      render(<PreInformePeriModulo visitaId={visitaId} />);
+      await esperarFilas(visitaId, CATALOGO_SECCIONES_PERI.length);
+      fireEvent.click(await screen.findByRole("button", { name: /generar informe/i }));
+      await waitFor(
+        () =>
+          expect(generarPreInforme).toHaveBeenCalledWith(visitaId, { usuarioGeneradorId: "u1" }),
+        { timeout: 5_000 }
+      );
+      expect(await screen.findByRole("button", { name: /descargar pdf/i })).toBeTruthy();
+    });
+
+    it("resultado null: muestra un mensaje claro y no descarga", async () => {
+      generarPreInforme.mockResolvedValueOnce(null);
+      const visitaId = await sembrarVisita();
+      render(<PreInformePeriModulo visitaId={visitaId} />);
+      await esperarFilas(visitaId, CATALOGO_SECCIONES_PERI.length);
+      fireEvent.click(await screen.findByRole("button", { name: /generar informe/i }));
+      expect(await screen.findByRole("alert", {}, { timeout: 5_000 })).toBeTruthy();
+      expect(screen.getByRole("alert").textContent).toMatch(/pruebas pendientes/i);
+      expect(screen.queryByRole("button", { name: /descargar pdf/i })).toBeNull();
+    });
+
+    it("error del generador: lo registra con logger y lo muestra", async () => {
+      const spy = vi.spyOn(logger, "error").mockImplementation(() => undefined);
+      generarPreInforme.mockRejectedValueOnce(new Error("falló jsPDF"));
+      const visitaId = await sembrarVisita();
+      render(<PreInformePeriModulo visitaId={visitaId} />);
+      await esperarFilas(visitaId, CATALOGO_SECCIONES_PERI.length);
+      fireEvent.click(await screen.findByRole("button", { name: /generar informe/i }));
+      expect((await screen.findByRole("alert", {}, { timeout: 5_000 })).textContent).toContain(
+        "falló jsPDF"
+      );
+      expect(spy.mock.calls.some((c) => c[0] === "peri:pre-informe")).toBe(true);
+    });
+
+    it("visita no en progreso: el botón PDF sigue habilitado", async () => {
+      const visitaId = await sembrarVisita();
+      await db.visitas.update(visitaId, { estado_visita: "aprobada" });
+      render(<PreInformePeriModulo visitaId={visitaId} />);
+      await esperarFilas(visitaId, CATALOGO_SECCIONES_PERI.length);
+      const boton = await screen.findByRole("button", { name: /generar informe/i });
+      expect((boton as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    it("el fuente no copia el editor CONVENCIONAL ni usa catch vacío ni conceptoReferencia28", () => {
       const src = readFileSync(
         join(process.cwd(), "src/components/visita-modulos/periapical/pre-informe-peri-modulo.tsx"),
         "utf8"
@@ -346,13 +401,13 @@ describe("PreInformePeriModulo", () => {
         ...src.matchAll(/\bfrom\s*["']([^"']+)["']|\bimport\s*\(\s*["']([^"']+)["']/g),
       ];
       const rutas = specs.map((m) => m[1] ?? m[2]);
-      expect(rutas.length).toBeGreaterThan(0);
+      expect(rutas).toContain("@/lib/pdf/generar-pre-informe");
       for (const r of rutas) {
-        expect(r).not.toMatch(/generar-pre-informe|\/pdf(\/|$)|generarInforme/);
         expect(r).not.toMatch(/equipos\/convencional/);
         expect(r).not.toMatch(/pre-informe-modulo$/);
       }
-      expect(src).not.toMatch(/generarInforme|obtenerPlantillaVigente|next\/dynamic/);
+      expect(src).toMatch(/obtenerPlantillaVigente/);
+      expect(src).not.toMatch(/conceptoReferencia28|catch\s*\{\s*\}/);
     });
   });
 

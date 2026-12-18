@@ -2,7 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowLeft, FileText, Loader2, ToggleLeft, ToggleRight, Wrench } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Download,
+  FileText,
+  Loader2,
+  ToggleLeft,
+  ToggleRight,
+  Wrench,
+} from "lucide-react";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { randomUUID } from "@/lib/uuid";
@@ -10,6 +19,9 @@ import { useDb } from "@/components/db-provider";
 import { updateAndSync } from "@/lib/supabase/sync-engine";
 import type { SyncStatus } from "@/lib/db/types";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useRole } from "@/components/role-provider";
+import { obtenerPlantillaVigente } from "@/lib/plantillas/resolver";
 import { irAModulo } from "@/lib/modulo-nav";
 import { Alert, StepHeader } from "@/components/visita-modulos/compartido";
 import type { PlantillaBase } from "@/lib/plantillas/textos-base";
@@ -28,10 +40,10 @@ import { agregarIgnorandoDuplicado, useSembrarUnaVez } from "./sembrar";
 //
 //  Refleja los campos editables del editor CONVENCIONAL (incluida,
 //  "no se pudo ejecutar", acciones correctivas, análisis y motivo de no
-//  aplica) sobre `conv_informe_secciones`, pero sin PDF: la generación del
-//  informe es de la fase 5. Los textos salen de `PERIAPICAL_PACKAGE
-//  .plantillaBase()` porque el resolver de plantillas vigentes devuelve la base
-//  genérica mientras PERIAPICAL no esté registrado.
+//  aplica) sobre `conv_informe_secciones`, y genera/descarga el PDF por
+//  `generarPreInforme`. Los textos salen de `obtenerPlantillaVigente(tipo)`
+//  (que ya resuelve FT-LEC-6a sin registro); `PERIAPICAL_PACKAGE.plantillaBase()`
+//  queda de respaldo mientras la plantilla carga o si la lectura falla.
 // ============================================================
 
 const DEBOUNCE_MS = 800;
@@ -286,7 +298,13 @@ export function PreInformePeriModulo({ visitaId }: { visitaId: string }) {
       .filter((s) => !s.deleted_at)
       .sortBy("orden");
     const datos = await cargarTablasPeri(visitaId);
-    return { visita, tipo: equipo?.tipo_equipo, secciones, datos };
+    return {
+      visita,
+      tipo: equipo?.tipo_equipo,
+      tipoInstalacion: equipo?.tipo_instalacion,
+      secciones,
+      datos,
+    };
   }, [isReady, visitaId]);
 
   const catalogo = useMemo(() => catalogoDeTipo(data?.tipo), [data?.tipo]);
@@ -318,13 +336,63 @@ export function PreInformePeriModulo({ visitaId }: { visitaId: string }) {
   }, [faltantes, visitaId]);
   useSembrarUnaVez(visitaId, faltantes.length > 0, sembrar);
 
-  // ─── Textos de la plantilla del paquete (no el resolver, ver cabecera) ───
-  const plantilla: PlantillaBase = useMemo(() => PERIAPICAL_PACKAGE.plantillaBase!(), []);
+  // ─── Textos de la plantilla vigente (respaldo: plantilla v0 del paquete) ───
+  const tipo = data?.tipo;
+  const tipoInstalacion = data?.tipoInstalacion;
+  const plantillaVigente = useLiveQuery(async () => {
+    if (!isReady || !tipo) return null;
+    try {
+      return await obtenerPlantillaVigente(tipo, tipoInstalacion ?? "fijo");
+    } catch (e) {
+      logger.error("peri:pre-informe", "No se pudo resolver la plantilla vigente", e);
+      return null;
+    }
+  }, [isReady, tipo, tipoInstalacion]);
+  const plantilla: Pick<PlantillaBase, "pruebas"> = useMemo(
+    () => plantillaVigente ?? PERIAPICAL_PACKAGE.plantillaBase!(),
+    [plantillaVigente]
+  );
   const textosDe = useMemo(() => {
     const m = new Map<string, TextosPrueba>();
     for (const p of plantilla.pruebas) m.set(p.codigo, p.textos);
     return m;
   }, [plantilla]);
+
+  // ─── PDF (mismo flujo que el editor CONVENCIONAL; sin referencia 2.8) ───
+  const { role } = useRole();
+  const [generando, setGenerando] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [errorPdf, setErrorPdf] = useState<string | null>(null);
+
+  const handleGenerar = useCallback(async () => {
+    try {
+      setGenerando(true);
+      setErrorPdf(null);
+      setPdfUrl(null);
+      const { generarPreInforme } = await import("@/lib/pdf/generar-pre-informe");
+      const blob = await generarPreInforme(visitaId, { usuarioGeneradorId: role?.usuarioId });
+      if (!blob) {
+        setErrorPdf(
+          "No se pudo generar el informe: hay pruebas pendientes o faltan datos. Completa las pruebas y vuelve a intentar."
+        );
+        return;
+      }
+      setPdfUrl(URL.createObjectURL(blob));
+    } catch (e) {
+      logger.error("peri:pre-informe", "Error generando el PDF del informe", e);
+      setErrorPdf(e instanceof Error ? e.message : "Error desconocido al generar el PDF");
+    } finally {
+      setGenerando(false);
+    }
+  }, [visitaId, role]);
+
+  const handleDescargar = useCallback(() => {
+    if (!pdfUrl) return;
+    const a = document.createElement("a");
+    a.href = pdfUrl;
+    a.download = `informe-visita-${visitaId}-${new Date().toISOString().slice(0, 10)}.pdf`;
+    a.click();
+  }, [pdfUrl, visitaId]);
 
   async function updateSeccion(id: string | undefined, fields: Partial<PeriInformeSeccion>) {
     if (!id) return;
@@ -386,6 +454,46 @@ export function PreInformePeriModulo({ visitaId }: { visitaId: string }) {
           })}
         </CardContent>
       </Card>
+
+      <div className="flex flex-col sm:flex-row gap-3">
+        <Button
+          onClick={handleGenerar}
+          disabled={generando}
+          className="rounded-lg font-medium bg-primary hover:bg-primary/90 text-white h-12 px-6 flex-1"
+        >
+          {generando ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin mr-2" />
+              Generando PDF...
+            </>
+          ) : (
+            <>
+              <FileText className="w-4 h-4 mr-2" />
+              Generar informe
+            </>
+          )}
+        </Button>
+        {pdfUrl && (
+          <Button
+            onClick={handleDescargar}
+            variant="outline"
+            className="rounded-lg font-medium border-slate-200 hover:bg-primary/5 h-12 px-6"
+          >
+            <Download className="w-4 h-4 mr-2" />
+            Descargar PDF
+          </Button>
+        )}
+      </div>
+
+      {errorPdf && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 bg-red-50 rounded-lg p-4 border border-red-200"
+        >
+          <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-red-700 font-medium">{errorPdf}</p>
+        </div>
+      )}
     </div>
   );
 }

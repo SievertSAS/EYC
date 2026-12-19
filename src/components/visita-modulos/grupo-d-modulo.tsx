@@ -12,7 +12,7 @@ import {
   usePermisoPruebas,
 } from "@/components/visita-modulos/compartido/permiso-pruebas";
 import { deleteAndSync, pushSingle, updateAndSync } from "@/lib/supabase/sync-engine";
-import { sembrarPorDefecto } from "@/lib/supabase/siembra";
+import { agregarPorClave, sembrarPorDefecto } from "@/lib/supabase/siembra";
 import { logger } from "@/lib/logger";
 import {
   obtenerValoresBaseEquipo,
@@ -362,27 +362,25 @@ function GrupoDModuloInterno({ visitaId: id }: { visitaId: string }) {
       }
       if (siguienteGrupo == null) return;
       const maxToma = Math.max(0, ...(data?.ddiMediciones ?? []).map((m) => m.toma_numero));
-      const now = new Date().toISOString();
-      try {
-        const newId = await db.conv_ddi_mediciones.add({
-          id: randomUUID(),
-          visita_id: visitaId,
-          grupo: siguienteGrupo,
-          toma_numero: maxToma + 1,
-          kv_nominal: 70,
-          creado_en: now,
-          sync_status: "pending" as const,
-          last_modified: now,
-        });
-        pushSingle("conv_ddi_mediciones", newId as string);
-      } catch (e) {
-        // [visita_id+grupo+toma_numero] ya existe -- otro dispositivo agregó
-        // el mismo grupo/toma justo antes; el próximo useLiveQuery lo refleja.
-        if (e instanceof Error && e.name === "ConstraintError") {
-          logger.warn("grupo-d:ddi", `El grupo ${siguienteGrupo} ya existía; no se duplica`, e);
-        } else {
-          logger.error("grupo-d:ddi", `No se pudo agregar el grupo ${siguienteGrupo}`, e);
-        }
+      // Id derivado de [visita_id+grupo+toma_numero] (#275 PR 4): si otro
+      // dispositivo agregó el mismo grupo/toma, es la MISMA fila (el upsert
+      // la fusiona). Un ConstraintError local ("existente") no duplica; el
+      // helper registra cualquier otro error con el logger.
+      const [resultado] = await agregarPorClave(
+        "conv_ddi_mediciones",
+        [
+          {
+            visita_id: visitaId,
+            grupo: siguienteGrupo,
+            toma_numero: maxToma + 1,
+            kv_nominal: 70,
+            creado_en: new Date().toISOString(),
+          },
+        ],
+        { etiqueta: "grupo-d:ddi" }
+      );
+      if (resultado === "existente") {
+        logger.warn("grupo-d:ddi", `El grupo ${siguienteGrupo} ya existía; no se duplica`);
       }
     } finally {
       addGrupoDdiLock.current = false;

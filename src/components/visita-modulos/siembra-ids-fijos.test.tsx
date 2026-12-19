@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { db } from "@/lib/db";
 import { resetTestDb } from "@/test/db-reset";
 import { seedGraph } from "@/test/seed";
 import type { TipoEquipo } from "@/lib/db/types";
-import { idSemilla, type TablaSemilla } from "@/lib/supabase/semillas";
+import { idPorClave, idSemilla, type TablaSemilla } from "@/lib/supabase/semillas";
 
 // ============================================================
 //  Filas por defecto con ids fijos y marca de semilla (#275, PR 3).
@@ -163,5 +163,35 @@ describe("precarga automática desde el equipo", () => {
       expect((await db.conv_mtf.get(visitaId))?.mtf50_base_horizontal).toBe(2.5)
     );
     expect((await db.conv_mtf.get(visitaId))?.semilla_local).toBe(true);
+  });
+});
+
+// #275 PR 4: un cassette adicional (grupo DDI) agregado por el usuario tiene el
+// id determinista de su clave (visita|grupo|toma) y no se marca como semilla.
+describe("GrupoD — cassette adicional con id por clave lógica", () => {
+  beforeEach(async () => {
+    await resetTestDb();
+  });
+  afterEach(() => cleanup());
+
+  it("agregar cassette adicional: id = idPorClave(visita|grupo|toma), sin marca de semilla", async () => {
+    const { visita } = await seedGraph({
+      tipoEquipo: "CONVENCIONAL",
+      estadoVisita: "en_progreso",
+      tecnicoId: "u-tecnico",
+    });
+    const visitaId = visita!.id!;
+    render(<GrupoDModulo visitaId={visitaId} />);
+    await waitFor(async () =>
+      expect((await filasDe("conv_ddi_mediciones", visitaId)).length).toBe(3)
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /Agregar cassette adicional/ }));
+    await waitFor(async () =>
+      expect((await filasDe("conv_ddi_mediciones", visitaId)).length).toBe(4)
+    );
+    const nueva = (await filasDe("conv_ddi_mediciones", visitaId)).find((f) => f.grupo === 2)!;
+    expect(nueva.id).toBe(await idPorClave("conv_ddi_mediciones", nueva));
+    expect(nueva).not.toHaveProperty("semilla_local");
+    expect(nueva.sync_status).toBe("pending");
   });
 });

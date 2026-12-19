@@ -9,6 +9,9 @@ import type {
   PeriMedicionRadiometrica,
 } from "@/lib/equipos/periapical/db/types";
 
+vi.mock("@/components/role-provider", () => ({
+  useRole: () => ({ role: { usuarioId: "u1", cargo: "tecnico", nombre: "Tec" } }),
+}));
 vi.mock("@/components/db-provider", () => ({ useDb: () => ({ isReady: true }) }));
 vi.mock("@/lib/supabase/sync-engine", async () =>
   (await import("@/test/sync-engine-dexie")).crearSyncEngineMock()
@@ -20,7 +23,11 @@ import { PeriGrupoAModulo } from "./peri-grupo-a-modulo";
 const AHORA = "2026-01-01T00:00:00.000Z";
 
 async function sembrarVisita(extra: Record<string, unknown> = {}): Promise<string> {
-  const { visita } = await seedGraph({ tipoEquipo: "PERIAPICAL" });
+  const { visita } = await seedGraph({
+    estadoVisita: "en_progreso",
+    tecnicoId: "u1",
+    tipoEquipo: "PERIAPICAL",
+  });
   if (Object.keys(extra).length > 0) await db.visitas.update(visita!.id!, extra);
   return visita!.id!;
 }

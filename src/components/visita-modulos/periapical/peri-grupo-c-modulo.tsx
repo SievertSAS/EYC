@@ -7,6 +7,10 @@ import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { parseDecimal } from "@/lib/decimal";
 import { useDb } from "@/components/db-provider";
+import {
+  SoloTecnicoAsignado,
+  usePermisoPruebas,
+} from "@/components/visita-modulos/compartido/permiso-pruebas";
 import { updateAndSync } from "@/lib/supabase/sync-engine";
 import { Card, CardContent } from "@/components/ui/card";
 import { irAModulo } from "@/lib/modulo-nav";
@@ -85,8 +89,9 @@ function ResultadoPrueba({
   );
 }
 
-export function PeriGrupoCModulo({ visitaId }: { visitaId: string }) {
+function PeriGrupoCModuloInterno({ visitaId }: { visitaId: string }) {
   const { isReady } = useDb();
+  const { puedeSembrar } = usePermisoPruebas(visitaId);
 
   // ─── Live data ───
   const data = useLiveQuery(async () => {
@@ -117,7 +122,7 @@ export function PeriGrupoCModulo({ visitaId }: { visitaId: string }) {
       last_modified: ahora,
     });
   }, [visitaId]);
-  useSembrarUnaVez(visitaId, !!data && !data.colimacion, sembrarColimacion);
+  useSembrarUnaVez(visitaId, puedeSembrar && !!data && !data.colimacion, sembrarColimacion);
 
   const sembrarProcesamiento = useCallback(() => {
     const ahora = new Date().toISOString();
@@ -129,7 +134,7 @@ export function PeriGrupoCModulo({ visitaId }: { visitaId: string }) {
       last_modified: ahora,
     });
   }, [visitaId]);
-  useSembrarUnaVez(visitaId, !!data && !data.procesamiento, sembrarProcesamiento);
+  useSembrarUnaVez(visitaId, puedeSembrar && !!data && !data.procesamiento, sembrarProcesamiento);
 
   // ─── 3.A.3: escritura con debounce ───
   const colimacionId = data?.colimacion?.id;
@@ -284,5 +289,14 @@ export function PeriGrupoCModulo({ visitaId }: { visitaId: string }) {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+/** Solo el técnico asignado edita las pruebas; el resto las ve en solo lectura. */
+export function PeriGrupoCModulo({ visitaId }: { visitaId: string }) {
+  return (
+    <SoloTecnicoAsignado visitaId={visitaId} tablas={["peri_colimacion", "peri_procesamiento"]}>
+      <PeriGrupoCModuloInterno visitaId={visitaId} />
+    </SoloTecnicoAsignado>
   );
 }

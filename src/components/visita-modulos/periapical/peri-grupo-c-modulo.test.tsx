@@ -6,6 +6,9 @@ import { logger } from "@/lib/logger";
 import { resetTestDb } from "@/test/db-reset";
 import { seedGraph } from "@/test/seed";
 
+vi.mock("@/components/role-provider", () => ({
+  useRole: () => ({ role: { usuarioId: "u1", cargo: "tecnico", nombre: "Tec" } }),
+}));
 vi.mock("@/components/db-provider", () => ({ useDb: () => ({ isReady: true }) }));
 vi.mock("@/lib/supabase/sync-engine", async () =>
   (await import("@/test/sync-engine-dexie")).crearSyncEngineMock()
@@ -18,7 +21,11 @@ const AHORA = "2026-01-01T00:00:00.000Z";
 const ESPERA_SIEMBRA = { timeout: 10_000, interval: 50 };
 
 async function sembrarVisita(sistema?: string): Promise<string> {
-  const { visita, equipo } = await seedGraph({ tipoEquipo: "PERIAPICAL" });
+  const { visita, equipo } = await seedGraph({
+    estadoVisita: "en_progreso",
+    tecnicoId: "u1",
+    tipoEquipo: "PERIAPICAL",
+  });
   await db.equipos.update(equipo.id!, { sistema_adquisicion: sistema });
   return visita!.id!;
 }

@@ -6,6 +6,10 @@ import { parseDecimal } from "@/lib/decimal";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
 import { useDb } from "@/components/db-provider";
+import {
+  SoloTecnicoAsignado,
+  usePermisoPruebas,
+} from "@/components/visita-modulos/compartido/permiso-pruebas";
 import { deleteAndSync, pushSingle, updateAndSync } from "@/lib/supabase/sync-engine";
 import {
   ArrowLeft,
@@ -461,9 +465,10 @@ function AvisoRow({
 
 // ─── Main Page ───
 
-export function GrupoAModulo({ visitaId: id }: { visitaId: string }) {
+function GrupoAModuloInterno({ visitaId: id }: { visitaId: string }) {
   const visitaId = id;
   const { isReady } = useDb();
+  const { puedeEditar, puedeSembrar } = usePermisoPruebas(visitaId);
   const [manualOpen, setManualOpen] = useState(false);
   const [manualPrueba, setManualPrueba] = useState<string | undefined>();
   const pruebasGrupoA = getManualGrupo("A");
@@ -519,7 +524,7 @@ export function GrupoAModulo({ visitaId: id }: { visitaId: string }) {
   // ref evita un segundo insert dentro del mismo montaje/visita.
   const setupInsertadoRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!data || data.setup) return;
+    if (!puedeSembrar || !data || data.setup) return;
     if (setupInsertadoRef.current === visitaId) return;
     setupInsertadoRef.current = visitaId;
     db.conv_levantamiento_setup.add({
@@ -531,12 +536,12 @@ export function GrupoAModulo({ visitaId: id }: { visitaId: string }) {
       sync_status: "pending" as const,
       last_modified: new Date().toISOString(),
     });
-  }, [data, visitaId]);
+  }, [data, visitaId, puedeSembrar]);
 
   // ─── Initialize inspection items if missing ─── (mismo guard, ver arriba)
   const inspeccionInsertadaRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!data || data.inspeccion.length > 0) return;
+    if (!puedeSembrar || !data || data.inspeccion.length > 0) return;
     if (inspeccionInsertadaRef.current === visitaId) return;
     inspeccionInsertadaRef.current = visitaId;
     const now = new Date().toISOString();
@@ -572,7 +577,7 @@ export function GrupoAModulo({ visitaId: id }: { visitaId: string }) {
         }
       }
     })();
-  }, [data, visitaId]);
+  }, [data, visitaId, puedeSembrar]);
 
   // ─── Save helpers ───
   const setupTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -756,12 +761,12 @@ export function GrupoAModulo({ visitaId: id }: { visitaId: string }) {
   // Recalcular todas las mediciones cuando cambia un parámetro global del cálculo
   // (W, corriente I, semanas) — si no, las filas conservan la dosis vieja.
   useEffect(() => {
-    if (!data?.mediciones?.length) return;
+    if (!puedeEditar || !data?.mediciones?.length) return;
     for (const m of data.mediciones) {
       if (m.id != null) updateMedicion(m.id, {});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wUsado, corrientePrueba, semanasLaborales]);
+  }, [wUsado, corrientePrueba, semanasLaborales, puedeEditar]);
 
   const inspeccionEquipo = (data?.inspeccion ?? []).filter((i) => i.seccion === "equipo");
   const condicionesOp = (data?.inspeccion ?? []).filter(
@@ -1559,5 +1564,17 @@ export function GrupoAModulo({ visitaId: id }: { visitaId: string }) {
         pruebaCodigo={manualPrueba}
       />
     </div>
+  );
+}
+
+/** Solo el técnico asignado edita las pruebas; el resto las ve en solo lectura. */
+export function GrupoAModulo({ visitaId }: { visitaId: string }) {
+  return (
+    <SoloTecnicoAsignado
+      visitaId={visitaId}
+      tablas={["conv_levantamiento_setup", "conv_inspeccion_items", "conv_mediciones"]}
+    >
+      <GrupoAModuloInterno visitaId={visitaId} />
+    </SoloTecnicoAsignado>
   );
 }

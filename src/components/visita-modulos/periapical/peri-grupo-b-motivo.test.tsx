@@ -5,6 +5,9 @@ import { resetTestDb } from "@/test/db-reset";
 import { seedGraph } from "@/test/seed";
 import { MOTIVO_TECNICA_DISTINTA_3A7 } from "@/lib/equipos/periapical/informe-secciones";
 
+vi.mock("@/components/role-provider", () => ({
+  useRole: () => ({ role: { usuarioId: "u1", cargo: "tecnico", nombre: "Tec" } }),
+}));
 vi.mock("@/components/db-provider", () => ({ useDb: () => ({ isReady: true }) }));
 vi.mock("@/lib/supabase/sync-engine", async () =>
   (await import("@/test/sync-engine-dexie")).crearSyncEngineMock()
@@ -22,7 +25,11 @@ describe("PeriGrupoBModulo — 3.A.7 técnica distinta", () => {
   afterEach(() => cleanup());
 
   it("muestra el motivo compartido MOTIVO_TECNICA_DISTINTA_3A7", async () => {
-    const { visita } = await seedGraph({ tipoEquipo: "PERIAPICAL" });
+    const { visita } = await seedGraph({
+      estadoVisita: "en_progreso",
+      tecnicoId: "u1",
+      tipoEquipo: "PERIAPICAL",
+    });
     const visitaId = visita!.id!;
     await db.peri_valores_base.add({
       id: visita!.equipo_id!,

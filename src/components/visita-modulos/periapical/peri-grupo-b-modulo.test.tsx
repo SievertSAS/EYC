@@ -8,6 +8,9 @@ import { seedGraph } from "@/test/seed";
 import type { RaysafeRow } from "@/lib/equipos/pruebas/raysafe/parser";
 import type { PeriRaysafeMedicion, PeriRaysafeSetup } from "@/lib/equipos/periapical/db/types";
 
+vi.mock("@/components/role-provider", () => ({
+  useRole: () => ({ role: { usuarioId: "u1", cargo: "tecnico", nombre: "Tec" } }),
+}));
 vi.mock("@/components/db-provider", () => ({ useDb: () => ({ isReady: true }) }));
 vi.mock("@/lib/supabase/sync-engine", async () =>
   (await import("@/test/sync-engine-dexie")).crearSyncEngineMock()
@@ -24,7 +27,11 @@ const AHORA = "2026-01-01T00:00:00.000Z";
 const ESPERA_SIEMBRA = { timeout: 10_000, interval: 50 };
 
 async function sembrarVisita(): Promise<string> {
-  const { visita } = await seedGraph({ tipoEquipo: "PERIAPICAL" });
+  const { visita } = await seedGraph({
+    estadoVisita: "en_progreso",
+    tecnicoId: "u1",
+    tipoEquipo: "PERIAPICAL",
+  });
   return visita!.id!;
 }
 

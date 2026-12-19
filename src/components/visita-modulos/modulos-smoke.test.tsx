@@ -21,7 +21,12 @@ import { seedGraph } from "@/test/seed";
 const useDb = vi.fn();
 vi.mock("@/components/db-provider", () => ({ useDb: () => useDb() }));
 vi.mock("@/components/role-provider", () => ({
-  useRole: () => ({ role: "tecnico", cargo: "tecnico", usuarioId: "u1", nombre: "Tec" }),
+  useRole: () => ({
+    role: { usuarioId: "u1", cargo: "tecnico", nombre: "Tec" },
+    cargo: "tecnico",
+    usuarioId: "u1",
+    nombre: "Tec",
+  }),
 }));
 vi.mock("@/lib/supabase/sync-engine", () => ({
   pushSingle: vi.fn(),
@@ -69,7 +74,7 @@ describe("visita-modulos — smoke", () => {
     });
 
     it("renderiza el módulo completo con una visita sembrada, sin throw", async () => {
-      const { visita } = await seedGraph();
+      const { visita } = await seedGraph({ estadoVisita: "en_progreso", tecnicoId: "u1" });
       render(<Modulo visitaId={visita!.id!} />);
       expect(await screen.findByText(/Volver al workspace/i)).toBeInTheDocument();
     });
@@ -85,7 +90,11 @@ describe("GrupoAModulo — capturar una foto dispara el push (#67)", () => {
   afterEach(() => cleanup());
 
   it("crea la evidencia pending con blob y llama pushSingle('conv_evidencias')", async () => {
-    const { visita } = await seedGraph({ tipoEquipo: "CONVENCIONAL" });
+    const { visita } = await seedGraph({
+      estadoVisita: "en_progreso",
+      tecnicoId: "u1",
+      tipoEquipo: "CONVENCIONAL",
+    });
     const { container } = render(<GrupoAModulo visitaId={visita!.id!} />);
     await screen.findByText(/Volver al workspace/i);
 
@@ -114,7 +123,11 @@ describe("GrupoAModulo — avisos de protección como lista dinámica (#66)", ()
   afterEach(() => cleanup());
 
   it("'Agregar aviso' crea una evidencia 2.2 con slot 'aviso_*' pending y dispara el push", async () => {
-    const { visita } = await seedGraph({ tipoEquipo: "CONVENCIONAL" });
+    const { visita } = await seedGraph({
+      estadoVisita: "en_progreso",
+      tecnicoId: "u1",
+      tipoEquipo: "CONVENCIONAL",
+    });
     render(<GrupoAModulo visitaId={visita!.id!} />);
     await screen.findByText(/Volver al workspace/i);
 
@@ -139,7 +152,11 @@ describe("GrupoAModulo — elemento de protección con Combobox + 'Otro' (#69)",
   afterEach(() => cleanup());
 
   it("un elemento con descripción fuera del catálogo abre el input de texto libre pre-cargado", async () => {
-    const { visita } = await seedGraph({ tipoEquipo: "CONVENCIONAL" });
+    const { visita } = await seedGraph({
+      estadoVisita: "en_progreso",
+      tecnicoId: "u1",
+      tipoEquipo: "CONVENCIONAL",
+    });
     const now = new Date().toISOString();
     await db.conv_elementos_proteccion.add({
       id: "elem-otro-69",
@@ -194,7 +211,11 @@ describe("InfoModulo — no se puede dejar en blanco una columna NOT NULL (23502
   });
 
   it("un decimal a medias como '1,' no se reformatea mientras escribís (solo al salir)", async () => {
-    const { visita } = await seedGraph({ tipoEquipo: "CONVENCIONAL" });
+    const { visita } = await seedGraph({
+      estadoVisita: "en_progreso",
+      tecnicoId: "u1",
+      tipoEquipo: "CONVENCIONAL",
+    });
     const { container } = render(<InfoModulo visitaId={visita!.id!} />);
     await screen.findByText(/Volver al workspace/i);
 
@@ -296,7 +317,11 @@ describe("PreInformeModulo — panel de datos faltantes (#65)", () => {
   afterEach(() => cleanup());
 
   it("indica los datos de Info sin completar y su sección al expandir", async () => {
-    const { visita } = await seedGraph({ tipoEquipo: "CONVENCIONAL" });
+    const { visita } = await seedGraph({
+      estadoVisita: "en_progreso",
+      tecnicoId: "u1",
+      tipoEquipo: "CONVENCIONAL",
+    });
     render(<PreInformeModulo visitaId={visita!.id!} />);
     await screen.findByText(/Volver al workspace/i);
 

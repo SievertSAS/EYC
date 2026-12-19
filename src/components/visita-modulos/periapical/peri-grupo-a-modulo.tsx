@@ -20,6 +20,10 @@ import { logger } from "@/lib/logger";
 import { parseDecimal } from "@/lib/decimal";
 import { randomUUID } from "@/lib/uuid";
 import { useDb } from "@/components/db-provider";
+import {
+  SoloTecnicoAsignado,
+  usePermisoPruebas,
+} from "@/components/visita-modulos/compartido/permiso-pruebas";
 import { deleteAndSync, pushSingle, updateAndSync } from "@/lib/supabase/sync-engine";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -99,8 +103,9 @@ function falloEscritura(operacion: string) {
   return (e: unknown) => logger.error("peri:levantamiento", `No se pudo ${operacion}`, e);
 }
 
-export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
+function PeriGrupoAModuloInterno({ visitaId }: { visitaId: string }) {
   const { isReady } = useDb();
+  const { puedeEditar, puedeSembrar } = usePermisoPruebas(visitaId);
   const { isSaved, flash } = useRowSavedFlash();
 
   // ─── Live data ───
@@ -143,7 +148,7 @@ export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
       last_modified: ahora,
     });
   }, [visitaId]);
-  useSembrarUnaVez(visitaId, !!data && !data.setup, sembrarSetup);
+  useSembrarUnaVez(visitaId, puedeSembrar && !!data && !data.setup, sembrarSetup);
 
   // ─── Siembra de los ítems de inspección (3.A.2): 6 equipo + 12 condiciones ───
   // Una a una: el índice único [visita_id+seccion+item_numero] descarta los
@@ -166,7 +171,11 @@ export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
     ]);
   }, [visitaId]);
   const totalItems = ITEMS_INSPECCION_EQUIPO_PERI.length + ITEMS_CONDICIONES_OPERACION_PERI.length;
-  useSembrarUnaVez(visitaId, !!data && data.inspeccion.length < totalItems, sembrarInspeccion);
+  useSembrarUnaVez(
+    visitaId,
+    puedeSembrar && !!data && data.inspeccion.length < totalItems,
+    sembrarInspeccion
+  );
 
   // ─── Derived values ───
   const setup = data?.setup;
@@ -371,7 +380,7 @@ export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
   // Recalcula los puntos cuando cambia W, I o las semanas (o llega una fila
   // con valores viejos). Solo escribe si el resultado difiere de lo guardado.
   useEffect(() => {
-    if (!setup) return;
+    if (!puedeEditar || !setup) return;
     for (const m of data?.mediciones ?? []) {
       const id = m.id;
       if (!id) continue;
@@ -385,7 +394,7 @@ export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
         if (difiere(actual, calc)) await updateAndSync("conv_mediciones", id, { ...calc });
       }).catch(falloEscritura("recalcular el punto de medición"));
     }
-  }, [setup, data?.mediciones, wUsado, corrientePrueba, semanasLaborales]);
+  }, [puedeEditar, setup, data?.mediciones, wUsado, corrientePrueba, semanasLaborales]);
 
   // ─── Loading / Error ───
   if (!isReady || data === undefined) {
@@ -1099,5 +1108,17 @@ export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+/** Solo el técnico asignado edita las pruebas; el resto las ve en solo lectura. */
+export function PeriGrupoAModulo({ visitaId }: { visitaId: string }) {
+  return (
+    <SoloTecnicoAsignado
+      visitaId={visitaId}
+      tablas={["conv_levantamiento_setup", "conv_inspeccion_items", "conv_mediciones"]}
+    >
+      <PeriGrupoAModuloInterno visitaId={visitaId} />
+    </SoloTecnicoAsignado>
   );
 }

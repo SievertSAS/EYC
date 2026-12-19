@@ -6,6 +6,10 @@ import { parseDecimal } from "@/lib/decimal";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
 import { useDb } from "@/components/db-provider";
+import {
+  SoloTecnicoAsignado,
+  usePermisoPruebas,
+} from "@/components/visita-modulos/compartido/permiso-pruebas";
 import { deleteAndSync, pushSingle, updateAndSync } from "@/lib/supabase/sync-engine";
 import {
   obtenerValoresBaseEquipo,
@@ -268,9 +272,10 @@ const CAMPOS_CASSETTE = [
 
 // ─── Main Page ───
 
-export function GrupoDModulo({ visitaId: id }: { visitaId: string }) {
+function GrupoDModuloInterno({ visitaId: id }: { visitaId: string }) {
   const visitaId = id;
   const { isReady } = useDb();
+  const { puedeSembrar } = usePermisoPruebas(visitaId);
   const [manualOpen, setManualOpen] = useState(false);
   const [manualPrueba, setManualPrueba] = useState<string | undefined>();
   const pruebasManual = getManualGrupo("D");
@@ -317,7 +322,7 @@ export function GrupoDModulo({ visitaId: id }: { visitaId: string }) {
   // combinada reejecutándose) antes de que el bulkAdd previo se refleje.
   const ddiInsertadoRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!data || data.ddiMediciones.length > 0) return;
+    if (!puedeSembrar || !data || data.ddiMediciones.length > 0) return;
     if (ddiInsertadoRef.current === visitaId) return;
     ddiInsertadoRef.current = visitaId;
     const now = new Date().toISOString();
@@ -348,7 +353,7 @@ export function GrupoDModulo({ visitaId: id }: { visitaId: string }) {
         }
       }
     })();
-  }, [data, visitaId]);
+  }, [data, visitaId, puedeSembrar]);
 
   // ─── Grupos 2-4 (cassettes/detectores adicionales) — a demanda ───
   const MAX_GRUPOS_DDI = 4;
@@ -422,7 +427,8 @@ export function GrupoDModulo({ visitaId: id }: { visitaId: string }) {
   // fila, no del estado local de este componente.
   const precargaBase29Ref = useRef<string | null>(null);
   useEffect(() => {
-    if (!data?.ddiMediciones.length || precargaBase29Ref.current === visitaId) return;
+    if (!puedeSembrar || !data?.ddiMediciones.length || precargaBase29Ref.current === visitaId)
+      return;
     const t1 = data.ddiMediciones.find((m) => m.grupo === 1 && m.toma_numero === 1);
     if (!t1?.id) return;
     const precarga = precargarBase29DesdeEquipo(data.equipoBase, t1);
@@ -430,7 +436,7 @@ export function GrupoDModulo({ visitaId: id }: { visitaId: string }) {
     precargaBase29Ref.current = visitaId;
     updateDdi(t1.id, precarga);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, visitaId]);
+  }, [data, visitaId, puedeSembrar]);
 
   // ─── Save helpers ───
   async function updateDdi(id: string, fields: Record<string, unknown>) {
@@ -1180,5 +1186,14 @@ export function GrupoDModulo({ visitaId: id }: { visitaId: string }) {
         pruebaCodigo={manualPrueba}
       />
     </div>
+  );
+}
+
+/** Solo el técnico asignado edita las pruebas; el resto las ve en solo lectura. */
+export function GrupoDModulo({ visitaId }: { visitaId: string }) {
+  return (
+    <SoloTecnicoAsignado visitaId={visitaId} tablas={["conv_ddi_mediciones"]}>
+      <GrupoDModuloInterno visitaId={visitaId} />
+    </SoloTecnicoAsignado>
   );
 }

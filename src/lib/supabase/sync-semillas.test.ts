@@ -226,6 +226,77 @@ describe("push de semilla = crear si no existe", () => {
   });
 });
 
+describe("push de semilla: cambios locales mientras el push está en vuelo", () => {
+  const semillaMtf = {
+    id: "v1",
+    visita_id: "v1",
+    tecnica_kv: 70,
+    sync_status: "pending",
+    last_modified: T0,
+    semilla_local: true,
+  };
+
+  it("la creó este dispositivo y llegó una precarga durante el push: no se pierde y luego sube normal", async () => {
+    await db.conv_mtf.add(semillaMtf as never);
+    fakeClient.onNextUpsert("conv_mtf", () =>
+      db.conv_mtf.update("v1", {
+        mtf50_base_horizontal: 2.5,
+        last_modified: "2026-01-02T00:00:00.000Z",
+      })
+    );
+
+    await withOnline(() => pushSingle("conv_mtf", "v1"));
+
+    const local = (await db.conv_mtf.get("v1")) as unknown as Record<string, unknown>;
+    expect(local).toMatchObject({ mtf50_base_horizontal: 2.5, sync_status: "pending" });
+    expect(local).not.toHaveProperty("semilla_local");
+
+    await withOnline(() => pushSingle("conv_mtf", "v1"));
+    expect(fakeClient.getServerRow("conv_mtf", "v1")).toMatchObject({ mtf50_base_horizontal: 2.5 });
+  });
+
+  it("precarga con su propio push mientras el primero está en vuelo: no se pierde", async () => {
+    await db.conv_mtf.add(semillaMtf as never);
+    let segundo: Promise<boolean> | undefined;
+    fakeClient.onNextUpsert("conv_mtf", async () => {
+      // updateAndSync(..., { conservarSemilla: true }) dispara su propio pushSingle.
+      await db.conv_mtf.update("v1", {
+        mtf50_base_horizontal: 2.5,
+        last_modified: "2026-01-02T00:00:00.000Z",
+      });
+      segundo = pushSingle("conv_mtf", "v1");
+    });
+
+    await withOnline(async () => {
+      await pushSingle("conv_mtf", "v1");
+      await segundo;
+      await vi.waitFor(async () =>
+        expect(await db.conv_mtf.get("v1")).toMatchObject({ sync_status: "synced" })
+      );
+    });
+
+    expect(fakeClient.getServerRow("conv_mtf", "v1")).toMatchObject({ mtf50_base_horizontal: 2.5 });
+    expect(await db.conv_mtf.get("v1")).toMatchObject({ mtf50_base_horizontal: 2.5 });
+  });
+
+  it("el servidor ya la tenía y el usuario editó durante el push: la edición no se pisa", async () => {
+    fakeClient.seedTable("conv_mtf", [{ id: "v1", visita_id: "v1", tecnica_kv: 80 }]);
+    await db.conv_mtf.add(semillaMtf as never);
+    fakeClient.onNextUpsert("conv_mtf", async () => {
+      await db.conv_mtf.update("v1", {
+        tecnica_kv: 99,
+        semilla_local: undefined,
+        last_modified: "2026-01-02T00:00:00.000Z",
+      } as never);
+    });
+
+    await withOnline(() => pushSingle("conv_mtf", "v1"));
+
+    expect(await db.conv_mtf.get("v1")).toMatchObject({ tecnica_kv: 99, sync_status: "pending" });
+    expect(fakeClient.getServerRow("conv_mtf", "v1")).toMatchObject({ tecnica_kv: 80 });
+  });
+});
+
 describe("pull: colisión por clave lógica con una semilla local", () => {
   it("semilla sin editar → se reemplaza por la fila remota", async () => {
     const fila = await tomaSemilla("v1", 1);

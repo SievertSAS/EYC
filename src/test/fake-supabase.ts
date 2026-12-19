@@ -154,6 +154,7 @@ class FakeQueryBuilder implements PromiseLike<FakeQueryResult> {
 
   private async executeUpsert(): Promise<FakeQueryResult> {
     const callIndex = this.client._nextCallIndex(this.table, "upsert");
+    await this.client._runBeforeUpsert(this.table);
     const failure = this.client._takeFailure(this.table, "upsert", callIndex);
     if (failure?.throws) throw Object.assign(new Error(failure.error.message), failure.error);
     if (failure) return { data: null, error: failure.error };
@@ -322,6 +323,24 @@ export class FakeSupabaseClient {
    */
   setUniqueKey(table: string, columns: string[]): void {
     this._uniqueKeys.set(table, columns);
+  }
+
+  private beforeUpsertHooks = new Map<string, () => Promise<void> | void>();
+
+  /**
+   * Ejecuta `fn` una sola vez justo antes del próximo `upsert` a `table`:
+   * simula algo que ocurre en el dispositivo MIENTRAS el push está en vuelo.
+   */
+  onNextUpsert(table: string, fn: () => Promise<void> | void): void {
+    this.beforeUpsertHooks.set(table, fn);
+  }
+
+  /** @internal usado por FakeQueryBuilder */
+  async _runBeforeUpsert(table: string): Promise<void> {
+    const fn = this.beforeUpsertHooks.get(table);
+    if (!fn) return;
+    this.beforeUpsertHooks.delete(table);
+    await fn();
   }
 
   /** Controla si `auth.getUser()` devuelve un usuario autenticado. */

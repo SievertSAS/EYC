@@ -1,0 +1,344 @@
+// PR 3 de #275 — filas sembradas por defecto: "crear si no existe", nunca
+// pisar datos del servidor, adoptar filas heredadas y reemplazar semillas
+// locales que chocan con filas remotas en el pull.
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { db } from "@/lib/db";
+import { resetTestDb } from "@/test/db-reset";
+import { createFakeSupabaseClient, type FakeSupabaseClient } from "@/test/fake-supabase";
+import { withOffline, withOnline } from "@/test/net";
+import { logger } from "@/lib/logger";
+import { CAMPO_SEMILLA, idSemilla } from "./semillas";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let fakeClient: any;
+vi.mock("./client", () => ({ createClient: () => fakeClient }));
+
+import {
+  getPullDuplicateSkips,
+  prepareForRemote,
+  prepararSiembra,
+  pullSyncTable,
+  pushAllPending,
+  pushSingle,
+  updateAndSync,
+} from "./sync-engine";
+
+const T0 = "2026-01-01T00:00:00.000Z";
+
+beforeEach(async () => {
+  await resetTestDb();
+  fakeClient = createFakeSupabaseClient() as FakeSupabaseClient;
+});
+afterEach(() => vi.restoreAllMocks());
+
+async function tomaSemilla(visita_id: string, toma_numero: number, extra = {}) {
+  const fila = { visita_id, toma_numero, prueba_codigo: "2.6", ...extra };
+  return {
+    ...fila,
+    id: await idSemilla("conv_cae_mediciones", fila),
+    creado_en: T0,
+    sync_status: "pending" as const,
+    last_modified: T0,
+    [CAMPO_SEMILLA]: true,
+  };
+}
+
+describe("marca de semilla: solo local", () => {
+  it("prepareForRemote nunca envía semilla_local", () => {
+    const data = prepareForRemote({ id: "x", visita_id: "v1", semilla_local: true }, "conv_mtf");
+    expect(data).not.toHaveProperty("semilla_local");
+    expect(data).toMatchObject({ id: "x", visita_id: "v1" });
+  });
+
+  it("updateAndSync (edición del usuario) borra la marca", async () => {
+    await db.conv_mtf.add({
+      id: "v1",
+      visita_id: "v1",
+      sync_status: "pending",
+      last_modified: T0,
+      semilla_local: true,
+    } as never);
+    await withOffline(() => updateAndSync("conv_mtf", "v1", { tecnica_kv: 80 }));
+    const fila = await db.conv_mtf.get("v1");
+    expect(fila?.tecnica_kv).toBe(80);
+    expect(fila).not.toHaveProperty("semilla_local");
+  });
+
+  it("updateAndSync con conservarSemilla (precarga automática) mantiene la marca", async () => {
+    await db.conv_mtf.add({
+      id: "v1",
+      visita_id: "v1",
+      sync_status: "pending",
+      last_modified: T0,
+      semilla_local: true,
+    } as never);
+    await withOffline(() =>
+      updateAndSync("conv_mtf", "v1", { tecnica_kv: 80 }, { conservarSemilla: true })
+    );
+    expect((await db.conv_mtf.get("v1")) as unknown as Record<string, unknown>).toMatchObject({
+      tecnica_kv: 80,
+      semilla_local: true,
+    });
+  });
+
+  it("la marca no llega al payload del servidor (push de semilla)", async () => {
+    const fila = await tomaSemilla("v1", 1);
+    await db.conv_cae_mediciones.add(fila as never);
+    await withOnline(() => pushSingle("conv_cae_mediciones", fila.id));
+    const enviados = fakeClient.upsertCalls.flatMap((c: { rows: unknown[] }) => c.rows);
+    expect(enviados.length).toBeGreaterThan(0);
+    for (const r of enviados) expect(r).not.toHaveProperty("semilla_local");
+  });
+});
+
+describe("push de semilla = crear si no existe", () => {
+  it("servidor vacío: inserta con ignoreDuplicates y la copia local queda sincronizada sin marca", async () => {
+    const fila = await tomaSemilla("v1", 1);
+    await db.conv_cae_mediciones.add(fila as never);
+
+    await withOnline(() => pushSingle("conv_cae_mediciones", fila.id));
+
+    expect(fakeClient.getServerRow("conv_cae_mediciones", fila.id)).toMatchObject({
+      toma_numero: 1,
+    });
+    expect(fakeClient.upsertCalls[0].opts).toMatchObject({
+      onConflict: "id",
+      ignoreDuplicates: true,
+    });
+    const local = (await db.conv_cae_mediciones.get(fila.id)) as unknown as Record<string, unknown>;
+    expect(local.sync_status).toBe("synced");
+    expect(local).not.toHaveProperty("semilla_local");
+  });
+
+  it("semilla vacía sin conexión vs servidor con datos medidos (mismo id): no pisa y adopta", async () => {
+    const fila = await tomaSemilla("v1", 1);
+    fakeClient.seedTable("conv_cae_mediciones", [
+      {
+        id: fila.id,
+        visita_id: "v1",
+        toma_numero: 1,
+        prueba_codigo: "2.6",
+        kerma_medido: 4.2,
+        last_modified: "2026-02-01T00:00:00.000Z",
+      },
+    ]);
+    await withOffline(() => db.conv_cae_mediciones.add(fila as never));
+
+    await withOnline(() => pushAllPending());
+
+    expect(fakeClient.getServerRow("conv_cae_mediciones", fila.id)).toMatchObject({
+      kerma_medido: 4.2,
+    });
+    expect(fakeClient.getServerRows("conv_cae_mediciones")).toHaveLength(1);
+    const local = (await db.conv_cae_mediciones.get(fila.id)) as unknown as Record<string, unknown>;
+    expect(local).toMatchObject({ kerma_medido: 4.2, sync_status: "synced" });
+    expect(local).not.toHaveProperty("semilla_local");
+  });
+
+  it("filas heredadas con id aleatorio en el servidor: no inserta y adopta la del servidor", async () => {
+    const fila = await tomaSemilla("v1", 2);
+    fakeClient.seedTable("conv_cae_mediciones", [
+      {
+        id: "legacy-2",
+        visita_id: "v1",
+        toma_numero: 2,
+        prueba_codigo: "2.6",
+        kerma_medido: 9,
+        last_modified: "2026-02-01T00:00:00.000Z",
+      },
+      {
+        id: "legacy-borrada",
+        visita_id: "v1",
+        toma_numero: 3,
+        prueba_codigo: "2.6",
+        deleted_at: "2026-02-02T00:00:00.000Z",
+      },
+    ]);
+    await db.conv_cae_mediciones.add(fila as never);
+
+    await withOnline(() => pushSingle("conv_cae_mediciones", fila.id));
+
+    expect(fakeClient.getServerRows("conv_cae_mediciones")).toHaveLength(2);
+    expect(fakeClient.callCount("conv_cae_mediciones", "upsert")).toBe(0);
+    expect(await db.conv_cae_mediciones.get(fila.id)).toBeUndefined();
+    expect(await db.conv_cae_mediciones.get("legacy-2")).toMatchObject({
+      kerma_medido: 9,
+      sync_status: "synced",
+    });
+  });
+
+  it("fila única con 23505 (UNIQUE(visita_id) con id heredado): adopta, no queda failed", async () => {
+    fakeClient.setUniqueKey("conv_mtf", ["visita_id"]);
+    fakeClient.seedTable("conv_mtf", [
+      {
+        id: "legacy-mtf",
+        visita_id: "v1",
+        tecnica_kv: 70,
+        last_modified: "2026-02-01T00:00:00.000Z",
+      },
+    ]);
+    await db.conv_mtf.add({
+      id: "v1",
+      visita_id: "v1",
+      sync_status: "pending",
+      last_modified: T0,
+      semilla_local: true,
+    } as never);
+
+    await withOnline(() => pushAllPending());
+
+    expect(fakeClient.getServerRows("conv_mtf")).toHaveLength(1);
+    expect(await db.conv_mtf.get("v1")).toBeUndefined();
+    expect(await db.conv_mtf.get("legacy-mtf")).toMatchObject({
+      tecnica_kv: 70,
+      sync_status: "synced",
+    });
+    expect(await db.sync_retry.get(["conv_mtf", "v1"])).toBeUndefined();
+  });
+
+  it("una fila EDITADA (sin marca) sigue con el upsert normal", async () => {
+    fakeClient.seedTable("conv_mtf", [{ id: "v1", visita_id: "v1", tecnica_kv: 70 }]);
+    await db.conv_mtf.add({
+      id: "v1",
+      visita_id: "v1",
+      tecnica_kv: 90,
+      sync_status: "pending",
+      last_modified: T0,
+    } as never);
+
+    await withOnline(() => pushSingle("conv_mtf", "v1"));
+
+    expect(fakeClient.getServerRow("conv_mtf", "v1")).toMatchObject({ tecnica_kv: 90 });
+    expect(fakeClient.upsertCalls[0].opts).toEqual({ onConflict: "id" });
+  });
+
+  it("un error que no es 23505 deja la semilla pendiente para reintento", async () => {
+    const fila = await tomaSemilla("v1", 1);
+    await db.conv_cae_mediciones.add(fila as never);
+    fakeClient.failOnCall("conv_cae_mediciones", "upsert", 1, { message: "boom", code: "500" });
+    vi.spyOn(logger, "warn").mockImplementation(() => {});
+
+    await withOnline(() => pushSingle("conv_cae_mediciones", fila.id));
+
+    const local = (await db.conv_cae_mediciones.get(fila.id)) as unknown as Record<string, unknown>;
+    expect(local).toMatchObject({ sync_status: "pending", semilla_local: true });
+  });
+});
+
+describe("pull: colisión por clave lógica con una semilla local", () => {
+  it("semilla sin editar → se reemplaza por la fila remota", async () => {
+    const fila = await tomaSemilla("v1", 1);
+    await db.conv_cae_mediciones.add(fila as never);
+    fakeClient.seedTable("conv_cae_mediciones", [
+      {
+        id: "remota-1",
+        visita_id: "v1",
+        toma_numero: 1,
+        prueba_codigo: "2.6",
+        kerma_medido: 3,
+        last_modified: "2026-02-01T00:00:00.000Z",
+      },
+    ]);
+
+    const pulled = await pullSyncTable(fakeClient, "conv_cae_mediciones", "conv_cae_mediciones");
+
+    expect(pulled).toBe(1);
+    expect(await db.conv_cae_mediciones.get(fila.id)).toBeUndefined();
+    expect(await db.conv_cae_mediciones.get("remota-1")).toMatchObject({
+      kerma_medido: 3,
+      sync_status: "synced",
+    });
+    expect(await getPullDuplicateSkips()).toHaveLength(0);
+  });
+
+  it("fila editada (sin marca) → se omite como en PR 1", async () => {
+    const fila = { ...(await tomaSemilla("v1", 1)), kerma_medido: 5 } as Record<string, unknown>;
+    delete fila.semilla_local;
+    await db.conv_cae_mediciones.add(fila as never);
+    fakeClient.seedTable("conv_cae_mediciones", [
+      {
+        id: "remota-1",
+        visita_id: "v1",
+        toma_numero: 1,
+        prueba_codigo: "2.6",
+        last_modified: "2026-02-01T00:00:00.000Z",
+      },
+    ]);
+    vi.spyOn(logger, "error").mockImplementation(() => {});
+
+    const pulled = await pullSyncTable(fakeClient, "conv_cae_mediciones", "conv_cae_mediciones");
+
+    expect(pulled).toBe(0);
+    expect(await db.conv_cae_mediciones.get(fila.id as string)).toMatchObject({ kerma_medido: 5 });
+    expect(await db.conv_cae_mediciones.get("remota-1")).toBeUndefined();
+    expect((await getPullDuplicateSkips())[0]).toMatchObject({
+      table: "conv_cae_mediciones",
+      count: 1,
+    });
+  });
+
+  it("mismo id: una semilla pendiente se reemplaza por la fila remota (no es conflicto)", async () => {
+    const fila = await tomaSemilla("v1", 1);
+    await db.conv_cae_mediciones.add(fila as never);
+    fakeClient.seedTable("conv_cae_mediciones", [
+      {
+        id: fila.id,
+        visita_id: "v1",
+        toma_numero: 1,
+        prueba_codigo: "2.6",
+        kerma_medido: 7,
+        last_modified: "2026-02-01T00:00:00.000Z",
+      },
+    ]);
+
+    await pullSyncTable(fakeClient, "conv_cae_mediciones", "conv_cae_mediciones");
+
+    const local = (await db.conv_cae_mediciones.get(fila.id)) as unknown as Record<string, unknown>;
+    expect(local).toMatchObject({ kerma_medido: 7, sync_status: "synced" });
+    expect(local).not.toHaveProperty("semilla_local");
+  });
+});
+
+describe("prepararSiembra: consulta previa al servidor", () => {
+  it("en línea con filas en el servidor: las guarda en Dexie y las devuelve", async () => {
+    fakeClient.seedTable("conv_cae_mediciones", [
+      {
+        id: "r1",
+        visita_id: "v1",
+        toma_numero: 1,
+        prueba_codigo: "2.6",
+        last_modified: "2026-02-01T00:00:00.000Z",
+      },
+      {
+        id: "r-borrada",
+        visita_id: "v1",
+        toma_numero: 2,
+        prueba_codigo: "2.6",
+        deleted_at: "2026-02-02T00:00:00.000Z",
+      },
+      { id: "otra", visita_id: "v2", toma_numero: 1, prueba_codigo: "2.6" },
+    ]);
+
+    const remotas = await withOnline(() => prepararSiembra("conv_cae_mediciones", "v1"));
+
+    expect(remotas.map((r) => r.id)).toEqual(["r1"]);
+    expect(await db.conv_cae_mediciones.get("r1")).toMatchObject({ sync_status: "synced" });
+    expect(await db.conv_cae_mediciones.get("otra")).toBeUndefined();
+  });
+
+  it("sin conexión: no consulta y devuelve []", async () => {
+    fakeClient.seedTable("conv_cae_mediciones", [{ id: "r1", visita_id: "v1", toma_numero: 1 }]);
+    const remotas = await withOffline(() => prepararSiembra("conv_cae_mediciones", "v1"));
+    expect(remotas).toEqual([]);
+    expect(fakeClient.callCount("conv_cae_mediciones", "select")).toBe(0);
+  });
+
+  it("si la consulta falla: registra el fallo y devuelve [] (se siembra igual)", async () => {
+    fakeClient.failOnCall("conv_cae_mediciones", "select", 1, { message: "red caída" });
+    const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    const remotas = await withOnline(() => prepararSiembra("conv_cae_mediciones", "v1"));
+    expect(remotas).toEqual([]);
+    expect(warn).toHaveBeenCalledWith("sync:siembra", expect.any(String), expect.anything());
+  });
+});

@@ -22,6 +22,9 @@
  *   detectar updates perdidos (hallazgo #4).
  * - Mutación puntual de una fila "del servidor" (`patchServerRow`) para
  *   simular que otro dispositivo la dejó más nueva (hallazgo #3).
+ * - Filtros `eq` / `is(col, null)`, `upsert(..., { ignoreDuplicates })`
+ *   (ON CONFLICT (id) DO NOTHING), índices únicos simulados (`setUniqueKey`,
+ *   devuelven 23505) y registro de payloads (`upsertCalls`) — #275 PR 3.
  */
 
 export type FakeRow = Record<string, unknown>;
@@ -54,8 +57,22 @@ interface FailureSpec {
 
 interface FakeFilter {
   column: string;
-  op: "gt" | "gte";
+  op: "gt" | "gte" | "eq" | "is";
   value: unknown;
+}
+
+/** Opciones de `upsert` que el fake respeta (subset de supabase-js). */
+export interface FakeUpsertOptions {
+  onConflict?: string;
+  /** true => ON CONFLICT (id) DO NOTHING: una fila existente no se toca. */
+  ignoreDuplicates?: boolean;
+}
+
+/** Registro de cada llamada a `upsert` (para asserts sobre el payload). */
+export interface FakeUpsertCall {
+  table: string;
+  rows: FakeRow[];
+  opts?: FakeUpsertOptions;
 }
 
 interface FakeQueryResult {
@@ -74,6 +91,7 @@ class FakeQueryBuilder implements PromiseLike<FakeQueryResult> {
   private orderAscending = true;
   private limitCount?: number;
   private upsertRows?: FakeRow[];
+  private upsertOpts?: FakeUpsertOptions;
 
   constructor(
     private readonly client: FakeSupabaseClient,
@@ -100,13 +118,25 @@ class FakeQueryBuilder implements PromiseLike<FakeQueryResult> {
     return this;
   }
 
+  eq(column: string, value: unknown): this {
+    this.filters.push({ column, op: "eq", value });
+    return this;
+  }
+
+  /** Solo `is(col, null)`: filas cuyo valor es null/undefined. */
+  is(column: string, value: null): this {
+    this.filters.push({ column, op: "is", value });
+    return this;
+  }
+
   limit(count: number): this {
     this.limitCount = count;
     return this;
   }
 
-  upsert(data: FakeRow | FakeRow[], _opts?: { onConflict?: string }): this {
+  upsert(data: FakeRow | FakeRow[], opts?: FakeUpsertOptions): this {
     this.upsertRows = Array.isArray(data) ? data : [data];
+    this.upsertOpts = opts;
     return this;
   }
 
@@ -129,9 +159,29 @@ class FakeQueryBuilder implements PromiseLike<FakeQueryResult> {
     if (failure) return { data: null, error: failure.error };
 
     const cfg = this.client._tableConfig(this.table);
+    this.client.upsertCalls.push({
+      table: this.table,
+      rows: (this.upsertRows ?? []).map((r) => ({ ...r })),
+      opts: this.upsertOpts,
+    });
+    // Índice único simulado (UNIQUE(...) distinto del PK): como en Postgres,
+    // `ignoreDuplicates` (ON CONFLICT (id) DO NOTHING) NO lo evita → 23505.
+    const unique = this.client._uniqueKeys.get(this.table);
+    if (unique) {
+      for (const row of this.upsertRows ?? []) {
+        const choca = cfg.rows.some((r) => r.id !== row.id && unique.every((c) => r[c] === row[c]));
+        if (choca) {
+          return {
+            data: null,
+            error: { message: "duplicate key value violates unique constraint", code: "23505" },
+          };
+        }
+      }
+    }
     const written: FakeRow[] = [];
     for (const row of this.upsertRows ?? []) {
       const idx = cfg.rows.findIndex((r) => r.id === row.id);
+      if (idx >= 0 && this.upsertOpts?.ignoreDuplicates) continue;
       const prevVersion = idx >= 0 ? ((cfg.rows[idx]._version as number) ?? 0) : 0;
       const merged: FakeRow = {
         ...(idx >= 0 ? cfg.rows[idx] : {}),
@@ -158,7 +208,9 @@ class FakeQueryBuilder implements PromiseLike<FakeQueryResult> {
     let rows = cfg.rows.filter((row) =>
       this.filters.every((f) => {
         const rv = row[f.column];
+        if (f.op === "is") return rv === undefined || rv === null;
         if (rv === undefined || rv === null) return false;
+        if (f.op === "eq") return rv === f.value;
         return f.op === "gte"
           ? rv >= (f.value as string | number)
           : rv > (f.value as string | number);
@@ -199,6 +251,10 @@ export class FakeSupabaseClient {
 
   /** @internal usado por FakeQueryBuilder */
   readonly _stampServerTimestamps: boolean;
+  /** @internal índices únicos simulados por tabla (ver `setUniqueKey`). */
+  readonly _uniqueKeys = new Map<string, string[]>();
+  /** Todas las llamadas a `upsert`, en orden. */
+  readonly upsertCalls: FakeUpsertCall[] = [];
 
   constructor(opts: FakeSupabaseClientOptions = {}) {
     this._stampServerTimestamps = opts.stampServerTimestamps ?? false;
@@ -258,6 +314,14 @@ export class FakeSupabaseClient {
   /** Carga filas simuladas para una tabla remota, con truncamiento opcional. */
   seedTable(table: string, rows: FakeRow[], opts?: { maxRows?: number }): void {
     this.tables.set(table, { rows: rows.map((r) => ({ ...r })), maxRows: opts?.maxRows });
+  }
+
+  /**
+   * Simula un índice único del servidor sobre `columns` (p. ej. UNIQUE(visita_id)):
+   * un upsert de una fila con otro id y los mismos valores devuelve 23505.
+   */
+  setUniqueKey(table: string, columns: string[]): void {
+    this._uniqueKeys.set(table, columns);
   }
 
   /** Controla si `auth.getUser()` devuelve un usuario autenticado. */

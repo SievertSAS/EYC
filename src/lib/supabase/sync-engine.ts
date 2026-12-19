@@ -805,6 +805,62 @@ async function pullMasterTable(
 
 const SYNC_PAGE_SIZE = 500;
 
+/** Máximo de ids de duplicados recordados por tabla en sync_meta. */
+const MAX_DUPLICATE_IDS = 50;
+
+/** ¿El error de Dexie es una violación de índice único (ConstraintError)? */
+function isConstraintError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const e = err as { name?: string; inner?: unknown; failures?: unknown[] };
+  if (e.name === "ConstraintError") return true;
+  if (e.inner && isConstraintError(e.inner)) return true;
+  return Array.isArray(e.failures) && e.failures.length > 0 && e.failures.every(isConstraintError);
+}
+
+/**
+ * Registra en sync_meta una fila remota omitida por chocar con otra fila local
+ * en una clave lógica única (mismo índice único, distinto id). Cuenta ids
+ * distintos, así el reintento de la misma fila (watermark `.gte`) no infla.
+ */
+async function recordDuplicateSkip(table: string, remoteId: string): Promise<void> {
+  try {
+    const existing = await db.sync_meta.get(table);
+    const ids = existing?.duplicados_ids ?? [];
+    if (ids.includes(remoteId)) return;
+    await db.sync_meta.put({
+      table_name: table,
+      last_pulled_at: existing?.last_pulled_at ?? "",
+      last_pull_error: existing?.last_pull_error ?? null,
+      last_pull_error_at: existing?.last_pull_error_at ?? null,
+      duplicados_omitidos: (existing?.duplicados_omitidos ?? 0) + 1,
+      duplicados_ids: [...ids, remoteId].slice(-MAX_DUPLICATE_IDS),
+      duplicados_at: new Date().toISOString(),
+    });
+  } catch (metaErr) {
+    logger.error("sync:duplicado", `No se pudo registrar el duplicado de ${table}`, metaErr);
+  }
+}
+
+/** Duplicados por clave lógica omitidos durante el pull, por tabla. */
+export async function getPullDuplicateSkips(): Promise<
+  { table: string; tableLabel: string; count: number; since: string }[]
+> {
+  try {
+    const rows = await db.sync_meta.toArray();
+    return rows
+      .filter((r) => (r.duplicados_omitidos ?? 0) > 0)
+      .map((r) => ({
+        table: r.table_name,
+        tableLabel: tableLabel(r.table_name),
+        count: r.duplicados_omitidos as number,
+        since: r.duplicados_at ?? "",
+      }));
+  } catch (err) {
+    logger.error("sync:duplicado", "No se pudieron leer los duplicados omitidos", err);
+    return [];
+  }
+}
+
 /**
  * Contador en memoria de colisiones detectadas durante el pull: una fila
  * remota MÁS NUEVA que una edición local sin subir (el remoto se descarta
@@ -910,7 +966,8 @@ async function pullSyncPages(
   dexieTable: EntityTable<SyncableRecord, "id">,
   localTable: string,
   remoteTable: string,
-  lastSynced: string | null
+  lastSynced: string | null,
+  state: { maxModified: string | null }
 ): Promise<number> {
   let pulled = 0;
   let cursor: string | null = null;
@@ -918,7 +975,10 @@ async function pullSyncPages(
   for (;;) {
     let query = supabase.from(remoteTable).select("*");
     if (lastSynced) {
-      query = query.gt("last_modified", lastSynced);
+      // `.gte` (no `.gt`): el watermark es el MAX last_modified ya visto, así
+      // que otra fila con ese mismo timestamp exacto se perdería con `.gt`.
+      // Reaplicar filas idénticas es idempotente (applyRemoteSyncRecord).
+      query = query.gte("last_modified", lastSynced);
     }
     if (cursor) {
       query = query.gt("id", cursor);
@@ -930,7 +990,24 @@ async function pullSyncPages(
     if (!data || data.length === 0) break;
 
     for (const remoteRecord of data as SyncableRecord[]) {
-      pulled += await applyRemoteSyncRecord(dexieTable, localTable, remoteRecord);
+      const ts = typeof remoteRecord.last_modified === "string" ? remoteRecord.last_modified : "";
+      try {
+        pulled += await applyRemoteSyncRecord(dexieTable, localTable, remoteRecord);
+      } catch (err) {
+        // Solo la violación de un índice único se tolera: la fila remota tiene
+        // otro id pero la misma clave lógica que una fila local. Se omite esa
+        // fila (queda visible en sync_meta) y el resto de la página se aplica.
+        // Cualquier otro error aborta como siempre (watermark sin avanzar).
+        if (!isConstraintError(err)) throw err;
+        logger.error(
+          "sync:duplicado",
+          `Duplicado por clave lógica en ${localTable}: la fila remota ${remoteRecord.id} ` +
+            `choca con otra fila local. Se omite.`,
+          err
+        );
+        await recordDuplicateSkip(localTable, String(remoteRecord.id));
+      }
+      if (ts && (!state.maxModified || ts > state.maxModified)) state.maxModified = ts;
     }
 
     cursor = data[data.length - 1].id as string;
@@ -955,15 +1032,27 @@ export async function pullSyncTable(
   if (!dexieTable) return 0;
 
   const lastSynced = await getLastSyncTimestamp(localTable);
-  // El watermark se captura ANTES de paginar: cualquier registro modificado
-  // mientras el pull está en curso quedará cubierto en la próxima sync.
-  const pullStartedAt = new Date().toISOString();
+  // El watermark sale de la hora del SERVIDOR (max last_modified recibido),
+  // no del reloj del cliente: un reloj adelantado haría saltar filas de otros
+  // dispositivos. Sin filas recibidas se conserva el watermark anterior.
+  const state: { maxModified: string | null } = { maxModified: null };
 
-  const pulled = await pullSyncPages(supabase, dexieTable, localTable, remoteTable, lastSynced);
+  const pulled = await pullSyncPages(
+    supabase,
+    dexieTable,
+    localTable,
+    remoteTable,
+    lastSynced,
+    state
+  );
 
   // Solo se persiste el watermark si TODAS las páginas se procesaron sin
   // error — si pullSyncPages lanza, esta línea nunca se alcanza.
-  await setLastSyncTimestamp(localTable, pullStartedAt);
+  const newWatermark =
+    state.maxModified && (!lastSynced || state.maxModified > lastSynced)
+      ? state.maxModified
+      : lastSynced;
+  await setLastSyncTimestamp(localTable, newWatermark ?? "");
   return pulled;
 }
 
@@ -982,7 +1071,9 @@ async function getLastSyncTimestamp(table: string): Promise<string | null> {
 async function setLastSyncTimestamp(table: string, timestamp: string): Promise<void> {
   try {
     // Pull exitoso → avanza el watermark y limpia el último error registrado.
+    const existing = await db.sync_meta.get(table);
     await db.sync_meta.put({
+      ...existing,
       table_name: table,
       last_pulled_at: timestamp,
       last_pull_error: null,
@@ -1004,6 +1095,7 @@ async function recordPullError(table: string, err: unknown): Promise<void> {
     const { message } = describeError(err);
     const existing = await db.sync_meta.get(table);
     await db.sync_meta.put({
+      ...existing,
       table_name: table,
       last_pulled_at: existing?.last_pulled_at ?? "",
       last_pull_error: message,

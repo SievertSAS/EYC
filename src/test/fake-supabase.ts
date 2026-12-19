@@ -54,7 +54,7 @@ interface FailureSpec {
 
 interface FakeFilter {
   column: string;
-  op: "gt";
+  op: "gt" | "gte";
   value: unknown;
 }
 
@@ -92,6 +92,11 @@ class FakeQueryBuilder implements PromiseLike<FakeQueryResult> {
 
   gt(column: string, value: unknown): this {
     this.filters.push({ column, op: "gt", value });
+    return this;
+  }
+
+  gte(column: string, value: unknown): this {
+    this.filters.push({ column, op: "gte", value });
     return this;
   }
 
@@ -154,7 +159,9 @@ class FakeQueryBuilder implements PromiseLike<FakeQueryResult> {
       this.filters.every((f) => {
         const rv = row[f.column];
         if (rv === undefined || rv === null) return false;
-        return rv > (f.value as string | number);
+        return f.op === "gte"
+          ? rv >= (f.value as string | number)
+          : rv > (f.value as string | number);
       })
     );
 

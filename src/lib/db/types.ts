@@ -1003,6 +1003,10 @@ export interface SyncMeta {
    * fallando. Se limpia cuando un pull vuelve a tener éxito. (#19) */
   last_pull_error?: string | null;
   last_pull_error_at?: string | null;
+  /** Filas remotas omitidas por duplicar una clave lógica única local (#275). */
+  duplicados_omitidos?: number;
+  duplicados_ids?: string[];
+  duplicados_at?: string;
 }
 
 // ─── Informes con versionamiento ───

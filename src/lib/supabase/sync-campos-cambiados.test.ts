@@ -123,6 +123,13 @@ describe("registro local de campos cambiados (campos_pendientes)", () => {
     expect(await setup()).not.toHaveProperty("campos_pendientes");
   });
 
+  it("marcar el push como fallido conserva la lista aunque la fila tenga campos array", async () => {
+    await setupSincronizado({ tomas: [{ kv: 70 }], archivo_raysafe_blob: new Blob(["csv"]) });
+    await withOffline(() => updateAndSync("conv_raysafe_setup", "v1", { modelo: "X2" }));
+    await db.conv_raysafe_setup.update("v1", { sync_status: "failed" } as never);
+    expect((await setup()).campos_pendientes).toEqual(["modelo"]);
+  });
+
   it("al quedar synced se borra el registro de campos", async () => {
     await setupSincronizado();
     await withOffline(() => updateAndSync("conv_raysafe_setup", "v1", { modelo: "X2" }));

@@ -57,6 +57,21 @@ export function camposParaParche(fila: Fila): string[] | undefined {
  */
 export const MARCA_CAMPOS_EXPLICITOS = "_campos_explicitos";
 
+/** Binarios y marcas que nunca viajan en un push (no cuentan como cambio). */
+const NO_VIAJAN = new Set([
+  MARCA_CAMPOS_EXPLICITOS,
+  "semilla_local",
+  "blob_local",
+  "archivo_raysafe_blob",
+]);
+
+/** Igualdad por valor de datos de fila (primitivos, arrays y objetos planos). */
+function mismoValor(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
 /** Campo de primer nivel de un keypath de Dexie (`a.b` → `a`). */
 const raiz = (keypath: string) => keypath.split(".")[0];
 
@@ -77,9 +92,12 @@ export function ajusteCamposPendientes(mods: Fila, actual: Fila): Fila | undefin
   if (estado === "synced") return { [CAMPO_PENDIENTES]: undefined };
   if (!Array.isArray(campos)) return undefined;
   const lista = new Set(campos as string[]);
-  const fueraDeLista = Object.keys(mods)
-    .map(raiz)
-    .some((k) => !CAMPOS_DE_SYNC.has(k) && k !== MARCA_CAMPOS_EXPLICITOS && !lista.has(k));
+  const fueraDeLista = Object.keys(mods).some((keypath) => {
+    const k = raiz(keypath);
+    if (CAMPOS_DE_SYNC.has(k) || NO_VIAJAN.has(k) || lista.has(k)) return false;
+    // Dexie 4 reporta como "cambiados" arrays/objetos que solo se clonaron.
+    return keypath !== k || !mismoValor(mods[keypath], actual[k]);
+  });
   return fueraDeLista ? { [CAMPO_PENDIENTES]: TODOS_LOS_CAMPOS } : undefined;
 }
 

@@ -23,6 +23,7 @@ import {
   usePermisoPruebas,
 } from "@/components/visita-modulos/compartido/permiso-pruebas";
 import { deleteAndSync, pushSingle, updateAndSync } from "@/lib/supabase/sync-engine";
+import { sembrarPorDefecto } from "@/lib/supabase/siembra";
 import {
   obtenerValoresBaseEquipo,
   upsertValoresBaseEquipo,
@@ -359,56 +360,41 @@ function GrupoEModuloInterno({ visitaId: id }: { visitaId: string }) {
   const resolucionInsertadaRef = useRef<string | null>(null);
   const bajoContrasteInsertadoRef = useRef<string | null>(null);
   const mtfInsertadoRef = useRef<string | null>(null);
+  // Id = visitaId y marca de semilla (#275): nunca pisa la fila del servidor.
   useEffect(() => {
     if (!puedeSembrar || !data) return;
     const now = new Date().toISOString();
     if (!data.colimacion && colimacionInsertadaRef.current !== visitaId) {
       colimacionInsertadaRef.current = visitaId;
-      db.conv_colimacion.add({
-        id: randomUUID(),
-        visita_id: visitaId,
-        sid_cm: 100,
-        tecnica_kv: 75,
-        creado_en: now,
-        sync_status: "pending" as const,
-        last_modified: now,
-      });
+      void sembrarPorDefecto(
+        "conv_colimacion",
+        [{ visita_id: visitaId, sid_cm: 100, tecnica_kv: 75, creado_en: now }],
+        { etiqueta: "grupo-e:sembrar" }
+      );
     }
     if (!data.resolucion && resolucionInsertadaRef.current !== visitaId) {
       resolucionInsertadaRef.current = visitaId;
-      db.conv_resolucion.add({
-        id: randomUUID(),
-        visita_id: visitaId,
-        sid_cm: 100,
-        tecnica_kv: 75,
-        creado_en: now,
-        sync_status: "pending" as const,
-        last_modified: now,
-      });
+      void sembrarPorDefecto(
+        "conv_resolucion",
+        [{ visita_id: visitaId, sid_cm: 100, tecnica_kv: 75, creado_en: now }],
+        { etiqueta: "grupo-e:sembrar" }
+      );
     }
     if (!data.bajoContraste && bajoContrasteInsertadoRef.current !== visitaId) {
       bajoContrasteInsertadoRef.current = visitaId;
-      db.conv_bajo_contraste.add({
-        id: randomUUID(),
-        visita_id: visitaId,
-        sid_cm: 100,
-        tecnica_kv: 75,
-        creado_en: now,
-        sync_status: "pending" as const,
-        last_modified: now,
-      });
+      void sembrarPorDefecto(
+        "conv_bajo_contraste",
+        [{ visita_id: visitaId, sid_cm: 100, tecnica_kv: 75, creado_en: now }],
+        { etiqueta: "grupo-e:sembrar" }
+      );
     }
     if (!data.mtf && mtfInsertadoRef.current !== visitaId) {
       mtfInsertadoRef.current = visitaId;
-      db.conv_mtf.add({
-        id: randomUUID(),
-        visita_id: visitaId,
-        distancia_foco_sensor_cm: 150,
-        tecnica_kv: 70,
-        creado_en: now,
-        sync_status: "pending" as const,
-        last_modified: now,
-      });
+      void sembrarPorDefecto(
+        "conv_mtf",
+        [{ visita_id: visitaId, distancia_foco_sensor_cm: 150, tecnica_kv: 70, creado_en: now }],
+        { etiqueta: "grupo-e:sembrar" }
+      );
     }
   }, [data, visitaId, puedeSembrar]);
 
@@ -450,7 +436,8 @@ function GrupoEModuloInterno({ visitaId: id }: { visitaId: string }) {
     const aPrecargar = calcularPrecarga(data.equipoBase, data.mtf, CAMPOS_BASE_MTF);
     if (!aPrecargar) return;
     precargaMtfHechaRef.current = visitaId;
-    updateAndSync("conv_mtf", data.mtf.id!, aPrecargar);
+    // Precarga automática del equipo: la semilla se conserva (no pisa lo medido).
+    updateAndSync("conv_mtf", data.mtf.id!, aPrecargar, { conservarSemilla: true });
   }, [data, visitaId, puedeSembrar]);
 
   // Lock contra doble-disparo (doble click/tap): `data.uniformidadDet` puede

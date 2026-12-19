@@ -56,6 +56,7 @@ import {
 import { CONFIG_PERI } from "@/lib/equipos/periapical/config-pruebas";
 import type { PeriRaysafeMedicion, PeriValoresBase } from "@/lib/equipos/periapical/db/types";
 import { agregarIgnorandoDuplicado, sembrarFilaUnica, useSembrarUnaVez } from "./sembrar";
+import { sembrarPorDefecto } from "@/lib/supabase/siembra";
 
 // ============================================================
 //  PeriGrupoBModulo — Grupo B de PERIAPICAL (RaySafe 3.A.4 a 3.A.8).
@@ -537,15 +538,18 @@ function PeriGrupoBModuloInterno({ visitaId }: { visitaId: string }) {
   // ─── Siembra del setup: id = visitaId, una sola vez por visita ───
   const sembrarSetup = useCallback(() => {
     const ahora = new Date().toISOString();
-    void sembrarFilaUnica("conv_raysafe_setup", {
-      id: visitaId,
-      visita_id: visitaId,
-      distancia_foco_sensor_cm: DISTANCIA_DEFECTO_CM,
-      unidad_kerma: UNIDAD_KERMA_DEFECTO,
-      creado_en: ahora,
-      sync_status: "pending" as const,
-      last_modified: ahora,
-    });
+    void sembrarPorDefecto(
+      "conv_raysafe_setup",
+      [
+        {
+          visita_id: visitaId,
+          distancia_foco_sensor_cm: DISTANCIA_DEFECTO_CM,
+          unidad_kerma: UNIDAD_KERMA_DEFECTO,
+          creado_en: ahora,
+        },
+      ],
+      { etiqueta: "peri:sembrar" }
+    );
   }, [visitaId]);
   useSembrarUnaVez(visitaId, puedeSembrar && !!data && !data.setup, sembrarSetup);
 
@@ -555,17 +559,14 @@ function PeriGrupoBModuloInterno({ visitaId }: { visitaId: string }) {
     const ahora = new Date().toISOString();
     const filas = BLOQUES.flatMap((grupo, b) =>
       Array.from({ length: TOMAS_POR_BLOQUE }, (_, i) => ({
-        id: randomUUID(),
         visita_id: visitaId,
         tipo_medicion: "principal" as const,
         grupo_numero: grupo,
         toma_numero: b * TOMAS_POR_BLOQUE + i + 1,
         creado_en: ahora,
-        sync_status: "pending" as const,
-        last_modified: ahora,
       }))
     );
-    void agregarIgnorandoDuplicado("conv_raysafe_mediciones", filas);
+    void sembrarPorDefecto("conv_raysafe_mediciones", filas, { etiqueta: "peri:sembrar" });
   }, [visitaId]);
   useSembrarUnaVez(visitaId, puedeSembrar && !!data && data.filas.length === 0, sembrarTomas);
 

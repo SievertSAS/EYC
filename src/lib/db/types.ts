@@ -27,6 +27,12 @@ export interface SyncFields {
    */
   semilla_local?: boolean;
   /**
+   * Solo local (#275, PR 5): campos editados sin subir. Lista → el push manda
+   * un `update` con solo esos campos; "*" o ausente → upsert de la fila entera.
+   * Ver `src/lib/db/campos-pendientes.ts`.
+   */
+  campos_pendientes?: string[] | "*";
+  /**
    * Borrado suave. Se setea con `deleteAndSync` y se propaga por sync.
    * INVARIANTE: toda lectura que arma una lista debe filtrar
    * `!deleted_at`. Hoy solo lo cumplen los consumidores `conv_*`

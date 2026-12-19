@@ -15,6 +15,13 @@ import {
   esFilaUnica,
   esSemilla,
 } from "./semillas";
+import {
+  CAMPO_PENDIENTES,
+  MARCA_CAMPOS_EXPLICITOS,
+  camposDeEdicion,
+  camposParaParche,
+  unirCamposPendientes,
+} from "@/lib/db/campos-pendientes";
 
 type SyncableRecord = { id?: string; sync_status?: SyncStatus; [key: string]: unknown };
 
@@ -132,12 +139,14 @@ function describeError(err: unknown): { message: string; detail?: string } {
 // Campos que solo existen en Dexie y NUNCA se envían a Supabase.
 // blob_local y archivo_raysafe_blob: datos binarios que van a Storage por separado.
 // semilla_local: marca de fila sembrada por defecto sin editar (#275, ver semillas.ts).
+// campos_pendientes: campos editados sin subir (#275 PR 5, ver db/campos-pendientes.ts).
 export const LOCAL_ONLY_FIELDS = new Set([
   "sync_status",
   "last_modified",
   "blob_local",
   "archivo_raysafe_blob",
   CAMPO_SEMILLA,
+  CAMPO_PENDIENTES,
 ]);
 
 // Campos extra por tabla que existen en Dexie pero no en Supabase
@@ -805,11 +814,24 @@ export async function updateAndSync(
   // marca (Dexie borra la propiedad con `undefined`) y sube con upsert normal.
   // Las precargas automáticas (valores del equipo) pasan `conservarSemilla`:
   // siguen siendo "crear si no existe" y no pisan lo medido en otro equipo.
-  const updated = await dexieTable.update(id, {
-    ...patch,
-    ...(opts.conservarSemilla ? {} : { [CAMPO_SEMILLA]: undefined }),
-    sync_status: "pending" as SyncStatus,
-    last_modified: new Date().toISOString(),
+  // #275 PR 5: se registran los campos editados (unión con los ya pendientes)
+  // para que el push mande solo esos y no pise lo que otro dispositivo cambió
+  // en los demás. Una fila creada localmente y aún no subida queda en "*".
+  const campos = camposDeEdicion(patch, [
+    ...LOCAL_ONLY_FIELDS,
+    ...(EXTRA_LOCAL_FIELDS[localTable] ?? []),
+  ]);
+  const updated = await db.transaction("rw", dexieTable, async () => {
+    const actual = await dexieTable.get(id);
+    if (!actual) return 0;
+    return dexieTable.update(id, {
+      ...patch,
+      ...(opts.conservarSemilla ? {} : { [CAMPO_SEMILLA]: undefined }),
+      [CAMPO_PENDIENTES]: unirCamposPendientes(actual, campos),
+      [MARCA_CAMPOS_EXPLICITOS]: true,
+      sync_status: "pending" as SyncStatus,
+      last_modified: new Date().toISOString(),
+    });
   });
   if (!updated) return;
 

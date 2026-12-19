@@ -16,6 +16,10 @@ import type { ConvRaysafeMedicion } from "@/lib/equipos/convencional/db/types";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
 import { useDb } from "@/components/db-provider";
+import {
+  SoloTecnicoAsignado,
+  usePermisoPruebas,
+} from "@/components/visita-modulos/compartido/permiso-pruebas";
 import { deleteAndSync, pushSingle, updateAndSync } from "@/lib/supabase/sync-engine";
 import {
   obtenerValoresBaseEquipo,
@@ -395,9 +399,10 @@ function ImageSlot({
 
 // ─── Main Page ───
 
-export function GrupoBModulo({ visitaId: id }: { visitaId: string }) {
+function GrupoBModuloInterno({ visitaId: id }: { visitaId: string }) {
   const visitaId = id;
   const { isReady } = useDb();
+  const { puedeSembrar } = usePermisoPruebas(visitaId);
   const [manualOpen, setManualOpen] = useState(false);
   const [manualPrueba, setManualPrueba] = useState<string | undefined>();
   const [importVersion, setImportVersion] = useState(0);
@@ -436,7 +441,7 @@ export function GrupoBModulo({ visitaId: id }: { visitaId: string }) {
   // segundo insert dentro del mismo montaje/visita.
   const setupInsertadoRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!data || data.setup) return;
+    if (!puedeSembrar || !data || data.setup) return;
     if (setupInsertadoRef.current === visitaId) return;
     setupInsertadoRef.current = visitaId;
     db.conv_raysafe_setup.add({
@@ -447,12 +452,12 @@ export function GrupoBModulo({ visitaId: id }: { visitaId: string }) {
       sync_status: "pending" as const,
       last_modified: new Date().toISOString(),
     });
-  }, [data, visitaId]);
+  }, [data, visitaId, puedeSembrar]);
 
   // ─── Initialize default shots ─── (mismo guard, ver arriba)
   const disparosInsertadosRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!data || data.mediciones.length > 0) return;
+    if (!puedeSembrar || !data || data.mediciones.length > 0) return;
     if (disparosInsertadosRef.current === visitaId) return;
     disparosInsertadosRef.current = visitaId;
     const now = new Date().toISOString();
@@ -525,13 +530,13 @@ export function GrupoBModulo({ visitaId: id }: { visitaId: string }) {
         }
       }
     })();
-  }, [data, visitaId]);
+  }, [data, visitaId, puedeSembrar]);
 
   // ─── Backfill: rellenar sin_rejilla/kerma vacíos con la técnica ya
   //     capturada en con_rejilla (solo huecos — nunca sobreescribe lo ya
   //     digitado). Cubre visitas empezadas antes de este cambio. ───
   useEffect(() => {
-    if (!data) return;
+    if (!puedeSembrar || !data) return;
     const conRejillaMap = new Map(
       data.mediciones
         .filter((m) => m.tipo_medicion === "con_rejilla" && m.programa_clinico)
@@ -554,7 +559,7 @@ export function GrupoBModulo({ visitaId: id }: { visitaId: string }) {
       }
       if (Object.keys(updates).length > 0) updateAndSync("conv_raysafe_mediciones", m.id, updates);
     }
-  }, [data, visitaId]);
+  }, [data, visitaId, puedeSembrar]);
 
   // ─── RaySafe import handlers ───
   async function importarRaysafe(rows: RaysafeRow[], medicionesFiltradas: typeof principales) {
@@ -759,7 +764,8 @@ export function GrupoBModulo({ visitaId: id }: { visitaId: string }) {
   // por visita, solo para las filas sin_rejilla que todavía no tienen valor.
   const precargaDosisBaseRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!data?.mediciones.length || precargaDosisBaseRef.current === visitaId) return;
+    if (!puedeSembrar || !data?.mediciones.length || precargaDosisBaseRef.current === visitaId)
+      return;
     const pendientes = sinRejilla.filter((m) => m.dosis_base_mgy == null && m.id);
     if (pendientes.length === 0) return;
     precargaDosisBaseRef.current = visitaId;
@@ -769,7 +775,7 @@ export function GrupoBModulo({ visitaId: id }: { visitaId: string }) {
       if (valor != null) updateAndSync("conv_raysafe_mediciones", m.id!, { dosis_base_mgy: valor });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, visitaId]);
+  }, [data, visitaId, puedeSembrar]);
 
   // ─── Loading ───
   if (!isReady || data === undefined) {
@@ -1648,5 +1654,17 @@ export function GrupoBModulo({ visitaId: id }: { visitaId: string }) {
         pruebaCodigo={manualPrueba}
       />
     </div>
+  );
+}
+
+/** Solo el técnico asignado edita las pruebas; el resto las ve en solo lectura. */
+export function GrupoBModulo({ visitaId }: { visitaId: string }) {
+  return (
+    <SoloTecnicoAsignado
+      visitaId={visitaId}
+      tablas={["conv_raysafe_setup", "conv_raysafe_mediciones"]}
+    >
+      <GrupoBModuloInterno visitaId={visitaId} />
+    </SoloTecnicoAsignado>
   );
 }

@@ -28,6 +28,8 @@ export interface SeedGraphOptions {
   tipoEquipo?: TipoEquipo;
   /** Estado inicial de la visita. Default: "asignada". */
   estadoVisita?: EstadoVisita;
+  /** Técnico asignado de la visita (`tecnico_id`). Default: sin asignar. */
+  tecnicoId?: string;
   /** sync_status con el que nacen TODAS las filas. Default: "synced". */
   syncStatus?: SyncStatus;
   /** Crear también una fila en `tubos` para el equipo. Default: true. */
@@ -42,6 +44,7 @@ export async function seedGraph(opts: SeedGraphOptions = {}) {
   const {
     tipoEquipo = "CONVENCIONAL",
     estadoVisita = "asignada",
+    tecnicoId,
     syncStatus = "synced",
     conTubo = true,
     conSolicitud = true,
@@ -75,6 +78,7 @@ export async function seedGraph(opts: SeedGraphOptions = {}) {
           equipo_id: equipo.id,
           ubicacion_id: ubicacion.id,
           estado_visita: estadoVisita,
+          ...(tecnicoId ? { tecnico_id: tecnicoId } : {}),
           ...s,
         })
       : undefined;

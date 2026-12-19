@@ -10,6 +10,9 @@ import {
   ITEMS_INSPECCION_EQUIPO_PERI,
 } from "@/lib/equipos/periapical/inspeccion-items";
 
+vi.mock("@/components/role-provider", () => ({
+  useRole: () => ({ role: { usuarioId: "u1", cargo: "tecnico", nombre: "Tec" } }),
+}));
 vi.mock("@/components/db-provider", () => ({ useDb: () => ({ isReady: true }) }));
 vi.mock("@/lib/supabase/sync-engine", async () =>
   (await import("@/test/sync-engine-dexie")).crearSyncEngineMock()
@@ -26,7 +29,11 @@ const AHORA = "2026-01-01T00:00:00.000Z";
 const TOTAL_ITEMS = ITEMS_INSPECCION_EQUIPO_PERI.length + ITEMS_CONDICIONES_OPERACION_PERI.length;
 
 async function sembrarVisita(): Promise<string> {
-  const { visita } = await seedGraph({ tipoEquipo: "PERIAPICAL" });
+  const { visita } = await seedGraph({
+    estadoVisita: "en_progreso",
+    tecnicoId: "u1",
+    tipoEquipo: "PERIAPICAL",
+  });
   return visita!.id!;
 }
 

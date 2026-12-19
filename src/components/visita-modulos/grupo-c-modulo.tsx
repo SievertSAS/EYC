@@ -6,6 +6,10 @@ import { parseDecimal } from "@/lib/decimal";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
 import { useDb } from "@/components/db-provider";
+import {
+  SoloTecnicoAsignado,
+  usePermisoPruebas,
+} from "@/components/visita-modulos/compartido/permiso-pruebas";
 import { deleteAndSync, pushSingle, updateAndSync } from "@/lib/supabase/sync-engine";
 import {
   obtenerValoresBaseEquipo,
@@ -277,9 +281,10 @@ function ResultRow({
 
 // ─── Main Page ───
 
-export function GrupoCModulo({ visitaId: id }: { visitaId: string }) {
+function GrupoCModuloInterno({ visitaId: id }: { visitaId: string }) {
   const visitaId = id;
   const { isReady } = useDb();
+  const { puedeSembrar } = usePermisoPruebas(visitaId);
   const [manualOpen, setManualOpen] = useState(false);
   const [manualPrueba, setManualPrueba] = useState<string | undefined>();
   const pruebasManual = getManualGrupo("C");
@@ -312,7 +317,7 @@ export function GrupoCModulo({ visitaId: id }: { visitaId: string }) {
   // combinada reejecutándose) antes de que el bulkAdd previo se refleje.
   const disparosInsertadosRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!data || data.mediciones.length > 0) return;
+    if (!puedeSembrar || !data || data.mediciones.length > 0) return;
     if (disparosInsertadosRef.current === visitaId) return;
     disparosInsertadosRef.current = visitaId;
     const now = new Date().toISOString();
@@ -339,7 +344,7 @@ export function GrupoCModulo({ visitaId: id }: { visitaId: string }) {
         }
       }
     })();
-  }, [data, visitaId]);
+  }, [data, visitaId, puedeSembrar]);
 
   // ─── Save helpers ───
   async function updateMedicion(id: string, fields: Record<string, unknown>) {
@@ -427,13 +432,13 @@ export function GrupoCModulo({ visitaId: id }: { visitaId: string }) {
   // campos que la visita todavía no tiene y el equipo sí.
   const precargaHechaRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!data || precargaHechaRef.current === visitaId) return;
+    if (!puedeSembrar || !data || precargaHechaRef.current === visitaId) return;
     const aPrecargar = calcularPrecarga(data.equipoBase, data.setup, CAMPOS_BASE_CAE);
     if (!aPrecargar) return;
     precargaHechaRef.current = visitaId;
     saveSetup(aPrecargar);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, visitaId]);
+  }, [data, visitaId, puedeSembrar]);
 
   function parseSetupField(v: string): number | undefined {
     return parseDecimal(v);
@@ -977,5 +982,14 @@ export function GrupoCModulo({ visitaId: id }: { visitaId: string }) {
         pruebaCodigo={manualPrueba}
       />
     </div>
+  );
+}
+
+/** Solo el técnico asignado edita las pruebas; el resto las ve en solo lectura. */
+export function GrupoCModulo({ visitaId }: { visitaId: string }) {
+  return (
+    <SoloTecnicoAsignado visitaId={visitaId} tablas={["conv_cae_setup", "conv_cae_mediciones"]}>
+      <GrupoCModuloInterno visitaId={visitaId} />
+    </SoloTecnicoAsignado>
   );
 }

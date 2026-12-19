@@ -17,6 +17,10 @@ import { BotonRecalcular } from "@/components/visita-modulos/boton-recalcular";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
 import { useDb } from "@/components/db-provider";
+import {
+  SoloTecnicoAsignado,
+  usePermisoPruebas,
+} from "@/components/visita-modulos/compartido/permiso-pruebas";
 import { deleteAndSync, pushSingle, updateAndSync } from "@/lib/supabase/sync-engine";
 import {
   obtenerValoresBaseEquipo,
@@ -284,9 +288,10 @@ const POSICIONES_ESFERA = [
 
 // ─── Main Page ───
 
-export function GrupoEModulo({ visitaId: id }: { visitaId: string }) {
+function GrupoEModuloInterno({ visitaId: id }: { visitaId: string }) {
   const visitaId = id;
   const { isReady } = useDb();
+  const { puedeSembrar } = usePermisoPruebas(visitaId);
   const [manualOpen, setManualOpen] = useState(false);
   const [manualPrueba, setManualPrueba] = useState<string | undefined>();
   // Campos de mA / t / mAs de la 2.16 editados en esta sesión (más reciente
@@ -354,7 +359,7 @@ export function GrupoEModulo({ visitaId: id }: { visitaId: string }) {
   const bajoContrasteInsertadoRef = useRef<string | null>(null);
   const mtfInsertadoRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!data) return;
+    if (!puedeSembrar || !data) return;
     const now = new Date().toISOString();
     if (!data.colimacion && colimacionInsertadaRef.current !== visitaId) {
       colimacionInsertadaRef.current = visitaId;
@@ -404,7 +409,7 @@ export function GrupoEModulo({ visitaId: id }: { visitaId: string }) {
         last_modified: now,
       });
     }
-  }, [data, visitaId]);
+  }, [data, visitaId, puedeSembrar]);
 
   // ─── Save helpers ───
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -440,12 +445,12 @@ export function GrupoEModulo({ visitaId: id }: { visitaId: string }) {
   // campos de MTF que la visita todavía no tiene y el equipo sí.
   const precargaMtfHechaRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!data?.mtf || precargaMtfHechaRef.current === visitaId) return;
+    if (!puedeSembrar || !data?.mtf || precargaMtfHechaRef.current === visitaId) return;
     const aPrecargar = calcularPrecarga(data.equipoBase, data.mtf, CAMPOS_BASE_MTF);
     if (!aPrecargar) return;
     precargaMtfHechaRef.current = visitaId;
     updateAndSync("conv_mtf", data.mtf.id!, aPrecargar);
-  }, [data, visitaId]);
+  }, [data, visitaId, puedeSembrar]);
 
   // Lock contra doble-disparo (doble click/tap): `data.uniformidadDet` puede
   // no reflejar el insert anterior todavía, y dos llamadas casi simultáneas
@@ -1367,5 +1372,17 @@ export function GrupoEModulo({ visitaId: id }: { visitaId: string }) {
         pruebaCodigo={manualPrueba}
       />
     </div>
+  );
+}
+
+/** Solo el técnico asignado edita las pruebas; el resto las ve en solo lectura. */
+export function GrupoEModulo({ visitaId }: { visitaId: string }) {
+  return (
+    <SoloTecnicoAsignado
+      visitaId={visitaId}
+      tablas={["conv_colimacion", "conv_resolucion", "conv_bajo_contraste", "conv_mtf"]}
+    >
+      <GrupoEModuloInterno visitaId={visitaId} />
+    </SoloTecnicoAsignado>
   );
 }

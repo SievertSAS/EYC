@@ -8,6 +8,9 @@ import { seedGraph } from "@/test/seed";
 import type { TipoEquipo } from "@/lib/db/types";
 import type { PeriRaysafeMedicion, PeriValoresBase } from "@/lib/equipos/periapical/db/types";
 
+vi.mock("@/components/role-provider", () => ({
+  useRole: () => ({ role: { usuarioId: "u1", cargo: "tecnico", nombre: "Tec" } }),
+}));
 vi.mock("@/components/db-provider", () => ({ useDb: () => ({ isReady: true }) }));
 vi.mock("@/lib/supabase/sync-engine", async () =>
   (await import("@/test/sync-engine-dexie")).crearSyncEngineMock()
@@ -41,7 +44,7 @@ function toma(visitaId: string, n: number, extra: Partial<PeriRaysafeMedicion> =
 
 /** Visita con setup y tomas del bloque 3 ya presentes (la siembra por defecto no corre). */
 async function escenario(tipoEquipo: TipoEquipo = "PERIAPICAL", unidad: string = "mgy") {
-  const { visita } = await seedGraph({ tipoEquipo });
+  const { visita } = await seedGraph({ estadoVisita: "en_progreso", tecnicoId: "u1", tipoEquipo });
   const visitaId = visita!.id!;
   const equipoId = visita!.equipo_id!;
   await db.conv_raysafe_setup.add({

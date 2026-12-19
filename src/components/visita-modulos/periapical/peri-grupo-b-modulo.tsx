@@ -20,6 +20,10 @@ import { MOTIVO_TECNICA_DISTINTA_3A7 } from "@/lib/equipos/periapical/informe-se
 import { parseDecimal } from "@/lib/decimal";
 import { randomUUID } from "@/lib/uuid";
 import { useDb } from "@/components/db-provider";
+import {
+  SoloTecnicoAsignado,
+  usePermisoPruebas,
+} from "@/components/visita-modulos/compartido/permiso-pruebas";
 import { deleteAndSync, updateAndSync } from "@/lib/supabase/sync-engine";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -498,8 +502,9 @@ function ResultadosEnVivo({ datos }: { datos: DatosEvalPeri | undefined }) {
 
 type Aviso = { tipo: "ok" | "error"; texto: string };
 
-export function PeriGrupoBModulo({ visitaId }: { visitaId: string }) {
+function PeriGrupoBModuloInterno({ visitaId }: { visitaId: string }) {
   const { isReady } = useDb();
+  const { puedeSembrar } = usePermisoPruebas(visitaId);
   const { isSaved, flash } = useRowSavedFlash();
   const [bloqueImport, setBloqueImport] = useState<number>(BLOQUES[0]);
   const [importando, setImportando] = useState(false);
@@ -541,7 +546,7 @@ export function PeriGrupoBModulo({ visitaId }: { visitaId: string }) {
       last_modified: ahora,
     });
   }, [visitaId]);
-  useSembrarUnaVez(visitaId, !!data && !data.setup, sembrarSetup);
+  useSembrarUnaVez(visitaId, puedeSembrar && !!data && !data.setup, sembrarSetup);
 
   // ─── Siembra de las tomas: 3 bloques × 3 tomas (1–9), una a una ───
   // Solo si la visita no tiene ninguna fila (soft-deleted incluidas).
@@ -561,7 +566,7 @@ export function PeriGrupoBModulo({ visitaId }: { visitaId: string }) {
     );
     void agregarIgnorandoDuplicado("conv_raysafe_mediciones", filas);
   }, [visitaId]);
-  useSembrarUnaVez(visitaId, !!data && data.filas.length === 0, sembrarTomas);
+  useSembrarUnaVez(visitaId, puedeSembrar && !!data && data.filas.length === 0, sembrarTomas);
 
   // ─── Escrituras ───
   /** Filas de la visita leídas de Dexie en el momento (no del render): evita números viejos. */
@@ -1029,5 +1034,17 @@ export function PeriGrupoBModulo({ visitaId }: { visitaId: string }) {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+/** Solo el técnico asignado edita las pruebas; el resto las ve en solo lectura. */
+export function PeriGrupoBModulo({ visitaId }: { visitaId: string }) {
+  return (
+    <SoloTecnicoAsignado
+      visitaId={visitaId}
+      tablas={["conv_raysafe_setup", "conv_raysafe_mediciones"]}
+    >
+      <PeriGrupoBModuloInterno visitaId={visitaId} />
+    </SoloTecnicoAsignado>
   );
 }

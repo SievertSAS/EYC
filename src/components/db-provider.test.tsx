@@ -11,6 +11,11 @@ const resetAndReopen = vi.fn().mockResolvedValue(undefined);
 
 vi.mock("@/lib/db", () => ({ db: { open: () => open(), backendDB: () => null } }));
 vi.mock("@/lib/db/seed", () => ({ seedPruebaDefiniciones: vi.fn().mockResolvedValue(undefined) }));
+const runPendingResetDownload = vi.fn().mockResolvedValue(false);
+vi.mock("@/lib/db/reset-download", () => ({
+  runPendingResetDownload: () => runPendingResetDownload(),
+  markResetDownloadPending: vi.fn(),
+}));
 vi.mock("@/hooks/use-auto-sync", () => ({ useAutoSync: vi.fn() }));
 vi.mock("@/lib/db/recovery", async (importActual) => {
   const actual = await importActual<typeof import("@/lib/db/recovery")>();
@@ -86,5 +91,20 @@ describe("DbProvider — recuperación ante migración imposible", () => {
     // needsReload/needsReset).
     await waitFor(() => expect(open).toHaveBeenCalled());
     expect(screen.queryByText(/Borrar datos locales y recargar/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("DbProvider — descarga posterior a un reset (#275)", () => {
+  it("al abrir la DB intenta la descarga pendiente", async () => {
+    open.mockReset();
+    open.mockResolvedValue(undefined);
+    runPendingResetDownload.mockClear();
+    render(
+      <DbProvider>
+        <div>contenido app</div>
+      </DbProvider>
+    );
+    expect(await screen.findByText("contenido app")).toBeInTheDocument();
+    await waitFor(() => expect(runPendingResetDownload).toHaveBeenCalledTimes(1));
   });
 });

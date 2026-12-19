@@ -12,6 +12,7 @@ import {
   Building2,
   Briefcase,
   FileCog,
+  Loader2,
 } from "lucide-react";
 import Image from "next/image";
 import {
@@ -28,6 +29,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRole } from "@/components/role-provider";
+import { useResetDownloading } from "@/hooks/use-reset-download";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { createClient } from "@/lib/supabase/client";
 import type { LucideIcon } from "lucide-react";
@@ -105,6 +107,7 @@ export function AppSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { role, hasPermission } = useRole();
+  const descargando = useResetDownloading();
   const cargo = role?.cargo ?? "tecnico";
 
   async function handleLogout() {
@@ -133,6 +136,15 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="px-3 sm:px-4">
+        {descargando && !role && (
+          <p
+            role="status"
+            className="px-2 py-3 text-sm font-medium text-slate-500 flex items-center gap-2"
+          >
+            <Loader2 className="w-4 h-4 animate-spin" />
+            Descargando datos del servidor…
+          </p>
+        )}
         {menuItems.map((group) => {
           const visibleItems = group.items.filter((item) => hasPermission(item.module));
           if (visibleItems.length === 0) return null;

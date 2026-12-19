@@ -3,6 +3,7 @@ import Dexie from "dexie";
 import { db } from "./index";
 import { resetTestDb } from "@/test/db-reset";
 import { needsLocalReset, resetAndReopen } from "./recovery";
+import { hasResetDownloadPending } from "./reset-download";
 
 describe("needsLocalReset", () => {
   it("reconoce el UpgradeError real de cambio de PK (v13)", async () => {
@@ -66,5 +67,14 @@ describe("resetAndReopen", () => {
     expect(db.isOpen()).toBe(true);
     expect(db.verno).toBe(27);
     expect(await db.clientes.count()).toBe(0);
+  });
+});
+
+describe("resetAndReopen — descarga posterior", () => {
+  it("deja marcada la descarga inmediata para después del reload (#275)", async () => {
+    window.localStorage.clear();
+    await resetAndReopen();
+    expect(hasResetDownloadPending()).toBe(true);
+    window.localStorage.clear();
   });
 });

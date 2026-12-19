@@ -18,9 +18,8 @@ import {
 import {
   CAMPO_PENDIENTES,
   MARCA_CAMPOS_EXPLICITOS,
-  camposDeEdicion,
   camposParaParche,
-  unirCamposPendientes,
+  editarRegistrandoCampos,
 } from "@/lib/db/campos-pendientes";
 
 type SyncableRecord = { id?: string; sync_status?: SyncStatus; [key: string]: unknown };
@@ -864,18 +863,6 @@ export async function pushSingle(localTable: string, localId: string): Promise<b
 }
 
 /**
- * Hora actual, pero siempre distinta de la marca anterior: un push en vuelo
- * detecta una edición concurrente comparando `last_modified`, y dos
- * ediciones en el mismo milisegundo la ocultarían.
- */
-function marcaPosterior(anterior: unknown): string {
-  const ahora = new Date().toISOString();
-  if (typeof anterior !== "string" || ahora > anterior) return ahora;
-  const siguiente = Date.parse(anterior) + 1;
-  return Number.isNaN(siguiente) ? ahora : new Date(siguiente).toISOString();
-}
-
-/**
  * Actualiza un registro local Y lo marca para re-sincronizar en el mismo
  * paso — evita el bug de "el update queda con sync_status viejo y nunca
  * se vuelve a subir" (ver incidente de datos perdidos en Grupo A). Reusá
@@ -898,21 +885,9 @@ export async function updateAndSync(
   // #275 PR 5: se registran los campos editados (unión con los ya pendientes)
   // para que el push mande solo esos y no pise lo que otro dispositivo cambió
   // en los demás. Una fila creada localmente y aún no subida queda en "*".
-  const campos = camposDeEdicion(patch, [
-    ...LOCAL_ONLY_FIELDS,
-    ...(EXTRA_LOCAL_FIELDS[localTable] ?? []),
-  ]);
-  const updated = await db.transaction("rw", dexieTable, async () => {
-    const actual = await dexieTable.get(id);
-    if (!actual) return 0;
-    return dexieTable.update(id, {
-      ...patch,
-      ...(opts.conservarSemilla ? {} : { [CAMPO_SEMILLA]: undefined }),
-      [CAMPO_PENDIENTES]: unirCamposPendientes(actual, campos),
-      [MARCA_CAMPOS_EXPLICITOS]: true,
-      sync_status: "pending" as SyncStatus,
-      last_modified: marcaPosterior(actual.last_modified),
-    });
+  const updated = await editarRegistrandoCampos(dexieTable, id, patch, {
+    excluir: [...LOCAL_ONLY_FIELDS, ...(EXTRA_LOCAL_FIELDS[localTable] ?? [])],
+    extra: opts.conservarSemilla ? {} : { [CAMPO_SEMILLA]: undefined },
   });
   if (!updated) return;
 

@@ -352,3 +352,122 @@ describe("pull con campos pendientes: fusión por campo", () => {
     expect(local.deleted_at).toBeUndefined();
   });
 });
+
+/**
+ * "Cambia de dispositivo": guarda la base local actual de la tabla y carga la
+ * del otro (cada dispositivo tiene su propia IndexedDB; el servidor es común).
+ */
+async function cambiarDispositivo(tabla: "conv_raysafe_setup", destino: Fila[]): Promise<Fila[]> {
+  const origen = (await db.table(tabla).toArray()) as Fila[];
+  await resetTestDb();
+  if (destino.length > 0) await db.table(tabla).bulkPut(destino);
+  return origen;
+}
+
+describe("dos dispositivos del mismo técnico (celular + PC)", () => {
+  it("A edita un campo y B otro de la misma fila: el servidor queda con los dos", async () => {
+    await setupEnAmbos();
+    // Celular (A), sin conexión.
+    await withOffline(() =>
+      updateAndSync("conv_raysafe_setup", "v1", { distancia_foco_detector_cm: 110 })
+    );
+    // PC (B): su propia base, misma fila sincronizada; edita otro campo y sube.
+    const baseA = await cambiarDispositivo("conv_raysafe_setup", []);
+    await setupSincronizado();
+    await withOnline(() => updateAndSync("conv_raysafe_setup", "v1", { modelo: "X2" }));
+    // Vuelve el celular y sincroniza.
+    const baseB = await cambiarDispositivo("conv_raysafe_setup", baseA);
+    await withOnline(() => pushAllPending());
+
+    expect(fakeClient.getServerRow("conv_raysafe_setup", "v1")).toMatchObject({
+      distancia_foco_detector_cm: 110,
+      modelo: "X2",
+    });
+    expect(fakeClient.callCount("conv_raysafe_setup", "upsert")).toBe(0);
+
+    // Tras el pull, los dos dispositivos ven ambos cambios.
+    await pullSyncTable(fakeClient, "conv_raysafe_setup", "conv_raysafe_setup");
+    expect(await setup()).toMatchObject({
+      distancia_foco_detector_cm: 110,
+      modelo: "X2",
+      sync_status: "synced",
+    });
+    await cambiarDispositivo("conv_raysafe_setup", baseB);
+    await pullSyncTable(fakeClient, "conv_raysafe_setup", "conv_raysafe_setup");
+    expect(await setup()).toMatchObject({ distancia_foco_detector_cm: 110, modelo: "X2" });
+  });
+
+  it("mismo campo editado en los dos: gana el último push (fuera de alcance, #38)", async () => {
+    await setupEnAmbos();
+    await withOffline(() => updateAndSync("conv_raysafe_setup", "v1", { modelo: "de-A" }));
+    const baseA = await cambiarDispositivo("conv_raysafe_setup", []);
+    await setupSincronizado();
+    await withOnline(() => updateAndSync("conv_raysafe_setup", "v1", { modelo: "de-B" }));
+    await cambiarDispositivo("conv_raysafe_setup", baseA);
+    await withOnline(() => pushAllPending());
+
+    expect(fakeClient.getServerRow("conv_raysafe_setup", "v1")).toMatchObject({ modelo: "de-A" });
+  });
+});
+
+describe("visitas: una edición pendiente del técnico no revierte la aprobación", () => {
+  const visitaServidor = {
+    id: "vis1",
+    solicitud_id: "s1",
+    equipo_id: "e1",
+    tecnico_id: "t1",
+    estado_visita: "en_revision",
+    observaciones: "",
+    last_modified: T0,
+  };
+  const visitaLocal = async () => (await db.visitas.get("vis1")) as unknown as Fila;
+
+  beforeEach(async () => {
+    fakeClient.seedTable("visitas", [visitaServidor]);
+    await db.visitas.add({ ...visitaServidor, sync_status: "synced" } as never);
+  });
+
+  it("coordinador aprueba; técnico edita observaciones sin conexión y sube: quedan las dos cosas", async () => {
+    // Dispositivo del coordinador: aprueba (el servidor estampa la hora).
+    fakeClient.patchServerRow("visitas", "vis1", {
+      estado_visita: "aprobada",
+      last_modified: "2026-02-01T00:00:00.000Z",
+    });
+    // Técnico sin conexión (su copia todavía dice en_revision).
+    await withOffline(() => updateAndSync("visitas", "vis1", { observaciones: "sala ok" }));
+
+    await withOnline(() => pushAllPending());
+
+    expect(fakeClient.getServerRow("visitas", "vis1")).toMatchObject({
+      estado_visita: "aprobada",
+      observaciones: "sala ok",
+    });
+    await pullSyncTable(fakeClient, "visitas", "visitas");
+    expect(await visitaLocal()).toMatchObject({
+      estado_visita: "aprobada",
+      observaciones: "sala ok",
+      sync_status: "synced",
+    });
+  });
+
+  it("si el pull llega antes que el push, la copia del técnico muestra ambas y sigue pendiente", async () => {
+    fakeClient.patchServerRow("visitas", "vis1", {
+      estado_visita: "aprobada",
+      last_modified: "2026-02-01T00:00:00.000Z",
+    });
+    await withOffline(() => updateAndSync("visitas", "vis1", { observaciones: "sala ok" }));
+
+    await pullSyncTable(fakeClient, "visitas", "visitas");
+    expect(await visitaLocal()).toMatchObject({
+      estado_visita: "aprobada",
+      observaciones: "sala ok",
+      sync_status: "pending",
+    });
+
+    await withOnline(() => pushAllPending());
+    expect(fakeClient.getServerRow("visitas", "vis1")).toMatchObject({
+      estado_visita: "aprobada",
+      observaciones: "sala ok",
+    });
+  });
+});

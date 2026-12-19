@@ -1,4 +1,4 @@
-import type Dexie from "dexie";
+import type { Dexie, Table } from "dexie";
 
 // ============================================================
 //  Campos cambiados sin subir (#275, PR 5)
@@ -91,4 +91,44 @@ export function instalarRegistroCampos(db: Dexie): void {
       ajusteCamposPendientes(mods as Fila, actual as Fila)
     );
   }
+}
+
+/**
+ * Hora actual, pero siempre distinta de la marca anterior: un push en vuelo
+ * detecta una edición concurrente comparando `last_modified`, y dos
+ * ediciones en el mismo milisegundo la ocultarían.
+ */
+export function marcaPosterior(anterior: unknown): string {
+  const ahora = new Date().toISOString();
+  if (typeof anterior !== "string" || ahora > anterior) return ahora;
+  const siguiente = Date.parse(anterior) + 1;
+  return Number.isNaN(siguiente) ? ahora : new Date(siguiente).toISOString();
+}
+
+/**
+ * Edición local del usuario: aplica `cambios`, deja la fila pendiente y
+ * registra sus campos (unión con los ya pendientes). Es la escritura de
+ * `updateAndSync`, sin el push; la usan también los formularios que hacen su
+ * propio `pushSingle`. `extra` se escribe sin registrarse (p. ej. quitar la
+ * marca de semilla). Devuelve 0 si la fila no existe.
+ */
+export async function editarRegistrandoCampos(
+  tabla: Table,
+  id: string,
+  cambios: Fila,
+  opts: { excluir?: Iterable<string>; extra?: Fila } = {}
+): Promise<number> {
+  const campos = camposDeEdicion(cambios, opts.excluir);
+  return tabla.db.transaction("rw", tabla, async () => {
+    const actual = (await tabla.get(id)) as Fila | undefined;
+    if (!actual) return 0;
+    return tabla.update(id, {
+      ...cambios,
+      ...opts.extra,
+      [CAMPO_PENDIENTES]: unirCamposPendientes(actual, campos),
+      [MARCA_CAMPOS_EXPLICITOS]: true,
+      sync_status: "pending",
+      last_modified: marcaPosterior(actual.last_modified),
+    });
+  });
 }

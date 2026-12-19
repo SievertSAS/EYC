@@ -4,6 +4,7 @@ import { useEffect, useState, createContext, useContext } from "react";
 import { db } from "@/lib/db";
 import { seedPruebaDefiniciones } from "@/lib/db/seed";
 import { needsLocalReset, resetAndReopen } from "@/lib/db/recovery";
+import { runPendingResetDownload } from "@/lib/db/reset-download";
 import { useAutoSync } from "@/hooks/use-auto-sync";
 
 interface DbContextValue {
@@ -59,6 +60,8 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
 
         await seedPruebaDefiniciones();
         setIsReady(true);
+        // Tras un reset local: descargar del servidor ya, sin esperar el ciclo de 5 min.
+        void runPendingResetDownload();
       } catch (err) {
         console.error("[DbProvider] Error al inicializar DB:", err);
         if (needsLocalReset(err)) {

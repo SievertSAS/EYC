@@ -12,6 +12,7 @@
 
 import Dexie from "dexie";
 import { db } from "./index";
+import { markResetDownloadPending } from "./reset-download";
 
 /**
  * ¿El error de `db.open()` indica que el esquema local no se puede migrar y
@@ -35,6 +36,8 @@ export async function resetAndReopen(): Promise<void> {
   if (db.isOpen()) db.close();
   await db.delete();
   await db.open();
+  // Tras el reload hay que bajar los datos de inmediato (ver reset-download).
+  markResetDownloadPending();
 }
 
 // Re-export para tests / callers que quieran el tipo de error de Dexie.

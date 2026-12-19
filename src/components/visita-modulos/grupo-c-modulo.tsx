@@ -1,5 +1,6 @@
 "use client";
 
+import { EnlaceAccion } from "./compartido/enlace-accion";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { randomUUID } from "@/lib/uuid";
 import { parseDecimal } from "@/lib/decimal";
@@ -37,7 +38,6 @@ import {
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { irAModulo } from "@/lib/modulo-nav";
 import { ManualDrawer } from "@/components/manual-drawer";
 import { getManualGrupo } from "@/lib/equipos/convencional/manual";
@@ -552,13 +552,13 @@ function GrupoCModuloInterno({ visitaId: id }: { visitaId: string }) {
 
   return (
     <div className="space-y-6 pb-10">
-      <button
-        type="button"
+      <EnlaceAccion
+        href={`/dashboard/visitas/${id}`}
         onClick={() => irAModulo(id)}
         className="flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-primary"
       >
         <ArrowLeft className="w-4 h-4" /> Volver al workspace
-      </button>
+      </EnlaceAccion>
 
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
@@ -574,9 +574,8 @@ function GrupoCModuloInterno({ visitaId: id }: { visitaId: string }) {
             CAE.
           </p>
         </div>
-        <Button
-          variant="outline"
-          className="rounded-lg font-bold text-xs flex-shrink-0 gap-1.5"
+        <EnlaceAccion
+          className="inline-flex items-center justify-center rounded-lg border border-input bg-background px-3 py-1.5 hover:bg-accent font-bold text-xs flex-shrink-0 gap-1.5"
           onClick={() => {
             setManualPrueba(undefined);
             setManualOpen(true);
@@ -584,7 +583,7 @@ function GrupoCModuloInterno({ visitaId: id }: { visitaId: string }) {
         >
           <BookOpen className="w-4 h-4" />
           <span className="hidden sm:inline">Ver manual</span>
-        </Button>
+        </EnlaceAccion>
       </div>
 
       {/* ═══ SETUP ═══ */}

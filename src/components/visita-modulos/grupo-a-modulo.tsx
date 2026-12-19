@@ -12,6 +12,7 @@ import {
   usePermisoPruebas,
 } from "@/components/visita-modulos/compartido/permiso-pruebas";
 import { deleteAndSync, pushSingle, updateAndSync } from "@/lib/supabase/sync-engine";
+import { sembrarPorDefecto } from "@/lib/supabase/siembra";
 import {
   ArrowLeft,
   Check,
@@ -528,15 +529,20 @@ function GrupoAModuloInterno({ visitaId: id }: { visitaId: string }) {
     if (!puedeSembrar || !data || data.setup) return;
     if (setupInsertadoRef.current === visitaId) return;
     setupInsertadoRef.current = visitaId;
-    db.conv_levantamiento_setup.add({
-      id: randomUUID(),
-      visita_id: visitaId,
-      w_estandar: 160,
-      semanas_laborales: 50,
-      creado_en: new Date().toISOString(),
-      sync_status: "pending" as const,
-      last_modified: new Date().toISOString(),
-    });
+    // Id = visitaId y marca de semilla: dos dispositivos siembran la misma
+    // fila y al subir nunca pisa la del servidor (#275).
+    void sembrarPorDefecto(
+      "conv_levantamiento_setup",
+      [
+        {
+          visita_id: visitaId,
+          w_estandar: 160,
+          semanas_laborales: 50,
+          creado_en: new Date().toISOString(),
+        },
+      ],
+      { etiqueta: "grupo-a:sembrar" }
+    );
   }, [data, visitaId, puedeSembrar]);
 
   // ─── Initialize inspection items if missing ─── (mismo guard, ver arriba)
@@ -548,7 +554,6 @@ function GrupoAModuloInterno({ visitaId: id }: { visitaId: string }) {
     const now = new Date().toISOString();
     const items: ConvInspeccionItem[] = [
       ...ITEMS_INSPECCION_EQUIPO.map((_, i) => ({
-        id: randomUUID(),
         visita_id: visitaId,
         seccion: "equipo" as const,
         item_numero: i + 1,
@@ -556,7 +561,6 @@ function GrupoAModuloInterno({ visitaId: id }: { visitaId: string }) {
         creado_en: now,
       })),
       ...ITEMS_CONDICIONES_OPERACION.map((_, i) => ({
-        id: randomUUID(),
         visita_id: visitaId,
         seccion: "condiciones_operacion" as const,
         item_numero: i + 1,
@@ -564,20 +568,9 @@ function GrupoAModuloInterno({ visitaId: id }: { visitaId: string }) {
         creado_en: now,
       })),
     ];
-    // Una por una (no bulkAdd): [visita_id+seccion+item_numero] es único
-    // desde v22 del schema, así que si el sync ya trajo este ítem, `.add()`
-    // lanza y se ignora en vez de crear un duplicado local.
-    (async () => {
-      for (const i of items) {
-        const row = { ...i, sync_status: "pending" as const, last_modified: now };
-        try {
-          await db.conv_inspeccion_items.add(row);
-          pushSingle("conv_inspeccion_items", row.id!);
-        } catch {
-          // Ya existe -- llegó por sync mientras tanto.
-        }
-      }
-    })();
+    // Una por una con id fijo por [visita_id+seccion+item_numero] (único en
+    // Dexie desde v22): si el sync ya trajo el ítem se ignora, no se duplica.
+    void sembrarPorDefecto("conv_inspeccion_items", items, { etiqueta: "grupo-a:sembrar" });
   }, [data, visitaId, puedeSembrar]);
 
   // ─── Save helpers ───

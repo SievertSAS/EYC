@@ -22,6 +22,11 @@ export interface SyncFields {
   sync_status: SyncStatus;
   last_modified: string; // ISO timestamp
   /**
+   * Solo local (#275): fila sembrada por defecto que nadie editó. Nunca se
+   * envía al servidor (LOCAL_ONLY_FIELDS); `updateAndSync` la quita al editar.
+   */
+  semilla_local?: boolean;
+  /**
    * Borrado suave. Se setea con `deleteAndSync` y se propaga por sync.
    * INVARIANTE: toda lectura que arma una lista debe filtrar
    * `!deleted_at`. Hoy solo lo cumplen los consumidores `conv_*`

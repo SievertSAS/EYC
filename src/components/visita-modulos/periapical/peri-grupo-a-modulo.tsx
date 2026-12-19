@@ -62,7 +62,8 @@ import type {
 } from "@/lib/equipos/periapical/db/types";
 import { calcularCamposPunto, type CamposCalculadosPunto } from "./calculo-punto";
 import { ElementoFotoCell, ElementoProteccionCombo } from "./elemento-proteccion-ui";
-import { agregarIgnorandoDuplicado, sembrarFilaUnica, useSembrarUnaVez } from "./sembrar";
+import { useSembrarUnaVez } from "./sembrar";
+import { sembrarPorDefecto } from "@/lib/supabase/siembra";
 
 // ============================================================
 //  PeriGrupoAModulo — Grupo A de PERIAPICAL.
@@ -139,15 +140,18 @@ function PeriGrupoAModuloInterno({ visitaId }: { visitaId: string }) {
   // ─── Siembra del setup: id = visitaId, una sola vez por visita ───
   const sembrarSetup = useCallback(() => {
     const ahora = new Date().toISOString();
-    void sembrarFilaUnica("conv_levantamiento_setup", {
-      id: visitaId,
-      visita_id: visitaId,
-      w_estandar: CONFIG_PERI.levantamiento.wEstandar,
-      semanas_laborales: CONFIG_PERI.levantamiento.semanasDefecto,
-      creado_en: ahora,
-      sync_status: "pending" as const,
-      last_modified: ahora,
-    });
+    void sembrarPorDefecto(
+      "conv_levantamiento_setup",
+      [
+        {
+          visita_id: visitaId,
+          w_estandar: CONFIG_PERI.levantamiento.wEstandar,
+          semanas_laborales: CONFIG_PERI.levantamiento.semanasDefecto,
+          creado_en: ahora,
+        },
+      ],
+      { etiqueta: "peri:sembrar" }
+    );
   }, [visitaId]);
   useSembrarUnaVez(visitaId, puedeSembrar && !!data && !data.setup, sembrarSetup);
 
@@ -157,19 +161,20 @@ function PeriGrupoAModuloInterno({ visitaId }: { visitaId: string }) {
   const sembrarInspeccion = useCallback(() => {
     const ahora = new Date().toISOString();
     const fila = (seccion: PeriInspeccionItem["seccion"], i: number) => ({
-      id: randomUUID(),
       visita_id: visitaId,
       seccion,
       item_numero: i + 1,
       concepto: "Conforme" as const,
       creado_en: ahora,
-      sync_status: "pending" as const,
-      last_modified: ahora,
     });
-    void agregarIgnorandoDuplicado("conv_inspeccion_items", [
-      ...ITEMS_INSPECCION_EQUIPO_PERI.map((_, i) => fila("equipo", i)),
-      ...ITEMS_CONDICIONES_OPERACION_PERI.map((_, i) => fila("condiciones_operacion", i)),
-    ]);
+    void sembrarPorDefecto(
+      "conv_inspeccion_items",
+      [
+        ...ITEMS_INSPECCION_EQUIPO_PERI.map((_, i) => fila("equipo", i)),
+        ...ITEMS_CONDICIONES_OPERACION_PERI.map((_, i) => fila("condiciones_operacion", i)),
+      ],
+      { etiqueta: "peri:sembrar" }
+    );
   }, [visitaId]);
   const totalItems = ITEMS_INSPECCION_EQUIPO_PERI.length + ITEMS_CONDICIONES_OPERACION_PERI.length;
   useSembrarUnaVez(

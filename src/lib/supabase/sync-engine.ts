@@ -7,6 +7,7 @@ import { logger } from "@/lib/logger";
 import type { EntityTable } from "dexie";
 import { isDue, recordFailure, recordSuccess } from "./sync-retry";
 import { withSyncLock } from "./sync-lock";
+import { CAMPO_SEMILLA, claveLogica, configSemilla, esFilaUnica, esSemilla } from "./semillas";
 
 type SyncableRecord = { id?: string; sync_status?: SyncStatus; [key: string]: unknown };
 
@@ -123,11 +124,13 @@ function describeError(err: unknown): { message: string; detail?: string } {
 
 // Campos que solo existen en Dexie y NUNCA se envían a Supabase.
 // blob_local y archivo_raysafe_blob: datos binarios que van a Storage por separado.
+// semilla_local: marca de fila sembrada por defecto sin editar (#275, ver semillas.ts).
 export const LOCAL_ONLY_FIELDS = new Set([
   "sync_status",
   "last_modified",
   "blob_local",
   "archivo_raysafe_blob",
+  CAMPO_SEMILLA,
 ]);
 
 // Campos extra por tabla que existen en Dexie pero no en Supabase
@@ -442,6 +445,212 @@ interface PushResult {
   errors: SyncError[];
 }
 
+/** Semillas con un push en vuelo (`tabla:id`): un segundo push la espera. */
+const semillasEnVuelo = new Set<string>();
+
+/**
+ * Sube un registro local y lo deja "synced". Una fila editada (o creada por
+ * el usuario) va con el `upsert` normal por id; una semilla sin editar va
+ * como "crear si no existe" (`subirSemilla`). Lanza si el push falla.
+ * Devuelve false si se omitió porque esa semilla ya se está subiendo (el
+ * push en vuelo se encarga de los cambios que lleguen mientras tanto).
+ */
+async function subirRegistro(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  localTable: string,
+  remoteTable: string,
+  dexieTable: EntityTable<SyncableRecord, "id">,
+  record: SyncableRecord
+): Promise<boolean> {
+  const localId = record.id as string;
+  if (esSemilla(record)) {
+    const clave = `${localTable}:${localId}`;
+    if (semillasEnVuelo.has(clave)) return false;
+    semillasEnVuelo.add(clave);
+    let quedaPendiente = false;
+    try {
+      quedaPendiente = await subirSemilla(supabase, localTable, remoteTable, dexieTable, record);
+    } finally {
+      semillasEnVuelo.delete(clave);
+    }
+    // Cambió durante el push (p. ej. precarga) y ya es una fila propia en el
+    // servidor: esos cambios suben ahora con el upsert normal.
+    if (quedaPendiente) void pushSingle(localTable, localId);
+    return true;
+  }
+  const conUrl = await ensureBlobUploaded(supabase, localTable, dexieTable, record);
+  const data = prepareForRemote(conUrl as Record<string, unknown>, localTable);
+
+  const { error } = await supabase.from(remoteTable).upsert(data, { onConflict: "id" });
+  if (error) throw error;
+
+  await dexieTable.update(localId, {
+    sync_status: "synced" as SyncStatus,
+    last_modified: new Date().toISOString(),
+  });
+  return true;
+}
+
+/** Filas vivas del servidor de la misma visita y la misma clave lógica que `record`. */
+async function filasRemotasMismaClave(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  localTable: string,
+  remoteTable: string,
+  record: SyncableRecord
+): Promise<SyncableRecord[]> {
+  const cfg = configSemilla(localTable);
+  if (!cfg) return [];
+  const { data, error } = await supabase
+    .from(remoteTable)
+    .select("*")
+    .eq(cfg.alcance, record[cfg.alcance])
+    .is("deleted_at", null);
+  if (error) throw error;
+  const clave = claveLogica(localTable, record);
+  return ((data ?? []) as SyncableRecord[])
+    .filter((r) => !r.deleted_at && claveLogica(localTable, r) === clave)
+    .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+}
+
+/**
+ * Reemplaza la fila local `localId` (una semilla) por la fila del servidor.
+ * Si la fila remota tiene otro id y ya existe localmente con cambios sin
+ * subir, se conserva esa edición y solo se descarta la semilla.
+ */
+async function adoptarFilaRemota(
+  dexieTable: EntityTable<SyncableRecord, "id">,
+  localTable: string,
+  localId: string,
+  remota: SyncableRecord
+): Promise<void> {
+  const remoteId = remota.id as string;
+  await db.transaction("rw", dexieTable, async () => {
+    const local = await dexieTable.get(localId);
+    // El usuario editó la fila mientras el push estaba en vuelo: ya no es una
+    // semilla y su edición sube con el upsert normal; no se pisa ni se borra.
+    if (local && !esSemilla(local) && local.sync_status !== "synced") {
+      logger.warn(
+        "sync:semilla",
+        `${localTable}#${localId.slice(0, 8)} se editó durante el push; se conserva la edición`
+      );
+      return;
+    }
+    if (remoteId !== localId) {
+      await dexieTable.delete(localId);
+      const previa = await dexieTable.get(remoteId);
+      if (previa && previa.sync_status !== "synced" && !esSemilla(previa)) return;
+    }
+    if (remota.deleted_at) {
+      await dexieTable.delete(remoteId);
+      return;
+    }
+    const merged = mergeLocalBinaries(
+      remota as Record<string, unknown>,
+      remoteId === localId ? (local as Record<string, unknown> | undefined) : undefined
+    );
+    await dexieTable.put({ ...(merged as SyncableRecord), sync_status: "synced" as SyncStatus });
+  });
+  if (remoteId !== localId) await recordSuccess(localTable, localId);
+}
+
+/**
+ * Push de una semilla (#275): "crear si no existe", nunca pisar.
+ *  1. Tablas de varias filas: si el servidor ya tiene la misma clave lógica
+ *     con otro id (fila heredada de id aleatorio), se adopta esa fila y no se
+ *     inserta nada (el servidor aún no tiene esos únicos, PR 4).
+ *  2. `upsert(..., { ignoreDuplicates: true })`: si el id ya existe en el
+ *     servidor, no se toca. Luego se relee la fila del servidor y queda local.
+ *  3. 23505 (p. ej. UNIQUE(visita_id) con un id heredado) = "ya existe": se
+ *     adopta la fila del servidor, no es un fallo.
+ * Devuelve true si la fila quedó pendiente (cambió mientras se subía).
+ */
+async function subirSemilla(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  localTable: string,
+  remoteTable: string,
+  dexieTable: EntityTable<SyncableRecord, "id">,
+  record: SyncableRecord
+): Promise<boolean> {
+  const localId = record.id as string;
+
+  if (configSemilla(localTable) && !esFilaUnica(localTable)) {
+    const mismas = await filasRemotasMismaClave(supabase, localTable, remoteTable, record);
+    if (mismas.length > 0 && !mismas.some((r) => r.id === localId)) {
+      logger.info(
+        "sync:semilla",
+        `${localTable}#${localId.slice(0, 8)}: el servidor ya tiene esa clave con otro id; se adopta`
+      );
+      await adoptarFilaRemota(dexieTable, localTable, localId, mismas[0]);
+      return false;
+    }
+  }
+
+  const data = prepareForRemote(record as Record<string, unknown>, localTable);
+  // ON CONFLICT (id) DO NOTHING ... RETURNING: solo vuelve la fila si ESTE
+  // push la creó; si el servidor ya la tenía, no se toca y no vuelve nada.
+  const { data: insertadas, error } = await supabase
+    .from(remoteTable)
+    .upsert([data], { onConflict: "id", ignoreDuplicates: true })
+    .select();
+  if (error) {
+    if ((error as { code?: string }).code === "23505") {
+      const mismas = await filasRemotasMismaClave(supabase, localTable, remoteTable, record);
+      if (mismas.length > 0) {
+        logger.info(
+          "sync:semilla",
+          `${localTable}#${localId.slice(0, 8)}: 23505, ya existe en el servidor; se adopta`
+        );
+        await adoptarFilaRemota(dexieTable, localTable, localId, mismas[0]);
+        return false;
+      }
+    }
+    throw error;
+  }
+
+  if (((insertadas ?? []) as SyncableRecord[]).some((r) => r.id === localId)) {
+    // La creó este dispositivo: la fila del servidor es la local. Deja de ser
+    // semilla; si cambió durante el push (p. ej. una precarga), queda
+    // pendiente y esos cambios suben con el upsert normal.
+    return db.transaction("rw", dexieTable, async () => {
+      const actual = await dexieTable.get(localId);
+      if (!actual) return false;
+      const sinCambios = actual.last_modified === record.last_modified;
+      await dexieTable.update(localId, {
+        [CAMPO_SEMILLA]: undefined,
+        ...(sinCambios
+          ? { sync_status: "synced" as SyncStatus, last_modified: new Date().toISOString() }
+          : {}),
+      });
+      return !sinCambios;
+    });
+  }
+
+  // El servidor ya tenía ese id: se relee y su versión reemplaza a la semilla.
+  const { data: filas, error: errLectura } = await supabase
+    .from(remoteTable)
+    .select("*")
+    .eq("id", localId);
+  if (errLectura) throw errLectura;
+  const servidor = (filas as SyncableRecord[] | null)?.[0];
+  if (servidor) {
+    await adoptarFilaRemota(dexieTable, localTable, localId, servidor);
+    return false;
+  }
+  logger.warn(
+    "sync:semilla",
+    `${localTable}#${localId.slice(0, 8)}: el servidor no devolvió la fila; se conserva la local`
+  );
+  await dexieTable.update(localId, {
+    sync_status: "synced" as SyncStatus,
+    last_modified: new Date().toISOString(),
+    [CAMPO_SEMILLA]: undefined,
+  });
+  return false;
+}
+
 /**
  * Push: enviar registros con sync_status="pending" al servidor via UPSERT.
  * El UUID local es el mismo que el remoto — no hay mapeo necesario.
@@ -471,17 +680,7 @@ async function pushTable(
     if (retry && !isDue(retry)) continue;
 
     try {
-      const conUrl = await ensureBlobUploaded(supabase, localTable, dexieTable, record);
-      const data = prepareForRemote(conUrl as Record<string, unknown>, localTable);
-
-      const { error } = await supabase.from(remoteTable).upsert(data, { onConflict: "id" });
-
-      if (error) throw error;
-
-      await dexieTable.update(localId, {
-        sync_status: "synced" as SyncStatus,
-        last_modified: new Date().toISOString(),
-      });
+      if (!(await subirRegistro(supabase, localTable, remoteTable, dexieTable, record))) continue;
       await recordSuccess(localTable, localId);
 
       pushed++;
@@ -537,18 +736,7 @@ export async function pushSingle(localTable: string, localId: string): Promise<b
     const retry = await db.sync_retry.get([localTable, localId]);
     if (retry && !isDue(retry)) return false;
 
-    const conUrl = await ensureBlobUploaded(supabase, localTable, dexieTable, record);
-    const data = prepareForRemote(conUrl as Record<string, unknown>, localTable);
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase.from(remote) as any).upsert(data, { onConflict: "id" });
-
-    if (error) throw error;
-
-    await dexieTable.update(localId, {
-      sync_status: "synced" as SyncStatus,
-      last_modified: new Date().toISOString(),
-    });
+    if (!(await subirRegistro(supabase, localTable, remote, dexieTable, record))) return false;
     await recordSuccess(localTable, localId);
 
     logger.info("sync:push-single", `${localTable}#${localId.slice(0, 8)} synced`);
@@ -574,13 +762,19 @@ export async function pushSingle(localTable: string, localId: string): Promise<b
 export async function updateAndSync(
   localTable: string,
   id: string,
-  patch: Record<string, unknown>
+  patch: Record<string, unknown>,
+  opts: { conservarSemilla?: boolean } = {}
 ): Promise<void> {
   const dexieTable = getDexieTable(localTable);
   if (!dexieTable) return;
 
+  // Una edición del usuario convierte la semilla en dato real: se quita la
+  // marca (Dexie borra la propiedad con `undefined`) y sube con upsert normal.
+  // Las precargas automáticas (valores del equipo) pasan `conservarSemilla`:
+  // siguen siendo "crear si no existe" y no pisan lo medido en otro equipo.
   const updated = await dexieTable.update(id, {
     ...patch,
+    ...(opts.conservarSemilla ? {} : { [CAMPO_SEMILLA]: undefined }),
     sync_status: "pending" as SyncStatus,
     last_modified: new Date().toISOString(),
   });
@@ -641,18 +835,7 @@ async function retryRecordUnlocked(localTable: string, localId: string): Promise
 
   try {
     const supabase = createClient();
-    const conUrl = await ensureBlobUploaded(supabase, localTable, dexieTable, record);
-    const data = prepareForRemote(conUrl as Record<string, unknown>, localTable);
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase.from(remote) as any).upsert(data, { onConflict: "id" });
-
-    if (error) throw error;
-
-    await dexieTable.update(localId, {
-      sync_status: "synced" as SyncStatus,
-      last_modified: new Date().toISOString(),
-    });
+    if (!(await subirRegistro(supabase, localTable, remote, dexieTable, record))) return;
     await recordSuccess(localTable, localId);
 
     logger.info(
@@ -896,7 +1079,8 @@ async function applyRemoteSyncRecord(
 ): Promise<number> {
   const localRecord = await dexieTable.get(remoteRecord.id as string);
 
-  if (!localRecord || localRecord.sync_status === "synced") {
+  // Una semilla sin editar no es un cambio local real: la fila remota gana.
+  if (!localRecord || localRecord.sync_status === "synced" || esSemilla(localRecord)) {
     // Soft-delete: el remoto trae `deleted_at` seteado — se borra la
     // copia local de verdad (no se deja como fantasma con put), para
     // que este dispositivo se entere de la baja hecha en otro lado.
@@ -950,6 +1134,103 @@ async function applyRemoteSyncRecord(
 }
 
 /**
+ * Si la fila remota choca por clave lógica con una SEMILLA local sin editar
+ * (otro id, misma clave), la semilla se reemplaza por la fila remota.
+ * Devuelve false si no hay semilla que reemplazar (fila editada / sin config).
+ */
+async function reemplazarSemillaQueChoca(
+  dexieTable: EntityTable<SyncableRecord, "id">,
+  localTable: string,
+  remoteRecord: SyncableRecord
+): Promise<boolean> {
+  const cfg = configSemilla(localTable);
+  if (!cfg) return false;
+  const clave = claveLogica(localTable, remoteRecord);
+  const locales = await dexieTable
+    .where(cfg.alcance)
+    .equals(remoteRecord[cfg.alcance] as string)
+    .toArray();
+  const choca = locales.find(
+    (l) => l.id !== remoteRecord.id && claveLogica(localTable, l) === clave
+  );
+  if (!choca || !esSemilla(choca)) return false;
+  await adoptarFilaRemota(dexieTable, localTable, choca.id as string, remoteRecord);
+  logger.info(
+    "sync:semilla",
+    `${localTable}: semilla ${String(choca.id).slice(0, 8)} reemplazada por la fila remota ${remoteRecord.id}`
+  );
+  return true;
+}
+
+/**
+ * Aplica una fila remota como lo hace el pull: una violación de índice único
+ * (misma clave lógica, otro id) reemplaza una semilla local sin editar; si la
+ * fila local fue editada, se omite la remota (queda en sync_meta) y se sigue.
+ * Cualquier otro error se propaga (el llamador no avanza el watermark).
+ */
+async function aplicarFilaRemotaTolerante(
+  dexieTable: EntityTable<SyncableRecord, "id">,
+  localTable: string,
+  remoteRecord: SyncableRecord
+): Promise<number> {
+  try {
+    return await applyRemoteSyncRecord(dexieTable, localTable, remoteRecord);
+  } catch (err) {
+    if (!isConstraintError(err)) throw err;
+    if (await reemplazarSemillaQueChoca(dexieTable, localTable, remoteRecord)) return 1;
+    logger.error(
+      "sync:duplicado",
+      `Duplicado por clave lógica en ${localTable}: la fila remota ${remoteRecord.id} ` +
+        `choca con otra fila local. Se omite.`,
+      err
+    );
+    await recordDuplicateSkip(localTable, String(remoteRecord.id));
+    return 0;
+  }
+}
+
+/**
+ * Consulta previa a sembrar (#275): si hay conexión, trae del servidor las
+ * filas vivas de `localTable` para la visita y las guarda en Dexie por el
+ * mismo camino que el pull. Devuelve esas filas (el llamador no siembra las
+ * claves que ya existen). Sin conexión, sin sesión o si la consulta falla
+ * devuelve [] y se siembra igual con ids fijos (el fallo queda en el log).
+ */
+export async function prepararSiembra(
+  localTable: string,
+  visitaId: string
+): Promise<SyncableRecord[]> {
+  if (!navigator.onLine) return [];
+  const remote = SYNC_TABLES.find((t) => t.local === localTable)?.remote;
+  const dexieTable = getDexieTable(localTable);
+  const cfg = configSemilla(localTable);
+  if (!remote || !dexieTable || !cfg) return [];
+
+  try {
+    const supabase = createClient();
+    const user = await getAuthenticatedUser(supabase, 0);
+    if (!user) return [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await (supabase.from(remote) as any)
+      .select("*")
+      .eq(cfg.alcance, visitaId)
+      .is("deleted_at", null);
+    if (error) throw error;
+    const vivas = ((data ?? []) as SyncableRecord[]).filter((r) => !r.deleted_at);
+    for (const fila of vivas) await aplicarFilaRemotaTolerante(dexieTable, localTable, fila);
+    return vivas;
+  } catch (err) {
+    logger.warn(
+      "sync:siembra",
+      `No se pudo consultar ${tableLabel(localTable)} de la visita ${visitaId.slice(0, 8)} ` +
+        `antes de sembrar; se siembra con ids fijos`,
+      err
+    );
+    return [];
+  }
+}
+
+/**
  * Recorre todas las páginas de una tabla de sincronización usando keyset
  * pagination por `id` (no offset: un offset puede saltear filas si se
  * insertan registros nuevos durante el pull). El filtro incremental
@@ -991,22 +1272,7 @@ async function pullSyncPages(
 
     for (const remoteRecord of data as SyncableRecord[]) {
       const ts = typeof remoteRecord.last_modified === "string" ? remoteRecord.last_modified : "";
-      try {
-        pulled += await applyRemoteSyncRecord(dexieTable, localTable, remoteRecord);
-      } catch (err) {
-        // Solo la violación de un índice único se tolera: la fila remota tiene
-        // otro id pero la misma clave lógica que una fila local. Se omite esa
-        // fila (queda visible en sync_meta) y el resto de la página se aplica.
-        // Cualquier otro error aborta como siempre (watermark sin avanzar).
-        if (!isConstraintError(err)) throw err;
-        logger.error(
-          "sync:duplicado",
-          `Duplicado por clave lógica en ${localTable}: la fila remota ${remoteRecord.id} ` +
-            `choca con otra fila local. Se omite.`,
-          err
-        );
-        await recordDuplicateSkip(localTable, String(remoteRecord.id));
-      }
+      pulled += await aplicarFilaRemotaTolerante(dexieTable, localTable, remoteRecord);
       if (ts && (!state.maxModified || ts > state.maxModified)) state.maxModified = ts;
     }
 
@@ -1120,7 +1386,8 @@ export async function getFailingPullTables(): Promise<
         error: r.last_pull_error as string,
         since: r.last_pull_error_at ?? "",
       }));
-  } catch {
+  } catch (err) {
+    logger.error("sync:pull-error", "No se pudieron leer las tablas con error de descarga", err);
     return [];
   }
 }

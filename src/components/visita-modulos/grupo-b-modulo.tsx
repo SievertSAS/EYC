@@ -22,6 +22,7 @@ import {
   usePermisoPruebas,
 } from "@/components/visita-modulos/compartido/permiso-pruebas";
 import { deleteAndSync, pushSingle, updateAndSync } from "@/lib/supabase/sync-engine";
+import { sembrarPorDefecto } from "@/lib/supabase/siembra";
 import {
   obtenerValoresBaseEquipo,
   upsertValoresBaseEquipo,
@@ -445,14 +446,12 @@ function GrupoBModuloInterno({ visitaId: id }: { visitaId: string }) {
     if (!puedeSembrar || !data || data.setup) return;
     if (setupInsertadoRef.current === visitaId) return;
     setupInsertadoRef.current = visitaId;
-    db.conv_raysafe_setup.add({
-      id: randomUUID(),
-      visita_id: visitaId,
-      distancia_foco_sensor_cm: 100,
-      creado_en: new Date().toISOString(),
-      sync_status: "pending" as const,
-      last_modified: new Date().toISOString(),
-    });
+    // Id = visitaId y marca de semilla (#275): nunca pisa la fila del servidor.
+    void sembrarPorDefecto(
+      "conv_raysafe_setup",
+      [{ visita_id: visitaId, distancia_foco_sensor_cm: 100, creado_en: new Date().toISOString() }],
+      { etiqueta: "grupo-b:sembrar" }
+    );
   }, [data, visitaId, puedeSembrar]);
 
   // ─── Initialize default shots ─── (mismo guard, ver arriba)
@@ -463,13 +462,13 @@ function GrupoBModuloInterno({ visitaId: id }: { visitaId: string }) {
     disparosInsertadosRef.current = visitaId;
     const now = new Date().toISOString();
     let toma = 1;
-    const rows: import("@/lib/equipos/convencional/db/types").ConvRaysafeMedicion[] = [];
+    const rows: Omit<import("@/lib/equipos/convencional/db/types").ConvRaysafeMedicion, "id">[] =
+      [];
 
     // Grupos principales 1-8
     for (const g of GRUPOS_DISPAROS) {
       for (let r = 0; r < g.repeticiones; r++) {
         rows.push({
-          id: randomUUID(),
           visita_id: visitaId,
           tipo_medicion: "principal",
           grupo_numero: g.grupo,
@@ -484,7 +483,6 @@ function GrupoBModuloInterno({ visitaId: id }: { visitaId: string }) {
     // Con rejilla (3 programas)
     for (const prog of PROGRAMAS_CLINICOS) {
       rows.push({
-        id: randomUUID(),
         visita_id: visitaId,
         tipo_medicion: "con_rejilla",
         toma_numero: toma++,
@@ -496,7 +494,6 @@ function GrupoBModuloInterno({ visitaId: id }: { visitaId: string }) {
     // Sin rejilla (3 programas)
     for (const prog of PROGRAMAS_CLINICOS) {
       rows.push({
-        id: randomUUID(),
         visita_id: visitaId,
         tipo_medicion: "sin_rejilla",
         toma_numero: toma++,
@@ -508,7 +505,6 @@ function GrupoBModuloInterno({ visitaId: id }: { visitaId: string }) {
     // Kerma en aire (3 mediciones para prueba 2.8)
     for (const prog of PROGRAMAS_CLINICOS) {
       rows.push({
-        id: randomUUID(),
         visita_id: visitaId,
         tipo_medicion: "kerma",
         toma_numero: toma++,
@@ -517,20 +513,9 @@ function GrupoBModuloInterno({ visitaId: id }: { visitaId: string }) {
       });
     }
 
-    // Una por una (no bulkAdd): [visita_id+toma_numero] es único desde v22
-    // del schema, así que si el sync ya trajo esta toma, `.add()` lanza y
-    // se ignora en vez de crear un duplicado local.
-    (async () => {
-      for (const r of rows) {
-        const row = { ...r, sync_status: "pending" as const, last_modified: now };
-        try {
-          await db.conv_raysafe_mediciones.add(row);
-          pushSingle("conv_raysafe_mediciones", row.id!);
-        } catch {
-          // Ya existe -- llegó por sync mientras tanto.
-        }
-      }
-    })();
+    // Una por una con id fijo por [visita_id+toma_numero] (único en Dexie
+    // desde v22): si el sync ya trajo la toma se ignora, no se duplica.
+    void sembrarPorDefecto("conv_raysafe_mediciones", rows, { etiqueta: "grupo-b:sembrar" });
   }, [data, visitaId, puedeSembrar]);
 
   // ─── Backfill: rellenar sin_rejilla/kerma vacíos con la técnica ya
@@ -558,7 +543,9 @@ function GrupoBModuloInterno({ visitaId: id }: { visitaId: string }) {
         if (m.kv_nominal == null && ref.kv_nominal != null) updates.kv_nominal = ref.kv_nominal;
         if (m.mas_nominal == null && ref.mas_nominal != null) updates.mas_nominal = ref.mas_nominal;
       }
-      if (Object.keys(updates).length > 0) updateAndSync("conv_raysafe_mediciones", m.id, updates);
+      // Relleno automático: no es una edición del usuario, la semilla se conserva.
+      if (Object.keys(updates).length > 0)
+        updateAndSync("conv_raysafe_mediciones", m.id, updates, { conservarSemilla: true });
     }
   }, [data, visitaId, puedeSembrar]);
 
@@ -773,7 +760,13 @@ function GrupoBModuloInterno({ visitaId: id }: { visitaId: string }) {
     for (const m of pendientes) {
       const campo = campoDosisBasePorPrograma(m.programa_clinico);
       const valor = campo ? data.equipoBase?.[campo] : undefined;
-      if (valor != null) updateAndSync("conv_raysafe_mediciones", m.id!, { dosis_base_mgy: valor });
+      if (valor != null)
+        updateAndSync(
+          "conv_raysafe_mediciones",
+          m.id!,
+          { dosis_base_mgy: valor },
+          { conservarSemilla: true }
+        );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, visitaId, puedeSembrar]);

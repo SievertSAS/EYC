@@ -12,6 +12,8 @@ import {
   usePermisoPruebas,
 } from "@/components/visita-modulos/compartido/permiso-pruebas";
 import { deleteAndSync, pushSingle, updateAndSync } from "@/lib/supabase/sync-engine";
+import { sembrarPorDefecto } from "@/lib/supabase/siembra";
+import { logger } from "@/lib/logger";
 import {
   obtenerValoresBaseEquipo,
   upsertValoresBaseEquipo,
@@ -332,28 +334,15 @@ function GrupoDModuloInterno({ visitaId: id }: { visitaId: string }) {
       { grupo: 1, toma_numero: 2 },
       { grupo: 1, toma_numero: 3 },
     ].map((r) => ({
-      id: randomUUID(),
       visita_id: visitaId,
       grupo: r.grupo,
       toma_numero: r.toma_numero,
       kv_nominal: 70,
       creado_en: now,
-      sync_status: "pending" as const,
-      last_modified: now,
     }));
-    // Una por una (no bulkAdd): [visita_id+grupo+toma_numero] es único
-    // desde v22 del schema, así que si el sync ya trajo esta toma, `.add()`
-    // lanza y se ignora en vez de crear un duplicado local.
-    (async () => {
-      for (const row of rows) {
-        try {
-          await db.conv_ddi_mediciones.add(row);
-          pushSingle("conv_ddi_mediciones", row.id);
-        } catch {
-          // Ya existe -- llegó por sync mientras tanto.
-        }
-      }
-    })();
+    // Una por una con id fijo por [visita_id+grupo+toma_numero] (único en
+    // Dexie desde v22): si el sync ya trajo la toma se ignora, no se duplica.
+    void sembrarPorDefecto("conv_ddi_mediciones", rows, { etiqueta: "grupo-d:sembrar" });
   }, [data, visitaId, puedeSembrar]);
 
   // ─── Grupos 2-4 (cassettes/detectores adicionales) — a demanda ───
@@ -386,9 +375,14 @@ function GrupoDModuloInterno({ visitaId: id }: { visitaId: string }) {
           last_modified: now,
         });
         pushSingle("conv_ddi_mediciones", newId as string);
-      } catch {
+      } catch (e) {
         // [visita_id+grupo+toma_numero] ya existe -- otro dispositivo agregó
         // el mismo grupo/toma justo antes; el próximo useLiveQuery lo refleja.
+        if (e instanceof Error && e.name === "ConstraintError") {
+          logger.warn("grupo-d:ddi", `El grupo ${siguienteGrupo} ya existía; no se duplica`, e);
+        } else {
+          logger.error("grupo-d:ddi", `No se pudo agregar el grupo ${siguienteGrupo}`, e);
+        }
       }
     } finally {
       addGrupoDdiLock.current = false;
@@ -435,13 +429,17 @@ function GrupoDModuloInterno({ visitaId: id }: { visitaId: string }) {
     const precarga = precargarBase29DesdeEquipo(data.equipoBase, t1);
     if (!precarga) return;
     precargaBase29Ref.current = visitaId;
-    updateDdi(t1.id, precarga);
+    updateDdi(t1.id, precarga, { conservarSemilla: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, visitaId, puedeSembrar]);
 
   // ─── Save helpers ───
-  async function updateDdi(id: string, fields: Record<string, unknown>) {
-    await updateAndSync("conv_ddi_mediciones", id, fields);
+  async function updateDdi(
+    id: string,
+    fields: Record<string, unknown>,
+    opts: { conservarSemilla?: boolean } = {}
+  ) {
+    await updateAndSync("conv_ddi_mediciones", id, fields, opts);
     const base = mapearBase29AEquipo(fields);
     if (base) await upsertValoresBaseEquipo(data?.visita.equipo_id, base);
   }

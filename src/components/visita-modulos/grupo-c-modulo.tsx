@@ -12,6 +12,8 @@ import {
   usePermisoPruebas,
 } from "@/components/visita-modulos/compartido/permiso-pruebas";
 import { deleteAndSync, pushSingle, updateAndSync } from "@/lib/supabase/sync-engine";
+import { sembrarPorDefecto } from "@/lib/supabase/siembra";
+import { logger } from "@/lib/logger";
 import {
   obtenerValoresBaseEquipo,
   upsertValoresBaseEquipo,
@@ -322,7 +324,6 @@ function GrupoCModuloInterno({ visitaId: id }: { visitaId: string }) {
     disparosInsertadosRef.current = visitaId;
     const now = new Date().toISOString();
     const rows = DISPAROS_CAE.map((d) => ({
-      id: randomUUID(),
       visita_id: visitaId,
       toma_numero: d.toma,
       kv_nominal: d.kv,
@@ -330,20 +331,9 @@ function GrupoCModuloInterno({ visitaId: id }: { visitaId: string }) {
       posicion_sensor: d.sensor,
       creado_en: now,
     }));
-    // Una por una (no bulkAdd): [visita_id+toma_numero] es único desde v22
-    // del schema, así que si el sync ya trajo esta toma, `.add()` lanza y
-    // se ignora en vez de crear un duplicado local.
-    (async () => {
-      for (const r of rows) {
-        const row = { ...r, sync_status: "pending" as const, last_modified: now };
-        try {
-          await db.conv_cae_mediciones.add(row);
-          pushSingle("conv_cae_mediciones", row.id!);
-        } catch {
-          // Ya existe -- llegó por sync mientras tanto.
-        }
-      }
-    })();
+    // Una por una con id fijo por [visita_id+toma_numero] (único en Dexie
+    // desde v22): si el sync ya trajo la toma se ignora, no se duplica.
+    void sembrarPorDefecto("conv_cae_mediciones", rows, { etiqueta: "grupo-c:sembrar" });
   }, [data, visitaId, puedeSembrar]);
 
   // ─── Save helpers ───
@@ -408,19 +398,42 @@ function GrupoCModuloInterno({ visitaId: id }: { visitaId: string }) {
   // equipo los recuperen automáticamente.
   const setup = data?.setup ?? null;
 
-  async function saveSetup(fields: Record<string, number | undefined>) {
+  /**
+   * Guarda el setup (una fila por visita, id = visitaId). `precarga` = valores
+   * traídos del equipo, no del usuario: la fila se siembra / conserva como
+   * semilla y al subir nunca pisa un setup ya medido en otro dispositivo.
+   */
+  async function saveSetup(
+    fields: Record<string, number | undefined>,
+    { precarga = false }: { precarga?: boolean } = {}
+  ) {
     if (setup?.id) {
-      await updateAndSync("conv_cae_setup", setup.id, fields);
+      await updateAndSync("conv_cae_setup", setup.id, fields, { conservarSemilla: precarga });
+    } else if (precarga) {
+      await sembrarPorDefecto(
+        "conv_cae_setup",
+        [{ visita_id: visitaId, ...fields, creado_en: new Date().toISOString() }],
+        { etiqueta: "grupo-c:sembrar" }
+      );
     } else {
-      const newId = await db.conv_cae_setup.add({
-        id: randomUUID(),
-        visita_id: visitaId,
-        ...fields,
-        creado_en: new Date().toISOString(),
-        sync_status: "pending" as const,
-        last_modified: new Date().toISOString(),
-      });
-      pushSingle("conv_cae_setup", newId as string);
+      const ahora = new Date().toISOString();
+      try {
+        await db.conv_cae_setup.add({
+          id: visitaId,
+          visita_id: visitaId,
+          ...fields,
+          creado_en: ahora,
+          sync_status: "pending" as const,
+          last_modified: ahora,
+        });
+        pushSingle("conv_cae_setup", visitaId);
+      } catch (e) {
+        // &visita_id: otro efecto/pestaña ya creó el setup — se edita ese.
+        if (!(e instanceof Error && e.name === "ConstraintError")) throw e;
+        logger.warn("grupo-c:setup", "El setup ya existía; se actualiza el existente", e);
+        const previo = await db.conv_cae_setup.where("visita_id").equals(visitaId).first();
+        if (previo?.id) await updateAndSync("conv_cae_setup", previo.id, fields);
+      }
     }
     await upsertValoresBaseEquipo(
       data?.visita.equipo_id,
@@ -436,7 +449,7 @@ function GrupoCModuloInterno({ visitaId: id }: { visitaId: string }) {
     const aPrecargar = calcularPrecarga(data.equipoBase, data.setup, CAMPOS_BASE_CAE);
     if (!aPrecargar) return;
     precargaHechaRef.current = visitaId;
-    saveSetup(aPrecargar);
+    saveSetup(aPrecargar, { precarga: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, visitaId, puedeSembrar]);
 

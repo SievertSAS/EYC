@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { editarRegistrandoCampos } from "@/lib/db/campos-pendientes";
 import type { Solicitud, VisitaEjecucion } from "@/lib/db/types";
 
 // ============================================================
@@ -44,14 +45,12 @@ export async function reprogramarVisita(
   const now = new Date().toISOString();
 
   await db.transaction("rw", [db.visitas, db.solicitudes], async () => {
-    await db.visitas.update(visitaId, {
+    await editarRegistrandoCampos(db.visitas, visitaId, {
       fecha_visita: input.fechaVisita,
       tecnico_id: input.tecnicoId,
       reprogramada_en: now,
       reprogramada_por_id: input.usuarioId,
       reprogramacion_motivo: motivo,
-      sync_status: "pending",
-      last_modified: now,
     } satisfies Partial<VisitaEjecucion>);
 
     if (visita.solicitud_id) {

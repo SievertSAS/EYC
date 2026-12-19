@@ -14,10 +14,8 @@ import {
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
-import { randomUUID } from "@/lib/uuid";
 import { useDb } from "@/components/db-provider";
 import { updateAndSync } from "@/lib/supabase/sync-engine";
-import type { SyncStatus } from "@/lib/db/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useRole } from "@/components/role-provider";
@@ -33,7 +31,8 @@ import {
 } from "@/lib/equipos/periapical/informe-secciones";
 import { cargarTablasPeri, evaluarConceptoPruebaPeri } from "@/lib/equipos/periapical/evaluacion";
 import type { PeriInformeSeccion } from "@/lib/equipos/periapical/db/types";
-import { agregarIgnorandoDuplicado, useSembrarUnaVez } from "./sembrar";
+import { useSembrarUnaVez } from "./sembrar";
+import { sembrarPorDefecto } from "@/lib/supabase/siembra";
 
 // ============================================================
 //  Editor de secciones del pre-informe de PERIAPICAL (PR5, sin cablear).
@@ -318,21 +317,18 @@ export function PreInformePeriModulo({ visitaId }: { visitaId: string }) {
 
   const sembrar = useCallback(() => {
     const ahora = new Date().toISOString();
-    const filas: PeriInformeSeccion[] = faltantes.map((c) => ({
-      id: randomUUID(),
+    // Id fijo por [visita_id+prueba_codigo] y marca de semilla (#275); quedan
+    // en "pending" para que salgan del dispositivo.
+    const filas = faltantes.map((c) => ({
       visita_id: visitaId,
       prueba_codigo: c.codigo,
       orden: c.orden,
       incluida: true,
       creado_en: ahora,
-      // Sin esto la fila queda invisible para pushAllPending/fullSync.
-      sync_status: "pending" as SyncStatus,
-      last_modified: ahora,
-    })) as PeriInformeSeccion[];
-    agregarIgnorandoDuplicado(
-      "conv_informe_secciones",
-      filas as (PeriInformeSeccion & { id: string })[]
-    ).catch((e) => logger.error("peri:pre-informe", "No se pudo sembrar las secciones", e));
+    }));
+    sembrarPorDefecto("conv_informe_secciones", filas, { etiqueta: "peri:sembrar" }).catch((e) =>
+      logger.error("peri:pre-informe", "No se pudo sembrar las secciones", e)
+    );
   }, [faltantes, visitaId]);
   useSembrarUnaVez(visitaId, faltantes.length > 0, sembrar);
 

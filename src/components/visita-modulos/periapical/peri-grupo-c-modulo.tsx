@@ -21,7 +21,8 @@ import type { Veredicto } from "@/lib/equipos/pruebas/tipos";
 import { CONFIG_PERI } from "@/lib/equipos/periapical/config-pruebas";
 import { cargarTablasPeri, evaluarConceptoPruebaPeri } from "@/lib/equipos/periapical/evaluacion";
 import type { PeriColimacion, ResultadoProcesamiento } from "@/lib/equipos/periapical/db/types";
-import { sembrarFilaUnica, useSembrarUnaVez } from "./sembrar";
+import { useSembrarUnaVez } from "./sembrar";
+import { sembrarPorDefecto } from "@/lib/supabase/siembra";
 
 // ============================================================
 //  PeriGrupoCModulo — Grupo C de PERIAPICAL.
@@ -112,27 +113,19 @@ function PeriGrupoCModuloInterno({ visitaId }: { visitaId: string }) {
     [isReady, visitaId]
   );
 
-  // ─── Siembra: id = visitaId, una sola vez por visita y tabla ───
+  // ─── Siembra: id = visitaId + marca de semilla (#275), una vez por visita y tabla ───
   const sembrarColimacion = useCallback(() => {
     const ahora = new Date().toISOString();
-    void sembrarFilaUnica("peri_colimacion", {
-      id: visitaId,
-      visita_id: visitaId,
-      creado_en: ahora,
-      sync_status: "pending" as const,
-      last_modified: ahora,
+    void sembrarPorDefecto("peri_colimacion", [{ visita_id: visitaId, creado_en: ahora }], {
+      etiqueta: "peri:sembrar",
     });
   }, [visitaId]);
   useSembrarUnaVez(visitaId, puedeSembrar && !!data && !data.colimacion, sembrarColimacion);
 
   const sembrarProcesamiento = useCallback(() => {
     const ahora = new Date().toISOString();
-    void sembrarFilaUnica("peri_procesamiento", {
-      id: visitaId,
-      visita_id: visitaId,
-      creado_en: ahora,
-      sync_status: "pending" as const,
-      last_modified: ahora,
+    void sembrarPorDefecto("peri_procesamiento", [{ visita_id: visitaId, creado_en: ahora }], {
+      etiqueta: "peri:sembrar",
     });
   }, [visitaId]);
   useSembrarUnaVez(visitaId, puedeSembrar && !!data && !data.procesamiento, sembrarProcesamiento);

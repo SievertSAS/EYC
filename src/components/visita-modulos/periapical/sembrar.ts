@@ -1,7 +1,5 @@
 import { useEffect, useRef } from "react";
-import { db } from "@/lib/db";
-import { logger } from "@/lib/logger";
-import { pushSingle } from "@/lib/supabase/sync-engine";
+import { agregarFilas, type ResultadoSiembra } from "@/lib/supabase/siembra";
 
 // ============================================================
 //  Siembra idempotente de filas deterministas de los módulos PERIAPICAL.
@@ -12,9 +10,14 @@ import { pushSingle } from "@/lib/supabase/sync-engine";
 //  `add` falla con ConstraintError. Ese error —y solo ese— es el resultado
 //  esperado ("existente"): la fila previa no se toca. Cualquier otro error
 //  se registra con el logger y se devuelve "error".
+//
+//  Las filas POR DEFECTO (setup, tomas, ítems, secciones) se siembran con
+//  `sembrarPorDefecto` (@/lib/supabase/siembra): id fijo + marca de semilla.
+//  Estas dos funciones quedan para filas con datos del usuario (valor base,
+//  tomas agregadas o importadas), que no son semillas.
 // ============================================================
 
-export type ResultadoSiembra = "creada" | "existente" | "error";
+export type { ResultadoSiembra };
 
 export type TablaFilaUnica =
   | "peri_colimacion"
@@ -30,17 +33,11 @@ export type TablaMultiFila =
   | "conv_raysafe_mediciones"
   | "conv_informe_secciones";
 
+const ETIQUETA = "peri:sembrar";
+
 async function agregarUna(tabla: string, fila: { id: string }): Promise<ResultadoSiembra> {
-  try {
-    await db.table(tabla).add(fila);
-  } catch (e) {
-    // Tolerado: fila determinista ya sembrada (índice único / PK). No se sobrescribe.
-    if (e instanceof Error && e.name === "ConstraintError") return "existente";
-    logger.error("peri:sembrar", `No se pudo sembrar ${tabla}#${fila.id.slice(0, 8)}`, e);
-    return "error";
-  }
-  await pushSingle(tabla, fila.id);
-  return "creada";
+  const [resultado] = await agregarFilas(tabla, [fila], { etiqueta: ETIQUETA });
+  return resultado;
 }
 
 /** Siembra una fila determinista; si ya existe la deja intacta. */

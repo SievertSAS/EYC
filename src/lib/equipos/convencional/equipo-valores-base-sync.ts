@@ -7,7 +7,7 @@
 //  precargar vive en `valores-base-equipo.ts` (funciones puras).
 // ============================================================
 
-import { randomUUID } from "@/lib/uuid";
+import { logger } from "@/lib/logger";
 import { db } from "@/lib/db";
 import { pushSingle, updateAndSync } from "@/lib/supabase/sync-engine";
 import type { ConvEquipoValoresBase } from "./db/types";
@@ -37,14 +37,29 @@ export async function upsertValoresBaseEquipo(
     await updateAndSync("conv_equipo_valores_base", existente.id, campos);
     return;
   }
+  // Id fijo = equipo_id (una fila por equipo, como `peri_valores_base`): dos
+  // dispositivos que crean el valor base del mismo equipo escriben la misma fila (#275).
   const now = new Date().toISOString();
-  const nuevoId = await db.conv_equipo_valores_base.add({
-    id: randomUUID(),
-    equipo_id: equipoId,
-    ...campos,
-    creado_en: now,
-    sync_status: "pending" as const,
-    last_modified: now,
-  });
-  pushSingle("conv_equipo_valores_base", nuevoId as string);
+  try {
+    await db.conv_equipo_valores_base.add({
+      id: equipoId,
+      equipo_id: equipoId,
+      ...campos,
+      creado_en: now,
+      sync_status: "pending" as const,
+      last_modified: now,
+    });
+  } catch (e) {
+    // &equipo_id / PK: otra pestaña o efecto la creó entre la lectura y el add.
+    if (!(e instanceof Error && e.name === "ConstraintError")) throw e;
+    logger.warn(
+      "valores-base",
+      `conv_equipo_valores_base de ${equipoId.slice(0, 8)} ya existía`,
+      e
+    );
+    const previa = await db.conv_equipo_valores_base.where("equipo_id").equals(equipoId).first();
+    if (previa?.id) await updateAndSync("conv_equipo_valores_base", previa.id, campos);
+    return;
+  }
+  pushSingle("conv_equipo_valores_base", equipoId);
 }

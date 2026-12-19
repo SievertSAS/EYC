@@ -3,11 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
-import { randomUUID } from "@/lib/uuid";
 import { useDb } from "@/components/db-provider";
 import { useRole } from "@/components/role-provider";
-import { updateAndSync, pushSingle } from "@/lib/supabase/sync-engine";
-import type { SyncStatus } from "@/lib/db/types";
+import { updateAndSync } from "@/lib/supabase/sync-engine";
+import { sembrarPorDefecto } from "@/lib/supabase/siembra";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -689,32 +688,18 @@ export function PreInformeModulo({ visitaId: id }: { visitaId: string }) {
     seccionesInicializadasRef.current = visitaId;
     const now = new Date().toISOString();
     const rows = CATALOGO_SECCIONES.map((cat) => ({
-      id: randomUUID(),
       visita_id: visitaId,
       prueba_codigo: cat.codigo,
       orden: cat.orden,
       // #187: el portátil arranca con el CAE en "No aplica" (re-activable).
       incluida: incluidaPorDefecto(cat.codigo, data.datos),
       creado_en: now,
-      // Sin esto la fila queda invisible para pushAllPending/fullSync (filtran
-      // por sync_status="pending") -- nunca sale del dispositivo salvo que
-      // alguien la edite a mano después vía updateAndSync (issue reportado).
-      sync_status: "pending" as SyncStatus,
-      last_modified: now,
     }));
-    // Una por una (no bulkAdd): [visita_id+prueba_codigo] es único desde
-    // v20 del schema, así que si el sync ya trajo esta prueba, `.add()`
-    // lanza y se ignora en vez de crear un duplicado local.
-    (async () => {
-      for (const row of rows) {
-        try {
-          await db.conv_informe_secciones.add(row);
-          pushSingle("conv_informe_secciones", row.id);
-        } catch {
-          // Ya existe -- llegó por sync mientras tanto.
-        }
-      }
-    })();
+    // Una por una con id fijo por [visita_id+prueba_codigo] (único en Dexie
+    // desde v20): si el sync ya trajo la prueba se ignora, no se duplica.
+    // `sembrarPorDefecto` las deja en "pending" (si no, nunca salen del
+    // dispositivo) y marcadas como semilla hasta que alguien las edite.
+    void sembrarPorDefecto("conv_informe_secciones", rows, { etiqueta: "pre-informe:sembrar" });
   }, [data, visitaId]);
 
   // ─── Sorted secciones ───

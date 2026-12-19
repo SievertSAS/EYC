@@ -15,6 +15,7 @@ let fakeClient: any;
 vi.mock("./client", () => ({ createClient: () => fakeClient }));
 
 import {
+  getFailingPullTables,
   getPullDuplicateSkips,
   prepareForRemote,
   prepararSiembra,
@@ -411,5 +412,14 @@ describe("prepararSiembra: consulta previa al servidor", () => {
     const remotas = await withOnline(() => prepararSiembra("conv_cae_mediciones", "v1"));
     expect(remotas).toEqual([]);
     expect(warn).toHaveBeenCalledWith("sync:siembra", expect.any(String), expect.anything());
+  });
+});
+
+describe("getFailingPullTables", () => {
+  it("si sync_meta no se puede leer, devuelve [] y lo registra (sin catch vacío)", async () => {
+    vi.spyOn(db.sync_meta, "toArray").mockRejectedValue(new Error("idb cerrada"));
+    const spy = vi.spyOn(logger, "error").mockImplementation(() => {});
+    await expect(getFailingPullTables()).resolves.toEqual([]);
+    expect(spy).toHaveBeenCalledWith("sync:pull-error", expect.any(String), expect.any(Error));
   });
 });

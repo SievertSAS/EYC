@@ -1386,7 +1386,8 @@ export async function getFailingPullTables(): Promise<
         error: r.last_pull_error as string,
         since: r.last_pull_error_at ?? "",
       }));
-  } catch {
+  } catch (err) {
+    logger.error("sync:pull-error", "No se pudieron leer las tablas con error de descarga", err);
     return [];
   }
 }

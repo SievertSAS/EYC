@@ -14,7 +14,8 @@ let fakeClient: any;
 vi.mock("./client", () => ({ createClient: () => fakeClient }));
 
 import { pushAllPending } from "./sync-engine";
-import { agregarFilas, sembrarPorDefecto } from "./siembra";
+import { agregarFilas, agregarPorClave, sembrarPorDefecto } from "./siembra";
+import { idPorClave } from "./semillas";
 
 const T0 = "2026-01-01T00:00:00.000Z";
 const ddi = (visita_id: string) =>
@@ -130,5 +131,61 @@ describe("agregarFilas", () => {
     });
     expect(res).toEqual(["error"]);
     expect(spy).toHaveBeenCalledWith("x:y", expect.any(String), expect.any(Error));
+  });
+});
+
+// PR 4 de #275 — filas agregadas por el usuario (tomas extra, importación,
+// grupos DDI) en tablas con clave lógica: id derivado de la clave, sin marca.
+describe("agregarPorClave (filas del usuario con clave lógica)", () => {
+  const toma = (visita_id: string, toma_numero: number, extra = {}) => ({
+    visita_id,
+    tipo_medicion: "principal" as const,
+    grupo_numero: 1,
+    toma_numero,
+    creado_en: T0,
+    ...extra,
+  });
+
+  it("id = mismo UUID v5 de la clave que las semillas; queda pendiente y SIN marca de semilla", async () => {
+    const res = await withOffline(() =>
+      agregarPorClave("conv_raysafe_mediciones", [toma("v1", 10)])
+    );
+    expect(res).toEqual(["creada"]);
+    const id = await uuidV5("conv_raysafe_mediciones|v1|10");
+    expect(await idPorClave("conv_raysafe_mediciones", { visita_id: "v1", toma_numero: 10 })).toBe(
+      id
+    );
+    const fila = (await db.conv_raysafe_mediciones.get(id)) as unknown as Record<string, unknown>;
+    expect(fila).toMatchObject({ toma_numero: 10, sync_status: "pending" });
+    expect(fila).not.toHaveProperty("semilla_local");
+  });
+
+  it("la misma clave dos veces (doble clic, dos pestañas) devuelve 'existente' y no duplica", async () => {
+    await withOffline(() => agregarPorClave("conv_raysafe_mediciones", [toma("v1", 10)]));
+    const res = await withOffline(() =>
+      agregarPorClave("conv_raysafe_mediciones", [toma("v1", 10, { kv_nominal: 90 })])
+    );
+    expect(res).toEqual(["existente"]);
+    expect(await db.conv_raysafe_mediciones.count()).toBe(1);
+  });
+
+  it("dos dispositivos agregan la misma clave: misma fila en el servidor (upsert normal, sin 23505)", async () => {
+    fakeClient.setUniqueKey("conv_ddi_mediciones", ["visita_id", "grupo", "toma_numero"]);
+    const grupo2 = (kv_nominal: number) => [
+      { visita_id: "v1", grupo: 2, toma_numero: 4, kv_nominal, creado_en: T0 },
+    ];
+    await withOffline(() => agregarPorClave("conv_ddi_mediciones", grupo2(70)));
+    await withOnline(() => pushAllPending());
+
+    await resetTestDb();
+    await withOffline(() => agregarPorClave("conv_ddi_mediciones", grupo2(81)));
+    await withOnline(() => pushAllPending());
+
+    const servidor = fakeClient.getServerRows("conv_ddi_mediciones");
+    expect(servidor).toHaveLength(1);
+    expect(servidor[0]).toMatchObject({ grupo: 2, toma_numero: 4, kv_nominal: 81 });
+    for (const call of fakeClient.upsertCalls) expect(call.opts).toEqual({ onConflict: "id" });
+    const [local] = await db.conv_ddi_mediciones.toArray();
+    expect(local).toMatchObject({ sync_status: "synced" });
   });
 });

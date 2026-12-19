@@ -7,6 +7,7 @@ import { resetTestDb } from "@/test/db-reset";
 import { seedGraph } from "@/test/seed";
 import type { RaysafeRow } from "@/lib/equipos/pruebas/raysafe/parser";
 import type { PeriRaysafeMedicion, PeriRaysafeSetup } from "@/lib/equipos/periapical/db/types";
+import { idPorClave } from "@/lib/supabase/semillas";
 
 vi.mock("@/components/role-provider", () => ({
   useRole: () => ({ role: { usuarioId: "u1", cargo: "tecnico", nombre: "Tec" } }),
@@ -693,5 +694,52 @@ describe("PeriGrupoBModulo — RaySafe 3.A.4 a 3.A.8", () => {
       await esperarModulo();
       expect(await within(await resultado("3.A.8")).findByText("No conforme")).toBeTruthy();
     });
+  });
+});
+
+// #275 PR 4: las tomas que agrega o importa el usuario tienen el id determinista
+// de su clave (visita|toma), así dos dispositivos producen la misma fila.
+describe("PeriGrupoBModulo — ids por clave lógica en tomas del usuario (#275)", () => {
+  beforeEach(async () => {
+    await resetTestDb();
+    vi.mocked(parseRaysafeFile).mockReset();
+  });
+  afterEach(() => cleanup());
+
+  it("agregar una toma: id = idPorClave(visita|toma) y SIN marca de semilla", async () => {
+    const visitaId = await sembrarVisita();
+    await sembrarSetup(visitaId);
+    await sembrarTomas(visitaId, [[1, 1]]);
+    render(<PeriGrupoBModulo visitaId={visitaId} />);
+    await esperarModulo();
+    fireEvent.click(await screen.findByRole("button", { name: "Agregar toma al bloque 2" }));
+    await waitFor(async () => expect(await db.conv_raysafe_mediciones.count()).toBe(2));
+    const nueva = (await todas(visitaId)).find((f) => f.toma_numero === 2)!;
+    expect(nueva.id).toBe(
+      await idPorClave("conv_raysafe_mediciones", { visita_id: visitaId, toma_numero: 2 })
+    );
+    expect(nueva).not.toHaveProperty("semilla_local");
+  });
+
+  it("importar un archivo: cada toma importada lleva el id de su clave", async () => {
+    const visitaId = await sembrarVisita();
+    await sembrarSetup(visitaId);
+    await sembrarTomas(visitaId, [[1, 1]]);
+    vi.mocked(parseRaysafeFile).mockResolvedValue([filaRs(1, { kv: 70 }), filaRs(2, { kv: 71 })]);
+    render(<PeriGrupoBModulo visitaId={visitaId} />);
+    await esperarModulo();
+    cargarArchivo();
+    await waitFor(async () => expect(await db.conv_raysafe_mediciones.count()).toBe(3));
+    const nuevas = (await todas(visitaId)).filter((f) => f.toma_numero > 1);
+    for (const f of nuevas) {
+      expect(f.id).toBe(
+        await idPorClave("conv_raysafe_mediciones", {
+          visita_id: visitaId,
+          toma_numero: f.toma_numero,
+        })
+      );
+      expect(f).not.toHaveProperty("semilla_local");
+      expect(f.sync_status).toBe("pending");
+    }
   });
 });

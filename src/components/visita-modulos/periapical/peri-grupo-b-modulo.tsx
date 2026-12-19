@@ -19,7 +19,6 @@ import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { MOTIVO_TECNICA_DISTINTA_3A7 } from "@/lib/equipos/periapical/informe-secciones";
 import { parseDecimal } from "@/lib/decimal";
-import { randomUUID } from "@/lib/uuid";
 import { useDb } from "@/components/db-provider";
 import {
   SoloTecnicoAsignado,
@@ -55,8 +54,8 @@ import {
 } from "@/lib/equipos/periapical/captura-raysafe";
 import { CONFIG_PERI } from "@/lib/equipos/periapical/config-pruebas";
 import type { PeriRaysafeMedicion, PeriValoresBase } from "@/lib/equipos/periapical/db/types";
-import { agregarIgnorandoDuplicado, sembrarFilaUnica, useSembrarUnaVez } from "./sembrar";
-import { sembrarPorDefecto } from "@/lib/supabase/siembra";
+import { sembrarFilaUnica, useSembrarUnaVez } from "./sembrar";
+import { agregarPorClave, sembrarPorDefecto } from "@/lib/supabase/siembra";
 
 // ============================================================
 //  PeriGrupoBModulo — Grupo B de PERIAPICAL (RaySafe 3.A.4 a 3.A.8).
@@ -596,19 +595,19 @@ function PeriGrupoBModuloInterno({ visitaId }: { visitaId: string }) {
         mas_nominal: ultima?.mas_nominal,
       });
       const ahora = new Date().toISOString();
-      await agregarIgnorandoDuplicado(
+      // Id derivado de la clave (visita|toma, #275 PR 4): si otro dispositivo
+      // agregó la misma toma, es la MISMA fila y el upsert la fusiona.
+      await agregarPorClave(
         "conv_raysafe_mediciones",
         Array.from({ length: cantidad }, (_, i) => ({
-          id: randomUUID(),
           visita_id: visitaId,
           tipo_medicion: "principal" as const,
           grupo_numero: grupo,
           toma_numero: inicio + i,
           ...nominal,
           creado_en: ahora,
-          sync_status: "pending" as const,
-          last_modified: ahora,
-        }))
+        })),
+        { etiqueta: "peri:raysafe" }
       );
     } finally {
       agregandoRef.current = false;
@@ -639,18 +638,12 @@ function PeriGrupoBModuloInterno({ visitaId }: { visitaId: string }) {
         mas_nominal: ultima?.mas_nominal,
       });
       const ahora = new Date().toISOString();
-      const resultados = await agregarIgnorandoDuplicado(
+      const resultados = await agregarPorClave(
         "conv_raysafe_mediciones",
         filasImportadas(rows, base, bloqueImport, nominal).map((f) =>
-          soloDefinidos({
-            ...f,
-            id: randomUUID(),
-            visita_id: visitaId,
-            creado_en: ahora,
-            sync_status: "pending" as const,
-            last_modified: ahora,
-          })
-        )
+          soloDefinidos({ ...f, visita_id: visitaId, creado_en: ahora })
+        ),
+        { etiqueta: "peri:raysafe" }
       );
       const creadas = resultados.filter((x) => x === "creada").length;
       setAviso({

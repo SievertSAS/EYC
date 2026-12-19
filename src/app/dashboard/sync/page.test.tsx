@@ -13,11 +13,12 @@ vi.mock("@/lib/db/recovery", () => ({ resetAndReopen: () => resetAndReopen() }))
 
 let failingPull: { table: string; tableLabel: string; error: string; since: string }[] = [];
 let dupSkips: { table: string; tableLabel: string; count: number; since: string }[] = [];
+let errorRecords: Record<string, unknown>[] = [];
 const state = { online: true, authenticated: true, pendingCount: 0, errorCount: 0 };
 vi.mock("@/lib/supabase/sync-engine", () => ({
   fullSync: vi.fn().mockResolvedValue({ pushed: 0, pulled: 0, errors: [], timestamp: Date.now() }),
   checkSyncStatus: vi.fn(async () => ({ ...state })),
-  getErrorRecords: vi.fn().mockResolvedValue([]),
+  getErrorRecords: vi.fn(async () => errorRecords),
   getPendingRecords: vi.fn().mockResolvedValue([]),
   retryErrorRecords: vi.fn().mockResolvedValue(undefined),
   retryRecord: vi.fn().mockResolvedValue(undefined),
@@ -37,6 +38,7 @@ beforeEach(() => {
   state.errorCount = 0;
   failingPull = [];
   dupSkips = [];
+  errorRecords = [];
   Object.defineProperty(window, "location", {
     configurable: true,
     value: { ...window.location, reload },
@@ -105,5 +107,29 @@ describe("SyncPage — descarga con problemas (#275)", () => {
     render(<SyncPage />);
     await screen.findByRole("button", { name: /Resetear$/i });
     expect(screen.queryByText(/Descarga con problemas/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("SyncPage — registro fallido por clave duplicada en el servidor (#275 PR 4)", () => {
+  it("muestra el mensaje del último error del registro", async () => {
+    state.errorCount = 1;
+    errorRecords = [
+      {
+        table: "conv_cae_mediciones",
+        tableLabel: "Mediciones CAE",
+        id: "local-aleatoria",
+        preview: "local-al",
+        status: "failed",
+        attempts: 1,
+        lastError:
+          "Ya existe en el servidor otra fila con la misma clave (toma 10) creada desde otro dispositivo; revisar en Sincronización.",
+      },
+    ];
+    render(<SyncPage />);
+
+    fireEvent.click(await screen.findByText(/no se pudo sincronizar/i));
+    expect(
+      await screen.findByText(/Ya existe en el servidor otra fila con la misma clave \(toma 10\)/)
+    ).toBeInTheDocument();
   });
 });

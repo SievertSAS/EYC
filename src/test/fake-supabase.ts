@@ -169,8 +169,14 @@ class FakeQueryBuilder implements PromiseLike<FakeQueryResult> {
     // `ignoreDuplicates` (ON CONFLICT (id) DO NOTHING) NO lo evita → 23505.
     const unique = this.client._uniqueKeys.get(this.table);
     if (unique) {
+      const soloActivas = this.client._uniqueSoloActivas.has(this.table);
+      const cuenta = (r: FakeRow) => !soloActivas || r.deleted_at == null;
       for (const row of this.upsertRows ?? []) {
-        const choca = cfg.rows.some((r) => r.id !== row.id && unique.every((c) => r[c] === row[c]));
+        const choca =
+          cuenta(row) &&
+          cfg.rows.some(
+            (r) => r.id !== row.id && cuenta(r) && unique.every((c) => r[c] === row[c])
+          );
         if (choca) {
           return {
             data: null,
@@ -254,6 +260,8 @@ export class FakeSupabaseClient {
   readonly _stampServerTimestamps: boolean;
   /** @internal índices únicos simulados por tabla (ver `setUniqueKey`). */
   readonly _uniqueKeys = new Map<string, string[]>();
+  /** @internal tablas cuyo único simulado es parcial (`WHERE deleted_at IS NULL`). */
+  readonly _uniqueSoloActivas = new Set<string>();
   /** Todas las llamadas a `upsert`, en orden. */
   readonly upsertCalls: FakeUpsertCall[] = [];
 
@@ -320,9 +328,13 @@ export class FakeSupabaseClient {
   /**
    * Simula un índice único del servidor sobre `columns` (p. ej. UNIQUE(visita_id)):
    * un upsert de una fila con otro id y los mismos valores devuelve 23505.
+   * `soloActivas`: índice parcial `WHERE deleted_at IS NULL` (migración 060):
+   * solo chocan dos filas sin `deleted_at`.
    */
-  setUniqueKey(table: string, columns: string[]): void {
+  setUniqueKey(table: string, columns: string[], opts: { soloActivas?: boolean } = {}): void {
     this._uniqueKeys.set(table, columns);
+    if (opts.soloActivas) this._uniqueSoloActivas.add(table);
+    else this._uniqueSoloActivas.delete(table);
   }
 
   private beforeUpsertHooks = new Map<string, () => Promise<void> | void>();

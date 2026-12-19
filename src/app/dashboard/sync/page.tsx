@@ -85,6 +85,7 @@ function SyncRecordRow({
               ` — próximo: ${new Date(rec.nextAttemptAt).toLocaleString("es-CO")}`}
           </p>
         )}
+        {rec.lastError && <p className={`text-xs ${textSoft} mt-0.5`}>{rec.lastError}</p>}
       </div>
       <span
         className={`text-xs ${theme === "red" ? "text-red-300" : "text-amber-300"} font-mono flex-shrink-0`}

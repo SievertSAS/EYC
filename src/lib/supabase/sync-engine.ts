@@ -7,7 +7,14 @@ import { logger } from "@/lib/logger";
 import type { EntityTable } from "dexie";
 import { isDue, recordFailure, recordSuccess } from "./sync-retry";
 import { withSyncLock } from "./sync-lock";
-import { CAMPO_SEMILLA, claveLogica, configSemilla, esFilaUnica, esSemilla } from "./semillas";
+import {
+  CAMPO_SEMILLA,
+  claveLogica,
+  configSemilla,
+  describirClave,
+  esFilaUnica,
+  esSemilla,
+} from "./semillas";
 
 type SyncableRecord = { id?: string; sync_status?: SyncStatus; [key: string]: unknown };
 
@@ -483,13 +490,37 @@ async function subirRegistro(
   const data = prepareForRemote(conUrl as Record<string, unknown>, localTable);
 
   const { error } = await supabase.from(remoteTable).upsert(data, { onConflict: "id" });
-  if (error) throw error;
+  if (error) throw errorClaveLogicaDuplicada(localTable, record, error) ?? error;
 
   await dexieTable.update(localId, {
     sync_status: "synced" as SyncStatus,
     last_modified: new Date().toISOString(),
   });
   return true;
+}
+
+/**
+ * 23505 al subir una fila del USUARIO (no semilla) en una tabla con clave
+ * lógica única en el servidor (060): el servidor ya tiene OTRA fila activa con
+ * esa clave (p. ej. una fila heredada de id aleatorio creada antes de PR 4 en
+ * otro dispositivo, o una fila restaurada). No se adopta ni se descarta: es
+ * dato del usuario. Se conserva el código 23505 (permanente → "failed", ver
+ * sync-retry) con un mensaje legible para la página de Sincronización.
+ */
+function errorClaveLogicaDuplicada(
+  localTable: string,
+  record: SyncableRecord,
+  error: unknown
+): { code: string; message: string; details?: string } | undefined {
+  if ((error as { code?: string } | null)?.code !== "23505") return undefined;
+  const clave = describirClave(localTable, record as Record<string, unknown>);
+  if (!clave) return undefined;
+  const original = error as { message?: string; details?: string };
+  return {
+    code: "23505",
+    message: `Ya existe en el servidor otra fila con la misma clave (${clave}) creada desde otro dispositivo; revisar en Sincronización.`,
+    details: [original.message, original.details].filter(Boolean).join(" — ") || undefined,
+  };
 }
 
 /** Filas vivas del servidor de la misma visita y la misma clave lógica que `record`. */
@@ -559,10 +590,12 @@ async function adoptarFilaRemota(
  * Push de una semilla (#275): "crear si no existe", nunca pisar.
  *  1. Tablas de varias filas: si el servidor ya tiene la misma clave lógica
  *     con otro id (fila heredada de id aleatorio), se adopta esa fila y no se
- *     inserta nada (el servidor aún no tiene esos únicos, PR 4).
+ *     inserta nada. Esta consulta no es atómica; la garantía la da el único
+ *     parcial del servidor (060): si otra fila con la clave aparece entre la
+ *     consulta y el upsert, el upsert devuelve 23505 y se adopta (paso 3).
  *  2. `upsert(..., { ignoreDuplicates: true })`: si el id ya existe en el
  *     servidor, no se toca. Luego se relee la fila del servidor y queda local.
- *  3. 23505 (p. ej. UNIQUE(visita_id) con un id heredado) = "ya existe": se
+ *  3. 23505 (UNIQUE(visita_id) o clave lógica de la 060) = "ya existe": se
  *     adopta la fila del servidor, no es un fallo.
  * Devuelve true si la fila quedó pendiente (cambió mientras se subía).
  */
@@ -1411,6 +1444,8 @@ export interface SyncRecordPreview {
   attempts?: number;
   /** Próximo intento automático programado, si aplica */
   nextAttemptAt?: string;
+  /** Mensaje del último intento fallido (`sync_retry.last_error`), si lo hay */
+  lastError?: string;
 }
 
 /** Alias retrocompatible — `getErrorRecords()` sigue devolviendo este tipo. */
@@ -1433,6 +1468,7 @@ async function buildRecordPreview(
     status: rec.sync_status as "pending" | "error" | "failed",
     attempts: retry?.attempts,
     nextAttemptAt: retry?.next_attempt_at,
+    lastError: retry?.last_error,
   };
 }
 

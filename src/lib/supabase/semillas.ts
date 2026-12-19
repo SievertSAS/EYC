@@ -36,7 +36,8 @@ export const TABLAS_SEMILLA = {
   conv_mtf: { alcance: "visita_id", clave: [] },
   peri_colimacion: { alcance: "visita_id", clave: [] },
   peri_procesamiento: { alcance: "visita_id", clave: [] },
-  // Varias filas por visita (Dexie &[visita_id+...]; servidor sin único aún, PR 4)
+  // Varias filas por visita (Dexie &[visita_id+...]; servidor: únicos parciales
+  // `WHERE deleted_at IS NULL` de la migración 060, PR 4)
   conv_inspeccion_items: { alcance: "visita_id", clave: ["seccion", "item_numero"] },
   conv_raysafe_mediciones: { alcance: "visita_id", clave: ["toma_numero"] },
   conv_cae_mediciones: { alcance: "visita_id", clave: ["toma_numero"] },
@@ -79,4 +80,41 @@ export async function idSemilla(
   }
   if (cfg.clave.length === 0) return visitaId;
   return uuidV5(`${tabla}|${claveLogica(tabla, fila)}`);
+}
+
+/** Tablas de varias filas por visita con clave lógica única (Dexie y servidor, 060). */
+export type TablaClaveLogica =
+  | "conv_inspeccion_items"
+  | "conv_raysafe_mediciones"
+  | "conv_cae_mediciones"
+  | "conv_ddi_mediciones"
+  | "conv_informe_secciones";
+
+/**
+ * Id determinista de CUALQUIER fila de una tabla con clave lógica (#275, PR 4),
+ * sembrada o agregada por el usuario: UUID v5 de `${tabla}|${visita}|${clave}`.
+ * Dos dispositivos que crean la misma toma/ítem/sección producen la MISMA fila,
+ * así el upsert por id la fusiona en vez de chocar con el único del servidor.
+ */
+export function idPorClave(
+  tabla: TablaClaveLogica,
+  fila: Record<string, unknown>
+): Promise<string> {
+  return idSemilla(tabla, fila);
+}
+
+/** Nombres legibles de las columnas de clave lógica (para mensajes al técnico). */
+const ETIQUETAS_CLAVE: Record<string, string> = {
+  toma_numero: "toma",
+  grupo: "grupo",
+  seccion: "sección",
+  item_numero: "ítem",
+  prueba_codigo: "prueba",
+};
+
+/** Clave lógica legible de una fila (`grupo 2, toma 4`), o undefined si la tabla no tiene una. */
+export function describirClave(tabla: string, fila: Record<string, unknown>): string | undefined {
+  const cfg = configSemilla(tabla);
+  if (!cfg || cfg.clave.length === 0) return undefined;
+  return cfg.clave.map((c) => `${ETIQUETAS_CLAVE[c] ?? c} ${String(fila[c])}`).join(", ");
 }

@@ -1,7 +1,14 @@
 import { db } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { prepararSiembra, pushSingle } from "@/lib/supabase/sync-engine";
-import { CAMPO_SEMILLA, claveLogica, idSemilla, type TablaSemilla } from "./semillas";
+import {
+  CAMPO_SEMILLA,
+  claveLogica,
+  idPorClave,
+  idSemilla,
+  type TablaClaveLogica,
+  type TablaSemilla,
+} from "./semillas";
 
 // ============================================================
 //  Siembra de filas por defecto, compartida por los módulos de pruebas
@@ -13,6 +20,9 @@ import { CAMPO_SEMILLA, claveLogica, idSemilla, type TablaSemilla } from "./semi
 //  · `sembrarPorDefecto`: consulta antes al servidor (si hay conexión), no
 //    siembra las claves que ya existen allí, y crea el resto con id fijo y
 //    marcadas como semilla ("crear si no existe" al subir).
+//  · `agregarPorClave`: filas que agrega el USUARIO (tomas extra, importación,
+//    grupos DDI) en tablas con clave lógica (#275, PR 4): mismo id determinista
+//    que las semillas pero SIN marca, suben con el upsert normal.
 // ============================================================
 
 export type ResultadoSiembra = "creada" | "existente" | "error";
@@ -95,4 +105,29 @@ export async function sembrarPorDefecto<T extends { visita_id: string }>(
     resultados.push(res);
   }
   return resultados;
+}
+
+/**
+ * Agrega filas del usuario en una tabla con clave lógica con id derivado de esa
+ * clave (`idPorClave`): dos dispositivos que agregan la misma toma producen la
+ * misma fila y el upsert por id la fusiona (sin 23505 en el servidor). No se
+ * marcan como semilla: son datos del usuario. Las filas van sin `id` ni campos
+ * de sync; una clave que ya existe localmente devuelve "existente".
+ */
+export async function agregarPorClave<T extends { visita_id: string }>(
+  tabla: TablaClaveLogica,
+  filas: readonly T[],
+  { etiqueta = "agregar" }: { etiqueta?: string } = {}
+): Promise<ResultadoSiembra[]> {
+  if (filas.length === 0) return [];
+  const datosFilas = filas as unknown as readonly Record<string, unknown>[];
+  const ids = await Promise.all(datosFilas.map((d) => idPorClave(tabla, d)));
+  const ahora = new Date().toISOString();
+  const conId = datosFilas.map((datos, i) => ({
+    ...datos,
+    id: ids[i],
+    sync_status: "pending" as const,
+    last_modified: ahora,
+  }));
+  return agregarFilas(tabla, conId, { etiqueta });
 }

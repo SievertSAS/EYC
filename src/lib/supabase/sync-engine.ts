@@ -498,14 +498,83 @@ async function subirRegistro(
   const conUrl = await ensureBlobUploaded(supabase, localTable, dexieTable, record);
   const data = prepareForRemote(conUrl as Record<string, unknown>, localTable);
 
-  const { error } = await supabase.from(remoteTable).upsert(data, { onConflict: "id" });
-  if (error) throw errorClaveLogicaDuplicada(localTable, record, error) ?? error;
+  const parche = parcheDeCampos(localTable, record, data);
+  if (!parche || !(await subirParche(supabase, localTable, remoteTable, record, parche))) {
+    const { error } = await supabase.from(remoteTable).upsert(data, { onConflict: "id" });
+    if (error) throw errorClaveLogicaDuplicada(localTable, record, error) ?? error;
+  }
 
-  await dexieTable.update(localId, {
-    sync_status: "synced" as SyncStatus,
-    last_modified: new Date().toISOString(),
-  });
+  await marcarSubido(dexieTable, record);
   return true;
+}
+
+/**
+ * Patch con solo los campos editados (#275 PR 5), o undefined si la fila va
+ * entera: sin registro / "*" (creada localmente), tablas de imagen (el blob y
+ * `url_storage` van con la fila, como siempre) o si ningún campo editado
+ * viaja (borrados con `undefined`: el upsert tampoco los manda).
+ */
+function parcheDeCampos(
+  localTable: string,
+  record: SyncableRecord,
+  data: Record<string, unknown>
+): Record<string, unknown> | undefined {
+  const campos = camposParaParche(record);
+  if (!campos || IMAGE_BLOB_TABLES.has(localTable)) return undefined;
+  const parche: Record<string, unknown> = {};
+  for (const campo of campos) {
+    if (data[campo] !== undefined) parche[campo] = data[campo];
+  }
+  return Object.keys(parche).length > 0 ? parche : undefined;
+}
+
+/**
+ * `update` por id con solo los campos editados: no pisa lo que otro
+ * dispositivo cambió en los demás. El trigger BEFORE UPDATE (migración 016)
+ * estampa `last_modified`, así el pull incremental de los otros lo ve.
+ * Devuelve false si no tocó ninguna fila (todavía no está en el servidor o
+ * no es visible): el llamador sube la fila entera con el upsert de siempre.
+ */
+async function subirParche(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  localTable: string,
+  remoteTable: string,
+  record: SyncableRecord,
+  parche: Record<string, unknown>
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from(remoteTable)
+    .update(parche)
+    .eq("id", record.id)
+    .select("id");
+  if (error) throw errorClaveLogicaDuplicada(localTable, record, error) ?? error;
+  if ((data ?? []).length > 0) return true;
+  logger.info(
+    "sync:push",
+    `${localTable}#${String(record.id).slice(0, 8)}: el update no tocó filas; se sube completa`
+  );
+  return false;
+}
+
+/**
+ * Deja la fila "synced" (el hook de Dexie borra `campos_pendientes`) solo si
+ * no cambió durante el push; si cambió, queda pendiente con los campos
+ * acumulados y esos cambios suben en el próximo push (ya disparado por
+ * `updateAndSync`).
+ */
+async function marcarSubido(
+  dexieTable: EntityTable<SyncableRecord, "id">,
+  record: SyncableRecord
+): Promise<void> {
+  await db.transaction("rw", dexieTable, async () => {
+    const actual = await dexieTable.get(record.id as string);
+    if (!actual || actual.last_modified !== record.last_modified) return;
+    await dexieTable.update(record.id as string, {
+      sync_status: "synced" as SyncStatus,
+      last_modified: new Date().toISOString(),
+    });
+  });
 }
 
 /**
@@ -795,6 +864,18 @@ export async function pushSingle(localTable: string, localId: string): Promise<b
 }
 
 /**
+ * Hora actual, pero siempre distinta de la marca anterior: un push en vuelo
+ * detecta una edición concurrente comparando `last_modified`, y dos
+ * ediciones en el mismo milisegundo la ocultarían.
+ */
+function marcaPosterior(anterior: unknown): string {
+  const ahora = new Date().toISOString();
+  if (typeof anterior !== "string" || ahora > anterior) return ahora;
+  const siguiente = Date.parse(anterior) + 1;
+  return Number.isNaN(siguiente) ? ahora : new Date(siguiente).toISOString();
+}
+
+/**
  * Actualiza un registro local Y lo marca para re-sincronizar en el mismo
  * paso — evita el bug de "el update queda con sync_status viejo y nunca
  * se vuelve a subir" (ver incidente de datos perdidos en Grupo A). Reusá
@@ -830,7 +911,7 @@ export async function updateAndSync(
       [CAMPO_PENDIENTES]: unirCamposPendientes(actual, campos),
       [MARCA_CAMPOS_EXPLICITOS]: true,
       sync_status: "pending" as SyncStatus,
-      last_modified: new Date().toISOString(),
+      last_modified: marcaPosterior(actual.last_modified),
     });
   });
   if (!updated) return;

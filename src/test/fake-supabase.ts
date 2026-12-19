@@ -25,6 +25,11 @@
  * - Filtros `eq` / `is(col, null)`, `upsert(..., { ignoreDuplicates })`
  *   (ON CONFLICT (id) DO NOTHING), índices únicos simulados (`setUniqueKey`,
  *   devuelven 23505) y registro de payloads (`upsertCalls`) — #275 PR 3.
+ * - `update(patch).eq(col, v).select()` (#275 PR 5): modifica solo las filas
+ *   que cumplen los filtros y devuelve las afectadas ([] si ninguna), como
+ *   PostgREST con `return=representation`. Con `stampServerTimestamps` pisa
+ *   `last_modified` (el trigger BEFORE UPDATE de la migración 016). Registro
+ *   en `updateCalls` y hook `onNextUpdate`.
  */
 
 export type FakeRow = Record<string, unknown>;
@@ -39,7 +44,7 @@ export interface FakeSupabaseError {
   code?: string;
 }
 
-type FakeMethod = "select" | "upsert";
+type FakeMethod = "select" | "upsert" | "update";
 
 interface FakeTableConfig {
   rows: FakeRow[];
@@ -75,6 +80,12 @@ export interface FakeUpsertCall {
   opts?: FakeUpsertOptions;
 }
 
+/** Registro de cada llamada a `update` (para asserts sobre el patch). */
+export interface FakeUpdateCall {
+  table: string;
+  patch: FakeRow;
+}
+
 interface FakeQueryResult {
   data: FakeRow[] | null;
   error: FakeSupabaseError | null;
@@ -92,6 +103,7 @@ class FakeQueryBuilder implements PromiseLike<FakeQueryResult> {
   private limitCount?: number;
   private upsertRows?: FakeRow[];
   private upsertOpts?: FakeUpsertOptions;
+  private updatePatch?: FakeRow;
 
   constructor(
     private readonly client: FakeSupabaseClient,
@@ -140,6 +152,11 @@ class FakeQueryBuilder implements PromiseLike<FakeQueryResult> {
     return this;
   }
 
+  update(patch: FakeRow): this {
+    this.updatePatch = patch;
+    return this;
+  }
+
   then<TResult1 = FakeQueryResult, TResult2 = never>(
     onfulfilled?: ((value: FakeQueryResult) => TResult1 | PromiseLike<TResult1>) | null,
     onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null
@@ -149,6 +166,7 @@ class FakeQueryBuilder implements PromiseLike<FakeQueryResult> {
 
   private async execute(): Promise<FakeQueryResult> {
     if (this.upsertRows) return this.executeUpsert();
+    if (this.updatePatch) return this.executeUpdate();
     return this.executeSelect();
   }
 
@@ -203,6 +221,42 @@ class FakeQueryBuilder implements PromiseLike<FakeQueryResult> {
       written.push(merged);
     }
     return { data: written, error: null };
+  }
+
+  private async executeUpdate(): Promise<FakeQueryResult> {
+    const callIndex = this.client._nextCallIndex(this.table, "update");
+    await this.client._runBeforeUpdate(this.table);
+    const failure = this.client._takeFailure(this.table, "update", callIndex);
+    if (failure?.throws) throw Object.assign(new Error(failure.error.message), failure.error);
+    if (failure) return { data: null, error: failure.error };
+
+    this.client.updateCalls.push({ table: this.table, patch: { ...this.updatePatch } });
+    const cfg = this.client._tableConfig(this.table);
+    const written: FakeRow[] = [];
+    cfg.rows = cfg.rows.map((row) => {
+      if (!this.matches(row)) return row;
+      const merged: FakeRow = {
+        ...row,
+        ...this.updatePatch,
+        _version: ((row._version as number) ?? 0) + 1,
+      };
+      if (this.client._stampServerTimestamps) merged.last_modified = new Date().toISOString();
+      written.push(merged);
+      return merged;
+    });
+    return { data: written, error: null };
+  }
+
+  private matches(row: FakeRow): boolean {
+    return this.filters.every((f) => {
+      const rv = row[f.column];
+      if (f.op === "is") return rv === undefined || rv === null;
+      if (rv === undefined || rv === null) return false;
+      if (f.op === "eq") return rv === f.value;
+      return f.op === "gte"
+        ? rv >= (f.value as string | number)
+        : rv > (f.value as string | number);
+    });
   }
 
   private async executeSelect(): Promise<FakeQueryResult> {
@@ -264,6 +318,8 @@ export class FakeSupabaseClient {
   readonly _uniqueSoloActivas = new Set<string>();
   /** Todas las llamadas a `upsert`, en orden. */
   readonly upsertCalls: FakeUpsertCall[] = [];
+  /** Todas las llamadas a `update`, en orden. */
+  readonly updateCalls: FakeUpdateCall[] = [];
 
   constructor(opts: FakeSupabaseClientOptions = {}) {
     this._stampServerTimestamps = opts.stampServerTimestamps ?? false;
@@ -352,6 +408,21 @@ export class FakeSupabaseClient {
     const fn = this.beforeUpsertHooks.get(table);
     if (!fn) return;
     this.beforeUpsertHooks.delete(table);
+    await fn();
+  }
+
+  private beforeUpdateHooks = new Map<string, () => Promise<void> | void>();
+
+  /** Como `onNextUpsert`, pero antes del próximo `update` a `table`. */
+  onNextUpdate(table: string, fn: () => Promise<void> | void): void {
+    this.beforeUpdateHooks.set(table, fn);
+  }
+
+  /** @internal usado por FakeQueryBuilder */
+  async _runBeforeUpdate(table: string): Promise<void> {
+    const fn = this.beforeUpdateHooks.get(table);
+    if (!fn) return;
+    this.beforeUpdateHooks.delete(table);
     await fn();
   }
 

@@ -284,3 +284,71 @@ describe("push de solo los campos cambiados", () => {
     expect((await setup()).sync_status).toBe("synced");
   });
 });
+
+describe("pull con campos pendientes: fusión por campo", () => {
+  const remota = (extra: Fila = {}) => ({
+    id: "v1",
+    visita_id: "v1",
+    distancia_foco_detector_cm: 100,
+    modelo: "del-otro",
+    last_modified: "2026-03-01T00:00:00.000Z",
+    ...extra,
+  });
+
+  it("toma la fila remota y reaplica solo los campos pendientes locales", async () => {
+    await setupSincronizado({ archivo_raysafe_blob: new Blob(["csv"]) });
+    await withOffline(() =>
+      updateAndSync("conv_raysafe_setup", "v1", { distancia_foco_detector_cm: 110 })
+    );
+    const antes = await setup();
+    fakeClient.seedTable("conv_raysafe_setup", [remota()]);
+
+    await pullSyncTable(fakeClient, "conv_raysafe_setup", "conv_raysafe_setup");
+
+    const local = await setup();
+    expect(local).toMatchObject({
+      modelo: "del-otro",
+      distancia_foco_detector_cm: 110,
+      sync_status: "pending",
+      campos_pendientes: ["distancia_foco_detector_cm"],
+      last_modified: antes.last_modified,
+    });
+    expect(local.archivo_raysafe_blob).toBeDefined();
+    expect(local._campos_explicitos).toBeUndefined();
+
+    await withOnline(() => pushSingle("conv_raysafe_setup", "v1"));
+    expect(fakeClient.getServerRow("conv_raysafe_setup", "v1")).toMatchObject({
+      modelo: "del-otro",
+      distancia_foco_detector_cm: 110,
+    });
+  });
+
+  it("fila pendiente sin lista ('*'): la versión local gana entera, como siempre", async () => {
+    await setupSincronizado({ sync_status: "pending" });
+    await withOffline(() => updateAndSync("conv_raysafe_setup", "v1", { modelo: "local" }));
+    fakeClient.seedTable("conv_raysafe_setup", [remota()]);
+
+    await pullSyncTable(fakeClient, "conv_raysafe_setup", "conv_raysafe_setup");
+
+    expect(await setup()).toMatchObject({
+      modelo: "local",
+      distancia_foco_detector_cm: 100,
+      sync_status: "pending",
+      campos_pendientes: "*",
+    });
+  });
+
+  it("una fila remota borrada no se fusiona: la edición local pendiente se conserva como siempre", async () => {
+    await setupSincronizado();
+    await withOffline(() => updateAndSync("conv_raysafe_setup", "v1", { modelo: "local" }));
+    fakeClient.seedTable("conv_raysafe_setup", [
+      remota({ deleted_at: "2026-03-01T00:00:00.000Z" }),
+    ]);
+
+    await pullSyncTable(fakeClient, "conv_raysafe_setup", "conv_raysafe_setup");
+
+    const local = await setup();
+    expect(local).toMatchObject({ modelo: "local", sync_status: "pending" });
+    expect(local.deleted_at).toBeUndefined();
+  });
+});

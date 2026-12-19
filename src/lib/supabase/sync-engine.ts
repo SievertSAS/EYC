@@ -1232,6 +1232,16 @@ async function applyRemoteSyncRecord(
     return 1;
   }
 
+  // #275 PR 5: la edición local registra qué campos cambió → se fusiona por
+  // campo: la fila remota (cambios de otros dispositivos/del coordinador) más
+  // los campos pendientes locales, que siguen pendientes de subir. Una baja
+  // remota no se fusiona (sigue el camino de siempre).
+  const campos = camposParaParche(localRecord);
+  if (campos && !remoteRecord.deleted_at) {
+    await fusionarConPendientes(dexieTable, localTable, remoteRecord, localRecord, campos);
+    return 1;
+  }
+
   // Conflicto: hay cambios locales pendientes — mantener versión local Y
   // su sync_status tal cual está (normalmente "pending"), para que el
   // próximo ciclo de push la reintente. Marcarla como "conflict" la sacaba
@@ -1267,6 +1277,39 @@ async function applyRemoteSyncRecord(
     );
   }
   return 0;
+}
+
+/**
+ * Fila remota + valores locales de los campos pendientes. Conserva el estado,
+ * el registro de campos y `last_modified` locales (un push en vuelo compara
+ * esa marca para saber si la fila cambió mientras subía).
+ */
+async function fusionarConPendientes(
+  dexieTable: EntityTable<SyncableRecord, "id">,
+  localTable: string,
+  remoteRecord: SyncableRecord,
+  localRecord: SyncableRecord,
+  campos: string[]
+): Promise<void> {
+  const fusion: Record<string, unknown> = {
+    ...mergeLocalBinaries(remoteRecord, localRecord),
+  };
+  for (const campo of campos) {
+    if (campo in localRecord) fusion[campo] = localRecord[campo];
+    else delete fusion[campo];
+  }
+  await dexieTable.put({
+    ...(fusion as SyncableRecord),
+    sync_status: localRecord.sync_status,
+    last_modified: localRecord.last_modified,
+    [CAMPO_PENDIENTES]: campos,
+    [MARCA_CAMPOS_EXPLICITOS]: true,
+  });
+  logger.info(
+    "sync:pull",
+    `${localTable}#${String(remoteRecord.id).slice(0, 8)}: fila remota fusionada con ` +
+      `${campos.length} campo(s) local(es) pendiente(s)`
+  );
 }
 
 /**

@@ -11,6 +11,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 const resetAndReopen = vi.fn().mockResolvedValue(undefined);
 vi.mock("@/lib/db/recovery", () => ({ resetAndReopen: () => resetAndReopen() }));
 
+let failingPull: { table: string; tableLabel: string; error: string; since: string }[] = [];
+let dupSkips: { table: string; tableLabel: string; count: number; since: string }[] = [];
 const state = { online: true, authenticated: true, pendingCount: 0, errorCount: 0 };
 vi.mock("@/lib/supabase/sync-engine", () => ({
   fullSync: vi.fn().mockResolvedValue({ pushed: 0, pulled: 0, errors: [], timestamp: Date.now() }),
@@ -19,6 +21,8 @@ vi.mock("@/lib/supabase/sync-engine", () => ({
   getPendingRecords: vi.fn().mockResolvedValue([]),
   retryErrorRecords: vi.fn().mockResolvedValue(undefined),
   retryRecord: vi.fn().mockResolvedValue(undefined),
+  getFailingPullTables: vi.fn(async () => failingPull),
+  getPullDuplicateSkips: vi.fn(async () => dupSkips),
 }));
 
 import SyncPage from "./page";
@@ -31,6 +35,8 @@ beforeEach(() => {
   state.online = true;
   state.pendingCount = 0;
   state.errorCount = 0;
+  failingPull = [];
+  dupSkips = [];
   Object.defineProperty(window, "location", {
     configurable: true,
     value: { ...window.location, reload },
@@ -63,5 +69,41 @@ describe("SyncPage — resetear datos locales", () => {
 
     expect(await screen.findByText(/Se van a perder/i)).toBeInTheDocument();
     expect(screen.getByText(/3 pendientes y 1 con error/i)).toBeInTheDocument();
+  });
+});
+
+describe("SyncPage — descarga con problemas (#275)", () => {
+  it("lista tablas con pull fallido y duplicados omitidos, y los suma a 'Con error'", async () => {
+    failingPull = [
+      {
+        table: "clientes",
+        tableLabel: "Clientes",
+        error: "boom de red",
+        since: "2026-01-01T00:00:00.000Z",
+      },
+    ];
+    dupSkips = [
+      {
+        table: "conv_cae_mediciones",
+        tableLabel: "Mediciones CAE",
+        count: 2,
+        since: "2026-01-02T00:00:00.000Z",
+      },
+    ];
+    render(<SyncPage />);
+
+    expect(await screen.findByText(/Descarga con problemas/i)).toBeInTheDocument();
+    expect(screen.getByText("Clientes")).toBeInTheDocument();
+    expect(screen.getByText(/boom de red/)).toBeInTheDocument();
+    expect(screen.getByText("Mediciones CAE")).toBeInTheDocument();
+    expect(screen.getByText(/2 filas omitidas por duplicado/i)).toBeInTheDocument();
+    // 0 de push + 1 tabla fallida + 2 duplicados
+    expect(screen.getByTestId("con-error-count")).toHaveTextContent("3");
+  });
+
+  it("sin problemas de descarga no muestra la tarjeta", async () => {
+    render(<SyncPage />);
+    await screen.findByRole("button", { name: /Resetear$/i });
+    expect(screen.queryByText(/Descarga con problemas/i)).not.toBeInTheDocument();
   });
 });

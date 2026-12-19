@@ -36,6 +36,8 @@ import {
   getPendingRecords,
   retryErrorRecords,
   retryRecord,
+  getFailingPullTables,
+  getPullDuplicateSkips,
   type SyncResult,
   type ErrorRecord,
   type SyncRecordPreview,
@@ -124,6 +126,12 @@ export default function SyncPage() {
   const [pendingRecords, setPendingRecords] = useState<SyncRecordPreview[]>([]);
   const [pendingExpanded, setPendingExpanded] = useState(false);
   const [retryingRecordId, setRetryingRecordId] = useState<string | null>(null);
+  const [failingPull, setFailingPull] = useState<
+    { table: string; tableLabel: string; error: string; since: string }[]
+  >([]);
+  const [dupSkips, setDupSkips] = useState<
+    { table: string; tableLabel: string; count: number; since: string }[]
+  >([]);
   const [resetOpen, setResetOpen] = useState(false);
   const [resetAck, setResetAck] = useState(false);
   const [resetting, setResetting] = useState(false);
@@ -133,6 +141,8 @@ export default function SyncPage() {
     setStatus(s);
     setErrorRecords(s.errorCount > 0 ? await getErrorRecords() : []);
     setPendingRecords(s.pendingCount > 0 ? await getPendingRecords() : []);
+    setFailingPull(await getFailingPullTables());
+    setDupSkips(await getPullDuplicateSkips());
   }, []);
 
   useEffect(() => {
@@ -206,6 +216,8 @@ export default function SyncPage() {
     }
   }
 
+  const dupTotal = dupSkips.reduce((n, d) => n + d.count, 0);
+  const conErrorTotal = (status?.errorCount ?? 0) + failingPull.length + dupTotal;
   const hayDatosSinSubir = (status?.pendingCount ?? 0) > 0 || (status?.errorCount ?? 0) > 0;
 
   return (
@@ -297,18 +309,21 @@ export default function SyncPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs sm:text-xs font-medium text-slate-400 mb-1">Con error</p>
-                <h3 className="text-base sm:text-xl font-semibold text-slate-900 tracking-tight">
-                  {status?.errorCount ?? 0}
+                <h3
+                  data-testid="con-error-count"
+                  className="text-base sm:text-xl font-semibold text-slate-900 tracking-tight"
+                >
+                  {conErrorTotal}
                 </h3>
               </div>
               <div
                 className={`p-3 rounded-lg ${
-                  (status?.errorCount ?? 0) > 0 ? "bg-red-100" : "bg-slate-100"
+                  conErrorTotal > 0 ? "bg-red-100" : "bg-slate-100"
                 }`}
               >
                 <AlertTriangle
                   className={`w-5 h-5 ${
-                    (status?.errorCount ?? 0) > 0 ? "text-red-500" : "text-slate-400"
+                    conErrorTotal > 0 ? "text-red-500" : "text-slate-400"
                   }`}
                 />
               </div>
@@ -370,6 +385,51 @@ export default function SyncPage() {
                 </>
               )}
             </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Descarga con problemas — tablas cuyo pull falla o filas duplicadas omitidas */}
+      {(failingPull.length > 0 || dupSkips.length > 0) && (
+        <Card className="border-2 border-red-200 shadow-none rounded-lg bg-red-50 overflow-hidden">
+          <CardContent className="p-5 sm:p-6 space-y-3">
+            <h3 className="text-base font-semibold text-red-700 tracking-tight flex items-center gap-2">
+              <CloudDownload className="w-5 h-5" />
+              Descarga con problemas
+            </h3>
+            <div className="space-y-2">
+              {failingPull.map((f) => (
+                <div
+                  key={`fail-${f.table}`}
+                  className="p-3 bg-white border border-red-200 rounded-lg text-sm"
+                >
+                  <span className="text-red-700 font-medium">{f.tableLabel}</span>
+                  <p className="text-red-500 mt-0.5">{f.error}</p>
+                  {f.since && (
+                    <p className="text-[11px] text-red-400 font-mono mt-0.5">
+                      Desde {new Date(f.since).toLocaleString("es-CO")}
+                    </p>
+                  )}
+                </div>
+              ))}
+              {dupSkips.map((d) => (
+                <div
+                  key={`dup-${d.table}`}
+                  className="p-3 bg-white border border-red-200 rounded-lg text-sm"
+                >
+                  <span className="text-red-700 font-medium">{d.tableLabel}</span>
+                  <p className="text-red-500 mt-0.5">
+                    {d.count} {d.count !== 1 ? "filas omitidas" : "fila omitida"} por duplicado en
+                    la clave lógica
+                  </p>
+                  {d.since && (
+                    <p className="text-[11px] text-red-400 font-mono mt-0.5">
+                      Última: {new Date(d.since).toLocaleString("es-CO")}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
           </CardContent>
         </Card>
       )}

@@ -85,7 +85,9 @@ describe("watermark con hora del servidor", () => {
       { id: "c1", nombre_cliente: "A", nit: "1", last_modified: "2026-02-01T00:00:00.000Z" },
       { id: "c2", nombre_cliente: "B", nit: "2", last_modified: "2026-02-03T00:00:00.000Z" },
     ]);
-    await withClockSkew(5 * 60 * 60 * 1000, () => pullSyncTable(fakeClient, "clientes", "clientes"));
+    await withClockSkew(5 * 60 * 60 * 1000, () =>
+      pullSyncTable(fakeClient, "clientes", "clientes")
+    );
     expect((await db.sync_meta.get("clientes"))?.last_pulled_at).toBe("2026-02-03T00:00:00.000Z");
   });
 

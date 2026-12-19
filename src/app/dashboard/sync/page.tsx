@@ -317,14 +317,10 @@ export default function SyncPage() {
                 </h3>
               </div>
               <div
-                className={`p-3 rounded-lg ${
-                  conErrorTotal > 0 ? "bg-red-100" : "bg-slate-100"
-                }`}
+                className={`p-3 rounded-lg ${conErrorTotal > 0 ? "bg-red-100" : "bg-slate-100"}`}
               >
                 <AlertTriangle
-                  className={`w-5 h-5 ${
-                    conErrorTotal > 0 ? "text-red-500" : "text-slate-400"
-                  }`}
+                  className={`w-5 h-5 ${conErrorTotal > 0 ? "text-red-500" : "text-slate-400"}`}
                 />
               </div>
             </div>

@@ -68,20 +68,25 @@ export async function sembrarPorDefecto<T extends { visita_id: string }>(
   { etiqueta = "sembrar" }: { etiqueta?: string } = {}
 ): Promise<ResultadoSiembra[]> {
   if (filas.length === 0) return [];
-  const remotas = await filasDelServidor(tabla, filas[0].visita_id, etiqueta);
+  const datosFilas = filas as unknown as readonly Record<string, unknown>[];
+  // La consulta previa y los ids (SHA-1 asíncrono) se calculan en paralelo:
+  // la siembra no debe hacer esperar al módulo más de lo necesario.
+  const [remotas, ids] = await Promise.all([
+    filasDelServidor(tabla, filas[0].visita_id, etiqueta),
+    Promise.all(datosFilas.map((d) => idSemilla(tabla, d))),
+  ]);
   const clavesRemotas = new Set(remotas.map((r) => claveLogica(tabla, r)));
 
   const ahora = new Date().toISOString();
   const resultados: ResultadoSiembra[] = [];
-  for (const fila of filas) {
-    const datos = fila as unknown as Record<string, unknown>;
+  for (const [i, datos] of datosFilas.entries()) {
     if (clavesRemotas.has(claveLogica(tabla, datos))) {
       resultados.push("existente");
       continue;
     }
     const conId = {
       ...datos,
-      id: await idSemilla(tabla, datos),
+      id: ids[i],
       sync_status: "pending" as const,
       last_modified: ahora,
       [CAMPO_SEMILLA]: true,

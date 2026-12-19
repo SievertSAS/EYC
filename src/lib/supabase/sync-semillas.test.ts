@@ -15,6 +15,7 @@ let fakeClient: any;
 vi.mock("./client", () => ({ createClient: () => fakeClient }));
 
 import {
+  getErrorRecords,
   getFailingPullTables,
   getPullDuplicateSkips,
   prepareForRemote,
@@ -421,5 +422,136 @@ describe("getFailingPullTables", () => {
     const spy = vi.spyOn(logger, "error").mockImplementation(() => {});
     await expect(getFailingPullTables()).resolves.toEqual([]);
     expect(spy).toHaveBeenCalledWith("sync:pull-error", expect.any(String), expect.any(Error));
+  });
+});
+
+// PR 4 de #275 — el servidor tiene únicos parciales por clave lógica (060).
+describe("servidor con único por clave lógica (060)", () => {
+  const CLAVE_CAE = ["visita_id", "toma_numero"];
+  const MENSAJE =
+    "Ya existe en el servidor otra fila con la misma clave (toma 10) creada desde otro dispositivo; revisar en Sincronización.";
+
+  async function filaUsuarioHeredada() {
+    // Fila del usuario creada antes de PR 4 (id aleatorio), sin marca de semilla.
+    await db.conv_cae_mediciones.add({
+      id: "local-aleatoria",
+      visita_id: "v1",
+      toma_numero: 10,
+      prueba_codigo: "2.6",
+      kerma_medido: 4.2,
+      creado_en: T0,
+      sync_status: "pending",
+      last_modified: T0,
+    } as never);
+  }
+  function servidorConToma10() {
+    fakeClient.setUniqueKey("conv_cae_mediciones", CLAVE_CAE, { soloActivas: true });
+    fakeClient.seedTable("conv_cae_mediciones", [
+      {
+        id: "otro-dispositivo",
+        visita_id: "v1",
+        toma_numero: 10,
+        prueba_codigo: "2.6",
+        kerma_medido: 9,
+      },
+    ]);
+  }
+
+  it("fila del usuario con 23505: queda local, 'failed' y con mensaje claro (no se pierde)", async () => {
+    servidorConToma10();
+    await filaUsuarioHeredada();
+    vi.spyOn(logger, "error").mockImplementation(() => {});
+    vi.spyOn(logger, "warn").mockImplementation(() => {});
+
+    const res = await withOnline(() => pushAllPending());
+
+    expect(res.errors).toBe(1);
+    expect(await db.conv_cae_mediciones.get("local-aleatoria")).toMatchObject({
+      kerma_medido: 4.2,
+      sync_status: "failed",
+    });
+    const retry = await db.sync_retry.get(["conv_cae_mediciones", "local-aleatoria"]);
+    expect(retry).toMatchObject({
+      status: "failed",
+      last_error_code: "23505",
+      last_error: MENSAJE,
+    });
+    expect(fakeClient.getServerRows("conv_cae_mediciones")).toHaveLength(1);
+    expect(fakeClient.getServerRow("conv_cae_mediciones", "otro-dispositivo")).toMatchObject({
+      kerma_medido: 9,
+    });
+  });
+
+  it("pushSingle (guardado inmediato) también la deja 'failed' con el mismo mensaje", async () => {
+    servidorConToma10();
+    await filaUsuarioHeredada();
+    vi.spyOn(logger, "warn").mockImplementation(() => {});
+
+    expect(await withOnline(() => pushSingle("conv_cae_mediciones", "local-aleatoria"))).toBe(
+      false
+    );
+
+    expect(await db.conv_cae_mediciones.get("local-aleatoria")).toMatchObject({
+      sync_status: "failed",
+    });
+    expect((await db.sync_retry.get(["conv_cae_mediciones", "local-aleatoria"]))?.last_error).toBe(
+      MENSAJE
+    );
+  });
+
+  it("la lista de Sincronización muestra el mensaje del último error", async () => {
+    servidorConToma10();
+    await filaUsuarioHeredada();
+    vi.spyOn(logger, "warn").mockImplementation(() => {});
+    await withOnline(() => pushSingle("conv_cae_mediciones", "local-aleatoria"));
+
+    const registros = await getErrorRecords();
+    expect(registros).toEqual([
+      expect.objectContaining({ id: "local-aleatoria", status: "failed", lastError: MENSAJE }),
+    ]);
+  });
+
+  it("la clave de una fila borrada (deleted_at) en el servidor no bloquea la nueva", async () => {
+    fakeClient.setUniqueKey("conv_cae_mediciones", CLAVE_CAE, { soloActivas: true });
+    fakeClient.seedTable("conv_cae_mediciones", [
+      { id: "borrada", visita_id: "v1", toma_numero: 10, deleted_at: "2026-02-01T00:00:00.000Z" },
+    ]);
+    await filaUsuarioHeredada();
+
+    await withOnline(() => pushSingle("conv_cae_mediciones", "local-aleatoria"));
+
+    expect(await db.conv_cae_mediciones.get("local-aleatoria")).toMatchObject({
+      sync_status: "synced",
+    });
+    expect(fakeClient.getServerRows("conv_cae_mediciones")).toHaveLength(2);
+  });
+
+  it("semilla: si otra fila con la clave aparece entre la consulta y el upsert (23505), se adopta", async () => {
+    fakeClient.setUniqueKey("conv_cae_mediciones", CLAVE_CAE, { soloActivas: true });
+    fakeClient.seedTable("conv_cae_mediciones", []);
+    const fila = await tomaSemilla("v1", 10);
+    await db.conv_cae_mediciones.add(fila as never);
+    // Otro dispositivo sube su toma 10 (id aleatorio heredado) justo antes del upsert.
+    fakeClient.onNextUpsert("conv_cae_mediciones", () => {
+      fakeClient.seedTable("conv_cae_mediciones", [
+        {
+          id: "legacy-10",
+          visita_id: "v1",
+          toma_numero: 10,
+          prueba_codigo: "2.6",
+          kerma_medido: 7,
+        },
+      ]);
+    });
+
+    await withOnline(() => pushAllPending());
+
+    expect(await db.conv_cae_mediciones.get(fila.id)).toBeUndefined();
+    expect(await db.conv_cae_mediciones.get("legacy-10")).toMatchObject({
+      kerma_medido: 7,
+      sync_status: "synced",
+    });
+    expect(await db.sync_retry.get(["conv_cae_mediciones", fila.id])).toBeUndefined();
+    expect(fakeClient.getServerRows("conv_cae_mediciones")).toHaveLength(1);
   });
 });

@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { editarRegistrandoCampos } from "@/lib/db/campos-pendientes";
 import { logger } from "@/lib/logger";
 import type { EstadoVisita, Solicitud } from "@/lib/db/types";
 import { getVisitCompleteness } from "./module-completeness";
@@ -315,10 +316,10 @@ export async function executeTransition(
 
   // Actualizar estado de la visita
   const nowIso = new Date().toISOString();
+  // Solo los campos que cambia la transición (#275 PR 5): el push sube esos
+  // campos y no pisa lo que otro dispositivo ya subió en la misma visita.
   const updateData: Record<string, unknown> = {
     estado_visita: actionDef.target,
-    sync_status: "pending",
-    last_modified: nowIso,
   };
 
   // Si es devolución (interna o por cliente), guardar observaciones
@@ -338,7 +339,7 @@ export async function executeTransition(
   // publicación del PDF quedan afuera (son async/red) — ver más abajo.
   let informeAfectadoId: string | undefined;
   await db.transaction("rw", [db.visitas, db.solicitudes, db.informes], async () => {
-    await db.visitas.update(visitaId, updateData);
+    await editarRegistrandoCampos(db.visitas, visitaId, updateData);
 
     if (action === "solicitar_ajustes_cliente") {
       // Una visita tiene un solo informe (el versionado va en informe_versiones);

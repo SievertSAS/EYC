@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from "dexie";
 import type { PlantillaInforme } from "@/lib/plantillas/types";
 import { normalizarAreasFlotantes } from "@/lib/ubicaciones/flotantes";
+import { instalarRegistroCampos } from "./campos-pendientes";
 import type {
   Cliente,
   Contacto,
@@ -607,6 +608,10 @@ class EyCDatabase extends Dexie {
 }
 
 export const db = new EyCDatabase();
+
+// #275 PR 5: escrituras fuera de `updateAndSync` sobre filas con campos
+// registrados vuelven a subida completa; al quedar synced se borra el registro.
+instalarRegistroCampos(db);
 
 /**
  * Predicado de borrado suave (#34). Invariante: TODA lectura que arma una

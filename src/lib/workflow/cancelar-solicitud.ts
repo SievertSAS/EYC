@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { editarRegistrandoCampos } from "@/lib/db/campos-pendientes";
 import type { EstadoVisita, Solicitud, VisitaEjecucion } from "@/lib/db/types";
 
 // ============================================================
@@ -62,10 +63,8 @@ export async function cancelarSolicitud(
 
   await db.transaction("rw", [db.solicitudes, db.visitas], async () => {
     for (const v of asignadas) {
-      await db.visitas.update(v.id!, {
+      await editarRegistrandoCampos(db.visitas, v.id!, {
         deleted_at: now,
-        sync_status: "pending",
-        last_modified: now,
       } satisfies Partial<VisitaEjecucion>);
     }
     await db.solicitudes.update(solicitudId, {

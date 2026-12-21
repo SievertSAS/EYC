@@ -5,6 +5,7 @@ import { randomUUID } from "@/lib/uuid";
 import { parseDecimal, decimalInputValue } from "@/lib/decimal";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, noBorrado } from "@/lib/db";
+import { editarRegistrandoCampos } from "@/lib/db/campos-pendientes";
 import { SISTEMAS_ADQUISICION, esPortatil } from "@/lib/db/types";
 import type { EquipoIdentificacion, ParametroConsola, Sede, TipoInstalacion } from "@/lib/db/types";
 import { TipoInstalacionToggle } from "@/components/tipo-instalacion-toggle";
@@ -840,11 +841,9 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
   async function saveVisita(field: string, value: string, numeric = false) {
     if (!visitaId) return;
     const parsed = numeric ? (value === "" ? undefined : parseDecimal(value)) : value || undefined;
-    await db.visitas.update(visitaId, {
-      [field]: parsed,
-      last_modified: new Date().toISOString(),
-      sync_status: "pending",
-    });
+    // #275 PR 5: registra el campo editado; el push sube solo ese y no
+    // revierte el estado de la visita que haya cambiado el coordinador.
+    await editarRegistrandoCampos(db.visitas, visitaId, { [field]: parsed });
     pushSingle("visitas", visitaId);
   }
 

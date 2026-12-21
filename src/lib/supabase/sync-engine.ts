@@ -15,6 +15,12 @@ import {
   esFilaUnica,
   esSemilla,
 } from "./semillas";
+import {
+  CAMPO_PENDIENTES,
+  MARCA_CAMPOS_EXPLICITOS,
+  camposParaParche,
+  editarRegistrandoCampos,
+} from "@/lib/db/campos-pendientes";
 
 type SyncableRecord = { id?: string; sync_status?: SyncStatus; [key: string]: unknown };
 
@@ -132,12 +138,14 @@ function describeError(err: unknown): { message: string; detail?: string } {
 // Campos que solo existen en Dexie y NUNCA se envían a Supabase.
 // blob_local y archivo_raysafe_blob: datos binarios que van a Storage por separado.
 // semilla_local: marca de fila sembrada por defecto sin editar (#275, ver semillas.ts).
+// campos_pendientes: campos editados sin subir (#275 PR 5, ver db/campos-pendientes.ts).
 export const LOCAL_ONLY_FIELDS = new Set([
   "sync_status",
   "last_modified",
   "blob_local",
   "archivo_raysafe_blob",
   CAMPO_SEMILLA,
+  CAMPO_PENDIENTES,
 ]);
 
 // Campos extra por tabla que existen en Dexie pero no en Supabase
@@ -489,14 +497,83 @@ async function subirRegistro(
   const conUrl = await ensureBlobUploaded(supabase, localTable, dexieTable, record);
   const data = prepareForRemote(conUrl as Record<string, unknown>, localTable);
 
-  const { error } = await supabase.from(remoteTable).upsert(data, { onConflict: "id" });
-  if (error) throw errorClaveLogicaDuplicada(localTable, record, error) ?? error;
+  const parche = parcheDeCampos(localTable, record, data);
+  if (!parche || !(await subirParche(supabase, localTable, remoteTable, record, parche))) {
+    const { error } = await supabase.from(remoteTable).upsert(data, { onConflict: "id" });
+    if (error) throw errorClaveLogicaDuplicada(localTable, record, error) ?? error;
+  }
 
-  await dexieTable.update(localId, {
-    sync_status: "synced" as SyncStatus,
-    last_modified: new Date().toISOString(),
-  });
+  await marcarSubido(dexieTable, record);
   return true;
+}
+
+/**
+ * Patch con solo los campos editados (#275 PR 5), o undefined si la fila va
+ * entera: sin registro / "*" (creada localmente), tablas de imagen (el blob y
+ * `url_storage` van con la fila, como siempre) o si ningún campo editado
+ * viaja (borrados con `undefined`: el upsert tampoco los manda).
+ */
+function parcheDeCampos(
+  localTable: string,
+  record: SyncableRecord,
+  data: Record<string, unknown>
+): Record<string, unknown> | undefined {
+  const campos = camposParaParche(record);
+  if (!campos || IMAGE_BLOB_TABLES.has(localTable)) return undefined;
+  const parche: Record<string, unknown> = {};
+  for (const campo of campos) {
+    if (data[campo] !== undefined) parche[campo] = data[campo];
+  }
+  return Object.keys(parche).length > 0 ? parche : undefined;
+}
+
+/**
+ * `update` por id con solo los campos editados: no pisa lo que otro
+ * dispositivo cambió en los demás. El trigger BEFORE UPDATE (migración 016)
+ * estampa `last_modified`, así el pull incremental de los otros lo ve.
+ * Devuelve false si no tocó ninguna fila (todavía no está en el servidor o
+ * no es visible): el llamador sube la fila entera con el upsert de siempre.
+ */
+async function subirParche(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  localTable: string,
+  remoteTable: string,
+  record: SyncableRecord,
+  parche: Record<string, unknown>
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from(remoteTable)
+    .update(parche)
+    .eq("id", record.id)
+    .select("id");
+  if (error) throw errorClaveLogicaDuplicada(localTable, record, error) ?? error;
+  if ((data ?? []).length > 0) return true;
+  logger.info(
+    "sync:push",
+    `${localTable}#${String(record.id).slice(0, 8)}: el update no tocó filas; se sube completa`
+  );
+  return false;
+}
+
+/**
+ * Deja la fila "synced" (el hook de Dexie borra `campos_pendientes`) solo si
+ * no cambió durante el push; si cambió, queda pendiente con los campos
+ * acumulados y esos cambios suben en el próximo push (ya disparado por
+ * `updateAndSync`).
+ */
+async function marcarSubido(
+  dexieTable: EntityTable<SyncableRecord, "id">,
+  record: SyncableRecord
+): Promise<void> {
+  await db.transaction("rw", dexieTable, async () => {
+    const actual = await dexieTable.get(record.id as string);
+    if (!actual || actual.last_modified !== record.last_modified) return;
+    await dexieTable.update(record.id as string, {
+      sync_status: "synced" as SyncStatus,
+      last_modified: new Date().toISOString(),
+    });
+  });
 }
 
 /**
@@ -805,11 +882,12 @@ export async function updateAndSync(
   // marca (Dexie borra la propiedad con `undefined`) y sube con upsert normal.
   // Las precargas automáticas (valores del equipo) pasan `conservarSemilla`:
   // siguen siendo "crear si no existe" y no pisan lo medido en otro equipo.
-  const updated = await dexieTable.update(id, {
-    ...patch,
-    ...(opts.conservarSemilla ? {} : { [CAMPO_SEMILLA]: undefined }),
-    sync_status: "pending" as SyncStatus,
-    last_modified: new Date().toISOString(),
+  // #275 PR 5: se registran los campos editados (unión con los ya pendientes)
+  // para que el push mande solo esos y no pise lo que otro dispositivo cambió
+  // en los demás. Una fila creada localmente y aún no subida queda en "*".
+  const updated = await editarRegistrandoCampos(dexieTable, id, patch, {
+    excluir: [...LOCAL_ONLY_FIELDS, ...(EXTRA_LOCAL_FIELDS[localTable] ?? [])],
+    extra: opts.conservarSemilla ? {} : { [CAMPO_SEMILLA]: undefined },
   });
   if (!updated) return;
 
@@ -1129,6 +1207,16 @@ async function applyRemoteSyncRecord(
     return 1;
   }
 
+  // #275 PR 5: la edición local registra qué campos cambió → se fusiona por
+  // campo: la fila remota (cambios de otros dispositivos/del coordinador) más
+  // los campos pendientes locales, que siguen pendientes de subir. Una baja
+  // remota no se fusiona (sigue el camino de siempre).
+  const campos = camposParaParche(localRecord);
+  if (campos && !remoteRecord.deleted_at) {
+    await fusionarConPendientes(dexieTable, localTable, remoteRecord, localRecord, campos);
+    return 1;
+  }
+
   // Conflicto: hay cambios locales pendientes — mantener versión local Y
   // su sync_status tal cual está (normalmente "pending"), para que el
   // próximo ciclo de push la reintente. Marcarla como "conflict" la sacaba
@@ -1164,6 +1252,39 @@ async function applyRemoteSyncRecord(
     );
   }
   return 0;
+}
+
+/**
+ * Fila remota + valores locales de los campos pendientes. Conserva el estado,
+ * el registro de campos y `last_modified` locales (un push en vuelo compara
+ * esa marca para saber si la fila cambió mientras subía).
+ */
+async function fusionarConPendientes(
+  dexieTable: EntityTable<SyncableRecord, "id">,
+  localTable: string,
+  remoteRecord: SyncableRecord,
+  localRecord: SyncableRecord,
+  campos: string[]
+): Promise<void> {
+  const fusion: Record<string, unknown> = {
+    ...mergeLocalBinaries(remoteRecord, localRecord),
+  };
+  for (const campo of campos) {
+    if (campo in localRecord) fusion[campo] = localRecord[campo];
+    else delete fusion[campo];
+  }
+  await dexieTable.put({
+    ...(fusion as SyncableRecord),
+    sync_status: localRecord.sync_status,
+    last_modified: localRecord.last_modified,
+    [CAMPO_PENDIENTES]: campos,
+    [MARCA_CAMPOS_EXPLICITOS]: true,
+  });
+  logger.info(
+    "sync:pull",
+    `${localTable}#${String(remoteRecord.id).slice(0, 8)}: fila remota fusionada con ` +
+      `${campos.length} campo(s) local(es) pendiente(s)`
+  );
 }
 
 /**

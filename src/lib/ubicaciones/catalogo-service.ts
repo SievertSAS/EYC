@@ -1,6 +1,7 @@
 import { db, noBorrado } from "@/lib/db";
 import { randomUUID } from "@/lib/uuid";
 import { pushSingle } from "@/lib/supabase/sync-engine";
+import { editarRegistrandoCampos } from "@/lib/db/campos-pendientes";
 import type {
   AreaFlotante,
   CategoriaUbicacion,
@@ -74,12 +75,10 @@ export async function crearUbicacionFlotante(
   return { ok: true, nombre: limpio, creada: true };
 }
 
+// Registra los campos editados (#275 PR 5): el push sube solo esos y no
+// revierte el estado de la visita que haya cambiado el coordinador.
 async function actualizarVisita(visitaId: string, patch: Partial<VisitaEjecucion>) {
-  await db.visitas.update(visitaId, {
-    ...patch,
-    sync_status: "pending",
-    last_modified: new Date().toISOString(),
-  });
+  await editarRegistrandoCampos(db.visitas, visitaId, patch);
   pushSingle("visitas", visitaId);
 }
 

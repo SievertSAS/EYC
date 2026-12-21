@@ -210,4 +210,26 @@ describe("InfoModulo — completar cliente y sede vacíos desde la visita", () =
       )
     ).toBeInTheDocument();
   });
+  it("un cambio externo mientras el usuario escribe no le borra el texto", async () => {
+    // Carrera real: el usuario guarda, vuelve a escribir enseguida y la
+    // recarga del primer guardado (o un pull) llega en pleno tipeo. Antes,
+    // el campo se pisaba con el valor guardado y la corrección no se subía.
+    const g = await seedGraph();
+    await abrir(g.visita!.id!);
+
+    fireEvent.change(campo("Representante Legal"), { target: { value: "Ana Pérez Gómez" } });
+    await db.clientes.update(g.cliente.id!, {
+      nombre_representante_legal: "Ana Pérez",
+      nit: "900111222",
+    });
+    await waitFor(() => expect(campo("NIT")).toHaveValue("900111222"));
+    expect(campo("Representante Legal")).toHaveValue("Ana Pérez Gómez");
+
+    fireEvent.blur(campo("Representante Legal"));
+    await waitFor(async () =>
+      expect((await db.clientes.get(g.cliente.id!))?.nombre_representante_legal).toBe(
+        "Ana Pérez Gómez"
+      )
+    );
+  });
 });

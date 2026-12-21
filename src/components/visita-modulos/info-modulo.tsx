@@ -135,9 +135,16 @@ function EditableField({
 
   // Sincronizar `local` cuando el valor externo cambia (guardado remoto,
   // sync entre dispositivos): ajuste de estado en render, no en efecto.
+  // Si el usuario está escribiendo algo distinto (texto sin guardar), no se
+  // pisa: si no, una recarga que llega en pleno tipeo borraba la corrección.
+  // Sí se adopta cuando el valor externo es lo mismo que escribió (normaliza
+  // p. ej. "1,50" → "1,5").
   if (value !== prevValue) {
+    const escribiendo = local !== paraMostrar(prevValue);
     setPrevValue(value);
-    setLocal(paraMostrar(value));
+    if (!escribiendo || paraMostrar(value) === paraMostrar(local)) {
+      setLocal(paraMostrar(value));
+    }
   }
 
   // #68 / feedback: se guarda AL SALIR del campo (blur), no por debounce por

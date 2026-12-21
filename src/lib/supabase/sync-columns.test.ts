@@ -71,6 +71,7 @@ const SEEDED = [
   "peri_colimacion",
   "peri_procesamiento",
   "peri_valores_base",
+  "conv_informe_secciones",
 ] as const;
 
 describe("sync — parseo de columnas Supabase (sanity)", () => {
@@ -185,6 +186,25 @@ describe("#39 — toda columna pusheada existe en Supabase", () => {
       last_modified: "2026-01-01",
     });
 
+    // #267: sección del pre-informe con todas sus columnas, incluido el motivo
+    // de la prueba no ejecutada (migración 062).
+    await db.conv_informe_secciones.add({
+      id: "sec-guard",
+      visita_id: g.visita!.id!,
+      prueba_codigo: "2.11",
+      orden: 11,
+      incluida: true,
+      concepto: "No_favorable_no_ejecutada",
+      motivo_no_ejecutada: "otro",
+      motivo_no_ejecutada_detalle: "Detalle de prueba",
+      acciones_correctivas: "Acción",
+      observaciones: null,
+      metodologia_no_aplica: null,
+      creado_en: "2026-01-01",
+      sync_status: "pending",
+      last_modified: "2026-01-01",
+    });
+
     const asRow = (o: unknown) => o as Record<string, unknown> | undefined;
     const rows: Record<string, Record<string, unknown> | undefined> = {
       clientes: asRow(g.cliente),
@@ -205,6 +225,7 @@ describe("#39 — toda columna pusheada existe en Supabase", () => {
       peri_colimacion: asRow(await db.peri_colimacion.get("peri-col-guard")),
       peri_procesamiento: asRow(await db.peri_procesamiento.get("peri-proc-guard")),
       peri_valores_base: asRow(await db.peri_valores_base.get("peri-vb-guard")),
+      conv_informe_secciones: asRow(await db.conv_informe_secciones.get("sec-guard")),
     };
 
     const problemas: string[] = [];

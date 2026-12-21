@@ -33,6 +33,8 @@ import { cargarTablasPeri, evaluarConceptoPruebaPeri } from "@/lib/equipos/peria
 import type { PeriInformeSeccion } from "@/lib/equipos/periapical/db/types";
 import { useSembrarUnaVez } from "./sembrar";
 import { sembrarPorDefecto } from "@/lib/supabase/siembra";
+import { textosNoEjecutada } from "@/lib/equipos/no-ejecutada";
+import { MotivoNoEjecutadaCampo } from "../compartido/motivo-no-ejecutada";
 
 // ============================================================
 //  Editor de secciones del pre-informe de PERIAPICAL (PR5, sin cablear).
@@ -142,8 +144,10 @@ function SeccionPeri({
   const aplica = seccion.incluida;
   const noEjecutada = seccion.concepto === NO_EJECUTADA;
   const etiqueta = etiquetaConcepto(seccion, conceptoAuto);
-  const accionDefault =
-    conceptoAuto === "Conforme"
+  // #267: una no ejecutada trae la acción predeterminada de su motivo.
+  const accionDefault = noEjecutada
+    ? textosNoEjecutada(seccion).accion
+    : conceptoAuto === "Conforme"
       ? textos.accionesConforme
       : conceptoAuto === "No_conforme"
         ? textos.accionesNoConforme
@@ -179,7 +183,7 @@ function SeccionPeri({
           type="button"
           aria-label={`No se pudo ejecutar ${catalogo.codigo}`}
           aria-pressed={noEjecutada}
-          title="Marcar: no se pudo ejecutar por falla de un componente"
+          title="Marcar: la prueba aplica pero no se pudo ejecutar (luego elija el motivo)"
           onClick={() =>
             // `null`, no `undefined`: un `undefined` no sobrevive el JSON del push y el
             // valor viejo volvería en el siguiente pull.
@@ -207,10 +211,17 @@ function SeccionPeri({
       <div className="px-3 pb-3 ml-8 space-y-3 border-t border-slate-100 pt-3">
         {aplica ? (
           <>
+            {noEjecutada && (
+              <MotivoNoEjecutadaCampo
+                codigo={catalogo.codigo}
+                seccion={seccion}
+                onGuardar={(cambio) => onUpdate(cambio)}
+              />
+            )}
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-400">Acciones correctivas</label>
               <CampoTexto
-                key={`${seccion.id}-${conceptoAuto ?? ""}`}
+                key={`${seccion.id}-${conceptoAuto ?? ""}-${noEjecutada ? (seccion.motivo_no_ejecutada ?? "") : ""}`}
                 etiqueta={`Acciones correctivas ${catalogo.codigo}`}
                 valorInicial={seccion.acciones_correctivas ?? accionDefault ?? ""}
                 alto="h-20"

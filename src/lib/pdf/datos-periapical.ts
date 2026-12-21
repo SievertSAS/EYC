@@ -19,6 +19,7 @@ import type {
   VisitaEjecucion,
 } from "@/lib/db/types";
 import type { SeccionInfoCatalogo } from "@/lib/equipos/catalogo-types";
+import type { ContactosVisita } from "@/lib/contactos/contactos-visita";
 import type { DatosEvalPeri } from "@/lib/equipos/periapical/evaluacion";
 import type { PeriInformeSeccion } from "@/lib/equipos/periapical/db/types";
 
@@ -51,8 +52,11 @@ export interface DatosPeriapical {
   cliente?: Cliente;
   sede?: Sede;
   ubicacion?: UbicacionRx;
+  /** Contactos vivos del cliente (el "contacto para programar" sale de aquí). */
   contactos: Contacto[];
-  /** Contacto del cliente con cargo `responsable_visita`. */
+  /** #263: contacto de cada cargo de Información General enlazado a la visita. */
+  contactosVisita: ContactosVisita;
+  /** Responsable de la visita (= `contactosVisita.responsable_visita`). */
   responsableVisita?: Contacto;
   /** Tablas compartidas (`conv_*`) y `peri_*` ya filtradas (sin soft-deleted). */
   tablas: DatosEvalPeri;

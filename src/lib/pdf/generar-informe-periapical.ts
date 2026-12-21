@@ -342,10 +342,7 @@ function dibujarPortada(l: Lienzo, c: Ctx, logoBase64: string) {
 
 function dibujarInformacionPractica(l: Lienzo, c: Ctx) {
   const { datos } = c;
-  const contacto = (cargo: string) => datos.contactos.find((x) => x.cargo === cargo);
-  const medico = contacto("medico_responsable");
-  const tecnologo = contacto("tecnologo");
-  const opr = contacto("opr");
+  const { medico_responsable: medico, tecnologo, opr } = datos.contactosVisita;
   const programar = datos.contactos.find((x) => x.para_programar);
   const naturaleza = datos.cliente?.naturaleza;
 

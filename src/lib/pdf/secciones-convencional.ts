@@ -1591,15 +1591,7 @@ function render23(ctx: InformeCtx, conv: DatosConvencional): number {
     ],
     body: [
       ...rows,
-      [
-        "Total",
-        "",
-        "",
-        "",
-        formatDecimal(totalVar, 1) + " %",
-        "< 4 %",
-        conceptoTotal,
-      ],
+      ["Total", "", "", "", formatDecimal(totalVar, 1) + " %", "< 4 %", conceptoTotal],
     ],
     columnStyles: { 0: { cellWidth: 36 }, 1: { cellWidth: 28 }, 2: { cellWidth: 28 } },
     didParseCell: colorearConcepto(6),

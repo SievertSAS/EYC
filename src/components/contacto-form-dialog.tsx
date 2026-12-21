@@ -38,6 +38,8 @@ interface ContactoFormDialogProps {
   onSaved?: (id: string) => void;
   /** Valor inicial del checkbox "para programar" al crear */
   defaultParaProgramar?: boolean;
+  /** Cargo inicial al crear (#263: "Crear nuevo" desde un cargo de Información General) */
+  defaultCargo?: Contacto["cargo"];
 }
 
 // Debe cubrir todos los valores de `Contacto["cargo"]` — incluido
@@ -65,11 +67,12 @@ export function ContactoFormDialog({
   contacto,
   onSaved,
   defaultParaProgramar = false,
+  defaultCargo,
 }: ContactoFormDialogProps) {
   const isEdit = !!contacto;
 
   const [nombre, setNombre] = useState(contacto?.nombre ?? "");
-  const [cargo, setCargo] = useState(contacto?.cargo ?? "");
+  const [cargo, setCargo] = useState(contacto?.cargo ?? defaultCargo ?? "");
   const [cedula, setCedula] = useState(contacto?.cedula ?? "");
   const [telefono, setTelefono] = useState(contacto?.telefono ?? "");
   const [email, setEmail] = useState(contacto?.email ?? "");
@@ -80,7 +83,7 @@ export function ContactoFormDialog({
 
   function resetForm() {
     setNombre(contacto?.nombre ?? "");
-    setCargo(contacto?.cargo ?? "");
+    setCargo(contacto?.cargo ?? defaultCargo ?? "");
     setCedula(contacto?.cedula ?? "");
     setTelefono(contacto?.telefono ?? "");
     setEmail(contacto?.email ?? "");

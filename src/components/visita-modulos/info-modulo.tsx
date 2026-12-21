@@ -4,10 +4,22 @@ import { useState } from "react";
 import { randomUUID } from "@/lib/uuid";
 import { parseDecimal, decimalInputValue } from "@/lib/decimal";
 import { useLiveQuery } from "dexie-react-hooks";
-import { db, noBorrado } from "@/lib/db";
+import { db } from "@/lib/db";
+import {
+  CAMPO_CONTACTO_VISITA,
+  cargarContactosVisita,
+  type CargoVisita,
+} from "@/lib/contactos/contactos-visita";
+import { CARGO_LABELS, ContactoFormDialog } from "@/components/contacto-form-dialog";
 import { editarRegistrandoCampos } from "@/lib/db/campos-pendientes";
 import { SISTEMAS_ADQUISICION, esPortatil } from "@/lib/db/types";
-import type { EquipoIdentificacion, ParametroConsola, Sede, TipoInstalacion } from "@/lib/db/types";
+import type {
+  Contacto,
+  EquipoIdentificacion,
+  ParametroConsola,
+  Sede,
+  TipoInstalacion,
+} from "@/lib/db/types";
 import { TipoInstalacionToggle } from "@/components/tipo-instalacion-toggle";
 import { ParametrosConsolaChecklist } from "@/components/parametros-consola-checklist";
 import {
@@ -97,7 +109,8 @@ function EditableField({
   label: string;
   value: string;
   icon?: React.ComponentType<{ className?: string }>;
-  onSave: (v: string) => void;
+  /** Sin `onSave` el campo es de solo lectura (#263: cliente, sede, datos del contacto). */
+  onSave?: (v: string) => void;
   type?: "text" | "number" | "date";
   /**
    * Columna NOT NULL: si se deja en blanco NO se guarda y el campo revierte al
@@ -132,6 +145,7 @@ function EditableField({
   // parseaba a `1` y te borraba la coma en pleno tipeo. Ahora se comporta como
   // los campos de los grupos A–E (`SetupField`).
   function handleBlur() {
+    if (!onSave) return;
     if (required && !local.trim()) {
       setLocal(paraMostrar(value)); // obligatorio: no se puede dejar vacío
       return;
@@ -153,7 +167,7 @@ function EditableField({
       <Input
         type={esNumero ? "text" : type}
         inputMode={esNumero ? "decimal" : undefined}
-        disabled={disabled}
+        disabled={disabled || !onSave}
         className="rounded-lg border-slate-200 focus:border-primary font-medium h-9 text-sm disabled:opacity-50 disabled:bg-slate-50"
         value={local}
         onChange={(e) => {
@@ -178,11 +192,13 @@ function SelectField({
   value: string;
   icon?: React.ComponentType<{ className?: string }>;
   options: { label: string; value: string }[];
-  onSave: (v: string) => void;
+  /** Sin `onSave` el campo es de solo lectura. */
+  onSave?: (v: string) => void;
 }) {
   const [saved, setSaved] = useState(false);
 
   function handleChange(v: string) {
+    if (!onSave) return;
     onSave(v);
     setSaved(true);
     setTimeout(() => setSaved(false), 1500);
@@ -196,8 +212,9 @@ function SelectField({
         {saved && <Check className="w-3 h-3 text-emerald-500" />}
       </p>
       <select
-        className="w-full rounded-lg border border-slate-200 focus:border-primary font-medium h-9 text-sm px-3 bg-white text-slate-800"
+        className="w-full rounded-lg border border-slate-200 focus:border-primary font-medium h-9 text-sm px-3 bg-white text-slate-800 disabled:opacity-50 disabled:bg-slate-50"
         value={value}
+        disabled={!onSave}
         onChange={(e) => handleChange(e.target.value)}
       >
         <option value="">—</option>
@@ -214,12 +231,13 @@ function SelectField({
 // Ciudad / Departamento en Condiciones Ambientales: precarga lo que la sede
 // ya tenga definido (id del catálogo DIVIPOLA, o texto plano de sedes viejas)
 // y deja elegir de la lista. Escribe id + nombre denormalizado sobre la sede.
+// #263: sin `onSave` es de solo lectura (desde la visita la sede no se edita).
 function GeoAmbientalFields({
   sede,
   onSave,
 }: {
   sede: Sede | undefined;
-  onSave: (patch: Partial<Sede>) => void;
+  onSave?: (patch: Partial<Sede>) => void;
 }) {
   const [deptoOverride, setDeptoOverride] = useState<string | null>(null);
   const [muniOverride, setMuniOverride] = useState<string | null>(null);
@@ -262,13 +280,13 @@ function GeoAmbientalFields({
           label="Departamento"
           value={sede?.departamento ?? ""}
           icon={MapPin}
-          onSave={(v) => onSave({ departamento: v || undefined })}
+          onSave={onSave && ((v) => onSave({ departamento: v || undefined }))}
         />
         <EditableField
           label="Ciudad"
           value={sede?.ciudad ?? ""}
           icon={MapPin}
-          onSave={(v) => onSave({ ciudad: v || undefined })}
+          onSave={onSave && ((v) => onSave({ ciudad: v || undefined }))}
         />
       </>
     );
@@ -285,10 +303,11 @@ function GeoAmbientalFields({
           items={departamentos}
           itemToStringLabel={(d) => d.nombre}
           value={departamentos.find((d) => String(d.id) === deptoId) ?? null}
+          disabled={!onSave}
           onValueChange={(d) => {
             setDeptoOverride(d ? String(d.id) : "");
             setMuniOverride("");
-            onSave({
+            onSave?.({
               departamento_id: d?.id,
               departamento: d?.nombre,
               municipio_id: undefined,
@@ -323,9 +342,9 @@ function GeoAmbientalFields({
           value={municipios.find((m) => String(m.id) === muniId) ?? null}
           onValueChange={(m) => {
             setMuniOverride(m ? String(m.id) : "");
-            onSave({ municipio_id: m?.id, ciudad: m?.nombre });
+            onSave?.({ municipio_id: m?.id, ciudad: m?.nombre });
           }}
-          disabled={!deptoId}
+          disabled={!onSave || !deptoId}
         >
           <ComboboxTrigger className="w-full rounded-lg border border-slate-200 focus:border-primary font-medium h-9 text-sm px-3 bg-white text-slate-800 data-[placeholder]:text-slate-400">
             <ComboboxValue placeholder={deptoId ? "Seleccionar..." : "Elegí departamento"} />
@@ -536,12 +555,96 @@ function SectionCard({
   );
 }
 
+// ─── Contacto de un cargo (#263) ───
+//  Se elige de los contactos del cliente (o se crea uno nuevo) y queda
+//  enlazado SOLO a esta visita. Los datos del contacto se muestran de solo
+//  lectura: editarlos desde acá cambiaría todas las visitas del cliente.
+//  Lista: primero los contactos con ese cargo, después el resto del cliente
+//  (la persona puede estar registrada con otro cargo).
+
+const OPCION_NUEVO = "__nuevo__";
+
+function ContactoCargo({
+  titulo,
+  cargo,
+  icon: Icon,
+  contactos,
+  seleccionado,
+  detalles = [],
+  puedeCrear,
+  onElegir,
+  onCrear,
+}: {
+  titulo: string;
+  cargo: CargoVisita;
+  icon: React.ComponentType<{ className?: string }>;
+  contactos: Contacto[];
+  seleccionado: Contacto | undefined;
+  detalles?: {
+    label: string;
+    campo: "email" | "telefono" | "cedula";
+    icon: React.ComponentType<{ className?: string }>;
+  }[];
+  puedeCrear: boolean;
+  onElegir: (contactoId: string | null) => void;
+  onCrear: () => void;
+}) {
+  const porNombre = (a: Contacto, b: Contacto) => a.nombre.localeCompare(b.nombre, "es");
+  const delCargo = contactos.filter((c) => c.cargo === cargo).sort(porNombre);
+  const otros = contactos.filter((c) => c.cargo !== cargo).sort(porNombre);
+  const enLista = seleccionado && contactos.some((c) => c.id === seleccionado.id);
+  const opciones = [...(seleccionado && !enLista ? [seleccionado] : []), ...delCargo, ...otros];
+
+  return (
+    <div className="bg-slate-50 rounded-lg p-3">
+      <p className="text-xs font-medium text-primary mb-2">{titulo}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="space-y-1">
+          <p className="text-xs font-medium text-slate-400 flex items-center gap-1.5">
+            <Icon className="w-3 h-3" />
+            Nombre
+          </p>
+          <select
+            aria-label={titulo}
+            className="w-full rounded-lg border border-slate-200 focus:border-primary font-medium h-9 text-sm px-3 bg-white text-slate-800"
+            value={seleccionado?.id ?? ""}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === OPCION_NUEVO) onCrear();
+              else onElegir(v || null);
+            }}
+          >
+            <option value="">— Sin contacto —</option>
+            {opciones.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nombre}
+                {c.cargo !== cargo && c.cargo ? ` (${CARGO_LABELS[c.cargo] ?? c.cargo})` : ""}
+              </option>
+            ))}
+            {puedeCrear && <option value={OPCION_NUEVO}>+ Crear nuevo contacto…</option>}
+          </select>
+        </div>
+        {detalles.map((d) => (
+          <EditableField
+            key={d.campo}
+            label={d.label}
+            value={toStr(seleccionado?.[d.campo])}
+            icon={d.icon}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ─── Main Page ───
 
 export function InfoModulo({ visitaId: id }: { visitaId: string }) {
   const visitaId = id;
   const { isReady } = useDb();
   const { role } = useRole();
+  // #263: cargo para el que se está creando un contacto nuevo (diálogo abierto).
+  const [crearCargo, setCrearCargo] = useState<CargoVisita | null>(null);
 
   const data = useLiveQuery(async () => {
     if (!isReady || !visitaId) return null;
@@ -575,9 +678,12 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
           )
       : [];
 
-    const contactos = cliente?.id
-      ? (await db.contactos.where("cliente_id").equals(cliente.id).toArray()).filter(noBorrado)
-      : [];
+    // #263: contactos vivos del cliente (para elegir) y el de cada cargo
+    // enlazado a la visita (respaldo a la regla de antes si no hay enlace local).
+    const { contactosCliente: contactos, porCargo } = await cargarContactosVisita(
+      visita,
+      cliente?.id
+    );
 
     return {
       visita,
@@ -590,13 +696,14 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
       nroTubos: tubos.length,
       identificaciones,
       contactos,
+      porCargo,
     };
   }, [isReady, visitaId]);
 
   // ─── Save helpers (plain functions, no hooks) ───
 
-  function getContacto(cargo: string) {
-    return data?.contactos?.find((c) => c.cargo === cargo);
+  function getContacto(cargo: CargoVisita) {
+    return data?.porCargo[cargo];
   }
 
   const now = () => new Date().toISOString();
@@ -604,49 +711,12 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
   // Columnas NOT NULL editables desde Info: dejarlas en blanco (→ `undefined`)
   // rompe el push con `23502 not_null_violation` y la fila queda atascada.
   // Guard de última línea además del `required` de <EditableField>.
+  // #263: cliente y sede ya no se editan desde la visita.
   function requeridoVacio(tabla: string, field: string, value: string): boolean {
     const req: Record<string, string[]> = {
-      clientes: ["nombre_cliente", "nit"],
-      sedes: ["nombre_sede"],
       ubicaciones_rx: ["nombre_servicio"],
     };
     return (req[tabla]?.includes(field) ?? false) && !value.trim();
-  }
-
-  async function saveCliente(field: string, value: string) {
-    const id = data?.cliente?.id;
-    if (!id || requeridoVacio("clientes", field, value)) return;
-    await db.clientes.update(id, {
-      [field]: value || undefined,
-      sync_status: "pending",
-      last_modified: now(),
-    });
-    pushSingle("clientes", id);
-  }
-
-  async function saveSede(field: string, value: string) {
-    const id = data?.sede?.id;
-    if (!id || requeridoVacio("sedes", field, value)) return;
-    await db.sedes.update(id, {
-      [field]: value || undefined,
-      sync_status: "pending",
-      last_modified: now(),
-    });
-    pushSingle("sedes", id);
-  }
-
-  // Actualiza varios campos geográficos de la sede a la vez (depto/municipio del
-  // catálogo + su nombre denormalizado). `Table.update` con `undefined` borra la
-  // clave — acá es lo que queremos al limpiar el municipio.
-  async function saveSedeGeo(patch: Partial<Sede>) {
-    const id = data?.sede?.id;
-    if (!id) return;
-    await db.sedes.update(id, {
-      ...patch,
-      sync_status: "pending",
-      last_modified: now(),
-    });
-    pushSingle("sedes", id);
   }
 
   async function saveUbicacion(field: string, value: string, numeric = false) {
@@ -847,34 +917,24 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
     pushSingle("visitas", visitaId);
   }
 
-  async function saveContacto(
-    cargo: "medico_responsable" | "tecnologo" | "opr" | "responsable_visita",
-    field: string,
-    value: string
-  ) {
-    const clienteId = data?.cliente?.id;
-    if (!clienteId) return;
-    const existing = getContacto(cargo);
-    if (existing?.id) {
-      await db.contactos.update(existing.id, {
-        [field]: value || undefined,
-        sync_status: "pending",
-        last_modified: now(),
-      });
-      pushSingle("contactos", existing.id);
-    } else {
-      const newId = (await db.contactos.add({
-        id: randomUUID(),
-        cliente_id: clienteId,
-        nombre: field === "nombre" ? value : "",
-        cargo,
-        ...(field !== "nombre" ? { [field]: value || undefined } : {}),
-        para_programar: false,
-        sync_status: "pending",
-        last_modified: now(),
-      })) as string;
-      pushSingle("contactos", newId);
-    }
+  /** #263: enlaza (o vacía, con `null`) el contacto del cargo SOLO en esta visita. */
+  async function elegirContacto(cargo: CargoVisita, contactoId: string | null) {
+    if (!visitaId) return;
+    await editarRegistrandoCampos(db.visitas, visitaId, {
+      [CAMPO_CONTACTO_VISITA[cargo]]: contactoId,
+    });
+    pushSingle("visitas", visitaId);
+  }
+
+  /** Contacto recién creado desde "Crear nuevo": se enlaza a esta visita. */
+  async function contactoCreado(cargo: CargoVisita, contactoId: string) {
+    if (!visitaId) return;
+    await editarRegistrandoCampos(db.visitas, visitaId, {
+      [CAMPO_CONTACTO_VISITA[cargo]]: contactoId,
+    });
+    // FK visitas → contactos: el contacto sube antes que la visita.
+    await pushSingle("contactos", contactoId);
+    pushSingle("visitas", visitaId);
   }
 
   // ─── Loading / Error states ───
@@ -1085,45 +1145,18 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
             value={toStr(cliente?.nombre_cliente)}
             icon={Building2}
             required
-            onSave={(v) => saveCliente("nombre_cliente", v)}
           />
           <div className="flex gap-2">
             <div className="flex-1">
-              <EditableField
-                label="NIT"
-                value={toStr(cliente?.nit)}
-                icon={Hash}
-                required
-                onSave={(v) => saveCliente("nit", v)}
-              />
+              <EditableField label="NIT" value={toStr(cliente?.nit)} icon={Hash} required />
             </div>
             <div className="w-20">
-              <EditableField
-                label="Verif."
-                value={toStr(cliente?.digito_verificacion)}
-                onSave={(v) => saveCliente("digito_verificacion", v)}
-              />
+              <EditableField label="Verif." value={toStr(cliente?.digito_verificacion)} />
             </div>
           </div>
-          <EditableField
-            label="Sede"
-            value={toStr(sede?.nombre_sede)}
-            icon={MapPin}
-            required
-            onSave={(v) => saveSede("nombre_sede", v)}
-          />
-          <EditableField
-            label="Dirección"
-            value={toStr(sede?.direccion_sede)}
-            icon={MapPin}
-            onSave={(v) => saveSede("direccion_sede", v)}
-          />
-          <EditableField
-            label="Teléfono"
-            value={toStr(cliente?.telefono)}
-            icon={Phone}
-            onSave={(v) => saveCliente("telefono", v)}
-          />
+          <EditableField label="Sede" value={toStr(sede?.nombre_sede)} icon={MapPin} required />
+          <EditableField label="Dirección" value={toStr(sede?.direccion_sede)} icon={MapPin} />
+          <EditableField label="Teléfono" value={toStr(cliente?.telefono)} icon={Phone} />
           <SelectField
             label="Naturaleza de la Institución"
             value={toStr(cliente?.naturaleza)}
@@ -1132,13 +1165,11 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
               { label: "Público", value: "publico" },
               { label: "Mixto", value: "mixto" },
             ]}
-            onSave={(v) => saveCliente("naturaleza", v)}
           />
           <EditableField
             label="Representante Legal"
             value={toStr(cliente?.nombre_representante_legal)}
             icon={User}
-            onSave={(v) => saveCliente("nombre_representante_legal", v)}
           />
           <EditableField
             label="Nombre del Servicio"
@@ -1150,87 +1181,75 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
             label="Correo Electrónico Institución"
             value={toStr(cliente?.email)}
             icon={Mail}
-            onSave={(v) => saveCliente("email", v)}
           />
         </div>
 
-        {/* Contactos */}
+        <p className="text-xs text-slate-400">
+          Cliente y sede: solo lectura. Se corrige desde la ficha del cliente.
+        </p>
+
+        {/* Contactos (#263): se eligen o se crean; quedan enlazados solo a esta visita */}
         <div className="pt-3 border-t border-slate-100 space-y-4">
           <p className="text-xs font-medium text-slate-400">Contactos</p>
 
-          {/* Médico Responsable */}
-          <div className="bg-slate-50 rounded-lg p-3">
-            <p className="text-xs font-medium text-primary mb-2">Médico Responsable</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <EditableField
-                label="Nombre"
-                value={toStr(medico?.nombre)}
-                icon={User}
-                onSave={(v) => saveContacto("medico_responsable", "nombre", v)}
-              />
-            </div>
-          </div>
-
-          {/* Tecnólogo Responsable */}
-          <div className="bg-slate-50 rounded-lg p-3">
-            <p className="text-xs font-medium text-primary mb-2">
-              Tecnólogo Responsable del Servicio
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <EditableField
-                label="Nombre"
-                value={toStr(tecnologo?.nombre)}
-                icon={User}
-                onSave={(v) => saveContacto("tecnologo", "nombre", v)}
-              />
-              <EditableField
-                label="Correo Electrónico"
-                value={toStr(tecnologo?.email)}
-                icon={Mail}
-                onSave={(v) => saveContacto("tecnologo", "email", v)}
-              />
-              <EditableField
-                label="Teléfono / Celular"
-                value={toStr(tecnologo?.telefono)}
-                icon={Phone}
-                onSave={(v) => saveContacto("tecnologo", "telefono", v)}
-              />
-            </div>
-          </div>
-
-          {/* OPR */}
-          <div className="bg-slate-50 rounded-lg p-3">
-            <p className="text-xs font-medium text-primary mb-2">
-              Oficial de Protección Radiológica (OPR)
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <EditableField
-                label="Nombre"
-                value={toStr(opr?.nombre)}
-                icon={Shield}
-                onSave={(v) => saveContacto("opr", "nombre", v)}
-              />
-            </div>
-          </div>
-
-          {/* Responsable de la Visita */}
-          <div className="bg-slate-50 rounded-lg p-3">
-            <p className="text-xs font-medium text-primary mb-2">Responsable de la Visita</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <EditableField
-                label="Nombre"
-                value={toStr(respVisita?.nombre)}
-                icon={User}
-                onSave={(v) => saveContacto("responsable_visita", "nombre", v)}
-              />
-              <EditableField
-                label="Cédula"
-                value={toStr(respVisita?.cedula)}
-                icon={Hash}
-                onSave={(v) => saveContacto("responsable_visita", "cedula", v)}
-              />
-            </div>
-          </div>
+          <ContactoCargo
+            titulo="Médico Responsable"
+            cargo="medico_responsable"
+            icon={User}
+            contactos={contactos}
+            seleccionado={medico}
+            puedeCrear={!!cliente?.id}
+            onElegir={(id) => elegirContacto("medico_responsable", id)}
+            onCrear={() => setCrearCargo("medico_responsable")}
+          />
+          <ContactoCargo
+            titulo="Tecnólogo Responsable del Servicio"
+            cargo="tecnologo"
+            icon={User}
+            contactos={contactos}
+            seleccionado={tecnologo}
+            detalles={[
+              { label: "Correo Electrónico", campo: "email", icon: Mail },
+              { label: "Teléfono / Celular", campo: "telefono", icon: Phone },
+            ]}
+            puedeCrear={!!cliente?.id}
+            onElegir={(id) => elegirContacto("tecnologo", id)}
+            onCrear={() => setCrearCargo("tecnologo")}
+          />
+          <ContactoCargo
+            titulo="Oficial de Protección Radiológica (OPR)"
+            cargo="opr"
+            icon={Shield}
+            contactos={contactos}
+            seleccionado={opr}
+            puedeCrear={!!cliente?.id}
+            onElegir={(id) => elegirContacto("opr", id)}
+            onCrear={() => setCrearCargo("opr")}
+          />
+          <ContactoCargo
+            titulo="Responsable de la Visita"
+            cargo="responsable_visita"
+            icon={User}
+            contactos={contactos}
+            seleccionado={respVisita}
+            detalles={[{ label: "Cédula", campo: "cedula", icon: Hash }]}
+            puedeCrear={!!cliente?.id}
+            onElegir={(id) => elegirContacto("responsable_visita", id)}
+            onCrear={() => setCrearCargo("responsable_visita")}
+          />
+          {cliente?.id && (
+            <ContactoFormDialog
+              open={crearCargo !== null}
+              onOpenChange={(abierto) => {
+                if (!abierto) setCrearCargo(null);
+              }}
+              clienteId={cliente.id}
+              defaultCargo={crearCargo ?? undefined}
+              onSaved={(id) => {
+                if (crearCargo) void contactoCreado(crearCargo, id);
+              }}
+            />
+          )}
         </div>
       </SectionCard>
 
@@ -1592,7 +1611,7 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
             type="number"
             onSave={(v) => saveVisita("presion_hpa", v, true)}
           />
-          <GeoAmbientalFields sede={sede} onSave={saveSedeGeo} />
+          <GeoAmbientalFields sede={sede} />
           <div className="sm:col-span-2 lg:col-span-3">
             <EditableField
               label="Observaciones"

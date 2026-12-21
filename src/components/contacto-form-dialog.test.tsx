@@ -159,4 +159,28 @@ describe("ContactoFormDialog", () => {
     expect(await screen.findByText("Responsable de la Visita")).toBeInTheDocument();
     expect(screen.queryByText("Seleccionar cargo...")).not.toBeInTheDocument();
   });
+
+  it("#263: al crear, `defaultCargo` precarga el cargo y el contacto nace con él", async () => {
+    const onSaved = vi.fn();
+    render(
+      <ContactoFormDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        clienteId="cliente-1"
+        defaultCargo="opr"
+        onSaved={onSaved}
+      />
+    );
+
+    expect(await screen.findByText("OPR")).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText("Nombre completo"), {
+      target: { value: "Nueva OPR" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^agregar$/i }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    const [creado] = await db.contactos.toArray();
+    expect(creado).toMatchObject({ cliente_id: "cliente-1", nombre: "Nueva OPR", cargo: "opr" });
+    expect(onSaved).toHaveBeenCalledWith(creado.id);
+  });
 });

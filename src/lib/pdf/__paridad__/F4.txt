@@ -1316,8 +1316,7 @@ T* (\(%\)) Tj
 (0,1 %) Tj
 (< 2 %) Tj
 (Conforme) Tj
-(Total \(suma de) Tj
-T* (desviaciones opuestas\)) Tj
+(Total) Tj
 () Tj
 () Tj
 () Tj
@@ -1333,6 +1332,7 @@ T* (desviaciones opuestas\)) Tj
 (Perpendicularidad del rayo central menor a 3°) Tj
 (Concepto) Tj
 (Conforme) Tj
+(2.3.5. Análisis) Tj
 (PRE-INFORME) Tj
 (FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
 (Página 9 de 29) Tj
@@ -1342,7 +1342,6 @@ T* (desviaciones opuestas\)) Tj
 (Sievert) Tj
 (Control de Calidad  Siemens Multix) Tj
 (CLINICA-PARIDAD) Tj
-(2.3.5. Análisis) Tj
 (Los) Tj
 (resultados) Tj
 (obtenidos) Tj

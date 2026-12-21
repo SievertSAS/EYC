@@ -64,53 +64,128 @@
 -- ============================================================
 
 DO $$
-DECLARE
-  par text[];
-  columna text;
-  cargo text;
 BEGIN
-  FOREACH par SLICE 1 IN ARRAY ARRAY[
-    ARRAY['contacto_medico_responsable_id', 'medico_responsable'],
-    ARRAY['contacto_tecnologo_id', 'tecnologo'],
-    ARRAY['contacto_opr_id', 'opr'],
-    ARRAY['contacto_responsable_visita_id', 'responsable_visita']
-  ] LOOP
-    columna := par[1];
-    cargo := par[2];
+  -- medico_responsable
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = 'visitas'
+       AND column_name = 'contacto_medico_responsable_id'
+  ) THEN
+    ALTER TABLE public.visitas
+      ADD COLUMN contacto_medico_responsable_id uuid REFERENCES public.contactos(id) ON DELETE SET NULL;
 
-    CONTINUE WHEN EXISTS (
-      SELECT 1 FROM information_schema.columns
-       WHERE table_schema = 'public' AND table_name = 'visitas' AND column_name = columna
-    );
+    UPDATE public.visitas v
+       SET contacto_medico_responsable_id = (
+             SELECT c.id
+               FROM public.solicitudes s
+               JOIN public.contactos c ON c.cliente_id = s.cliente_id
+              WHERE s.id = v.solicitud_id
+                AND c.cargo = 'medico_responsable'
+                AND c.deleted_at IS NULL
+              ORDER BY c.id
+              LIMIT 1)
+     WHERE v.contacto_medico_responsable_id IS NULL
+       AND EXISTS (
+             SELECT 1
+               FROM public.solicitudes s
+               JOIN public.contactos c ON c.cliente_id = s.cliente_id
+              WHERE s.id = v.solicitud_id
+                AND c.cargo = 'medico_responsable'
+                AND c.deleted_at IS NULL);
 
-    EXECUTE format(
-      'ALTER TABLE public.visitas ADD COLUMN %I uuid REFERENCES public.contactos(id) ON DELETE SET NULL',
-      columna
-    );
+    RAISE NOTICE '061: contacto_medico_responsable_id agregada y rellenada';
+  END IF;
 
-    EXECUTE format(
-      $sql$
-      UPDATE public.visitas v
-         SET %1$I = elegido.id
-        FROM (
-          SELECT v2.id AS visita_id,
-                 (SELECT c.id
-                    FROM public.contactos c
-                   WHERE c.cliente_id = s.cliente_id
-                     AND c.cargo = %2$L
-                     AND c.deleted_at IS NULL
-                   ORDER BY c.id
-                   LIMIT 1) AS id
-            FROM public.visitas v2
-            JOIN public.solicitudes s ON s.id = v2.solicitud_id
-        ) elegido
-       WHERE elegido.visita_id = v.id
-         AND elegido.id IS NOT NULL
-         AND v.%1$I IS NULL
-      $sql$,
-      columna, cargo
-    );
+  -- tecnologo
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = 'visitas'
+       AND column_name = 'contacto_tecnologo_id'
+  ) THEN
+    ALTER TABLE public.visitas
+      ADD COLUMN contacto_tecnologo_id uuid REFERENCES public.contactos(id) ON DELETE SET NULL;
 
-    RAISE NOTICE '061: % agregada y rellenada', columna;
-  END LOOP;
+    UPDATE public.visitas v
+       SET contacto_tecnologo_id = (
+             SELECT c.id
+               FROM public.solicitudes s
+               JOIN public.contactos c ON c.cliente_id = s.cliente_id
+              WHERE s.id = v.solicitud_id
+                AND c.cargo = 'tecnologo'
+                AND c.deleted_at IS NULL
+              ORDER BY c.id
+              LIMIT 1)
+     WHERE v.contacto_tecnologo_id IS NULL
+       AND EXISTS (
+             SELECT 1
+               FROM public.solicitudes s
+               JOIN public.contactos c ON c.cliente_id = s.cliente_id
+              WHERE s.id = v.solicitud_id
+                AND c.cargo = 'tecnologo'
+                AND c.deleted_at IS NULL);
+
+    RAISE NOTICE '061: contacto_tecnologo_id agregada y rellenada';
+  END IF;
+
+  -- opr
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = 'visitas'
+       AND column_name = 'contacto_opr_id'
+  ) THEN
+    ALTER TABLE public.visitas
+      ADD COLUMN contacto_opr_id uuid REFERENCES public.contactos(id) ON DELETE SET NULL;
+
+    UPDATE public.visitas v
+       SET contacto_opr_id = (
+             SELECT c.id
+               FROM public.solicitudes s
+               JOIN public.contactos c ON c.cliente_id = s.cliente_id
+              WHERE s.id = v.solicitud_id
+                AND c.cargo = 'opr'
+                AND c.deleted_at IS NULL
+              ORDER BY c.id
+              LIMIT 1)
+     WHERE v.contacto_opr_id IS NULL
+       AND EXISTS (
+             SELECT 1
+               FROM public.solicitudes s
+               JOIN public.contactos c ON c.cliente_id = s.cliente_id
+              WHERE s.id = v.solicitud_id
+                AND c.cargo = 'opr'
+                AND c.deleted_at IS NULL);
+
+    RAISE NOTICE '061: contacto_opr_id agregada y rellenada';
+  END IF;
+
+  -- responsable_visita
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = 'visitas'
+       AND column_name = 'contacto_responsable_visita_id'
+  ) THEN
+    ALTER TABLE public.visitas
+      ADD COLUMN contacto_responsable_visita_id uuid REFERENCES public.contactos(id) ON DELETE SET NULL;
+
+    UPDATE public.visitas v
+       SET contacto_responsable_visita_id = (
+             SELECT c.id
+               FROM public.solicitudes s
+               JOIN public.contactos c ON c.cliente_id = s.cliente_id
+              WHERE s.id = v.solicitud_id
+                AND c.cargo = 'responsable_visita'
+                AND c.deleted_at IS NULL
+              ORDER BY c.id
+              LIMIT 1)
+     WHERE v.contacto_responsable_visita_id IS NULL
+       AND EXISTS (
+             SELECT 1
+               FROM public.solicitudes s
+               JOIN public.contactos c ON c.cliente_id = s.cliente_id
+              WHERE s.id = v.solicitud_id
+                AND c.cargo = 'responsable_visita'
+                AND c.deleted_at IS NULL);
+
+    RAISE NOTICE '061: contacto_responsable_visita_id agregada y rellenada';
+  END IF;
 END $$;

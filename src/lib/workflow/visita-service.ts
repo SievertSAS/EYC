@@ -3,6 +3,7 @@ import { randomUUID } from "@/lib/uuid";
 import { logger } from "@/lib/logger";
 import type { VisitaEjecucion, PruebaResultado, GrupoResultado, Solicitud } from "@/lib/db/types";
 import { hasPackage, getPackage, assertCanCreateVisitFor, NoPackageError } from "@/lib/equipos";
+import { enlacesContactosIniciales } from "@/lib/contactos/contactos-visita";
 
 // ============================================================
 //  Servicio de creación de visitas
@@ -47,6 +48,13 @@ export async function crearVisitaDesdeSolicitud(
 
     const now = new Date().toISOString();
 
+    // #263: la visita nace con sus contactos por cargo enlazados (regla del
+    // backfill de la 061); después se cambian solo desde su Información General.
+    const contactosCliente = await db.contactos
+      .where("cliente_id")
+      .equals(solicitud.cliente_id)
+      .toArray();
+
     // Crear la visita
     const visita: VisitaEjecucion = {
       id: randomUUID(),
@@ -56,6 +64,7 @@ export async function crearVisitaDesdeSolicitud(
       tecnico_id: solicitud.tecnico_asignado_id,
       estado_visita: "asignada",
       fecha_visita: solicitud.fecha_estimada_visita,
+      ...enlacesContactosIniciales(contactosCliente),
       sync_status: "pending",
       last_modified: now,
       creado_en: now,

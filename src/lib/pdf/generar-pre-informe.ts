@@ -29,6 +29,7 @@ import {
 } from "@/lib/db/types";
 import { cargarAdaptadorPdf, TIPO_INFORME_SIN_EQUIPO } from "@/lib/pdf/adaptadores-pdf";
 import { logger } from "@/lib/logger";
+import { cargarContactosVisita, type ContactosVisita } from "@/lib/contactos/contactos-visita";
 import { descargarEvidencia } from "@/lib/supabase/storage";
 import { reducirParaPdf } from "@/lib/pdf/imagen-pdf";
 import { protegerTextoWinAnsi } from "@/lib/pdf/texto-winansi";
@@ -207,7 +208,10 @@ interface DatosInforme {
   responsableGeneracion?: Usuario;
   /** Director Técnico configurado (#195) — firma "Responsable Sievert S.A.S.". */
   configuracionInforme?: ConfiguracionInforme;
+  /** Contactos vivos del cliente (el "contacto para programar" sale de aquí). */
   contactos: Contacto[];
+  /** #263: contacto de cada cargo de Información General enlazado a la visita. */
+  contactosVisita: ContactosVisita;
   pruebas: (PruebaResultado & { definicion?: PruebaDefinicion })[];
   mediciones: MedicionRadiometrica[];
   elementos: ElementoProteccion[];
@@ -266,10 +270,12 @@ async function recopilarDatos(visitaId: string): Promise<DatosInforme | null> {
     : undefined;
   const tecnico = visita.tecnico_id ? await db.usuarios.get(visita.tecnico_id) : undefined;
 
-  // Contactos del cliente
-  const contactos = cliente?.id
-    ? await db.contactos.where("cliente_id").equals(cliente.id).toArray()
-    : [];
+  // #263: contactos enlazados a la visita (con respaldo a la regla de antes
+  // si la fila local aún no trae los enlaces); sin borrados.
+  const { contactosCliente: contactos, porCargo: contactosVisita } = await cargarContactosVisita(
+    visita,
+    cliente?.id
+  );
 
   // Pruebas con definiciones
   const resultados = await db.prueba_resultados.where("visita_id").equals(visitaId).toArray();
@@ -308,6 +314,7 @@ async function recopilarDatos(visitaId: string): Promise<DatosInforme | null> {
     sala,
     tecnico,
     contactos,
+    contactosVisita,
     pruebas,
     mediciones,
     elementos,
@@ -779,11 +786,13 @@ export async function generarPreInforme(
   }
 
   // Contactos helper
-  const medicoResp = datos.contactos.find((c) => c.cargo === "medico_responsable");
-  const tecnologo = datos.contactos.find((c) => c.cargo === "tecnologo");
-  const opr = datos.contactos.find((c) => c.cargo === "opr");
+  const {
+    medico_responsable: medicoResp,
+    tecnologo,
+    opr,
+    responsable_visita: responsableVisita,
+  } = datos.contactosVisita;
   const contactoProgramar = datos.contactos.find((c) => c.para_programar);
-  const responsableVisita = datos.contactos.find((c) => c.cargo === "responsable_visita");
 
   // Fecha del informe — siempre la fecha de la visita, tanto en el pre-informe
   // como en el informe final. La fecha que cambia con cada versión es la de

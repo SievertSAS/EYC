@@ -11,6 +11,7 @@ import {
 import { cargarTablasPeri } from "@/lib/equipos/periapical/evaluacion";
 import type { PeriEvidencia, PeriInformeSeccion } from "@/lib/equipos/periapical/db/types";
 import { logger } from "@/lib/logger";
+import { cargarContactosVisita } from "@/lib/contactos/contactos-visita";
 import { descargarEvidencia } from "@/lib/supabase/storage";
 import { reducirParaPdf } from "@/lib/pdf/imagen-pdf";
 import type { DatosPeriapical, EvidenciaPdf, IdentificacionPdf } from "../datos-periapical";
@@ -93,10 +94,13 @@ export async function recopilarDatos(
   const solicitud = await db.solicitudes.get(visita.solicitud_id);
   const cliente = solicitud ? await db.clientes.get(solicitud.cliente_id) : undefined;
   const sede = ubicacion?.sede_id ? await db.sedes.get(ubicacion.sede_id) : undefined;
-  const contactos = cliente?.id
-    ? (await db.contactos.where("cliente_id").equals(cliente.id).toArray()).filter(vivo)
-    : [];
-  const responsableVisita = contactos.find((c) => c.cargo === "responsable_visita");
+  // #263: contactos enlazados a la visita (respaldo a la regla de antes si la
+  // fila local aún no trae los enlaces); sin borrados.
+  const { contactosCliente: contactos, porCargo: contactosVisita } = await cargarContactosVisita(
+    visita,
+    cliente?.id
+  );
+  const responsableVisita = contactosVisita.responsable_visita;
 
   const equipoId = visita.equipo_id;
   const [tubos, filasIdentificaciones, sala] = await Promise.all([
@@ -144,6 +148,7 @@ export async function recopilarDatos(
     sede,
     ubicacion,
     contactos,
+    contactosVisita,
     responsableVisita,
     tablas,
     catalogo:

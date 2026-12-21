@@ -771,6 +771,16 @@ export interface VisitaEjecucion extends SyncFields {
    * `string[]` (solo nombres): leer siempre con `normalizarAreasFlotantes`.
    */
   ubicaciones_flotantes?: AreaFlotante[] | null;
+  /**
+   * #263 — contacto del cliente que ocupa cada cargo de Información General
+   * EN ESTA visita (FK a `contactos`, migración 061). `null` = vacío;
+   * ausente = fila local anterior a la 061 (se resuelve con la regla vieja,
+   * ver `src/lib/contactos/contactos-visita.ts`). No son índices de Dexie.
+   */
+  contacto_medico_responsable_id?: string | null;
+  contacto_tecnologo_id?: string | null;
+  contacto_opr_id?: string | null;
+  contacto_responsable_visita_id?: string | null;
   creado_en?: string;
 }
 

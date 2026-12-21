@@ -3089,6 +3089,10 @@ export type Database = {
       visitas: {
         Row: {
           categoria_ubicacion: string | null;
+          contacto_medico_responsable_id: string | null;
+          contacto_opr_id: string | null;
+          contacto_responsable_visita_id: string | null;
+          contacto_tecnologo_id: string | null;
           creado_en: string;
           devuelto_en: string | null;
           dias_laborados_semana: number | null;
@@ -3119,6 +3123,10 @@ export type Database = {
         };
         Insert: {
           categoria_ubicacion?: string | null;
+          contacto_medico_responsable_id?: string | null;
+          contacto_opr_id?: string | null;
+          contacto_responsable_visita_id?: string | null;
+          contacto_tecnologo_id?: string | null;
           creado_en?: string;
           devuelto_en?: string | null;
           dias_laborados_semana?: number | null;
@@ -3149,6 +3157,10 @@ export type Database = {
         };
         Update: {
           categoria_ubicacion?: string | null;
+          contacto_medico_responsable_id?: string | null;
+          contacto_opr_id?: string | null;
+          contacto_responsable_visita_id?: string | null;
+          contacto_tecnologo_id?: string | null;
           creado_en?: string;
           devuelto_en?: string | null;
           dias_laborados_semana?: number | null;
@@ -3178,6 +3190,34 @@ export type Database = {
           ubicaciones_flotantes?: Json | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "visitas_contacto_medico_responsable_id_fkey";
+            columns: ["contacto_medico_responsable_id"];
+            isOneToOne: false;
+            referencedRelation: "contactos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "visitas_contacto_opr_id_fkey";
+            columns: ["contacto_opr_id"];
+            isOneToOne: false;
+            referencedRelation: "contactos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "visitas_contacto_responsable_visita_id_fkey";
+            columns: ["contacto_responsable_visita_id"];
+            isOneToOne: false;
+            referencedRelation: "contactos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "visitas_contacto_tecnologo_id_fkey";
+            columns: ["contacto_tecnologo_id"];
+            isOneToOne: false;
+            referencedRelation: "contactos";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "visitas_equipo_id_fkey";
             columns: ["equipo_id"];

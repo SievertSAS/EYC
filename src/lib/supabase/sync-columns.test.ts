@@ -126,6 +126,11 @@ describe("#39 — toda columna pusheada existe en Supabase", () => {
     await db.visitas.update(g.visita!.id!, {
       categoria_ubicacion: "flotante",
       ubicaciones_flotantes: [{ nombre: "UCI adultos", descripcion: "Cama 3" }],
+      // #263: contactos de la visita por cargo (migración 061).
+      contacto_medico_responsable_id: "contacto-guard",
+      contacto_tecnologo_id: null,
+      contacto_opr_id: "contacto-guard",
+      contacto_responsable_visita_id: null,
     });
     // #189: parámetros nominales de la consola (text[] en Supabase).
     await db.equipos.update(g.equipo.id!, { parametros_consola: ["kv", "mas"] });

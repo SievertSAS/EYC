@@ -6,6 +6,12 @@ export function datosVacios(over: Partial<DatosPeriapical> = {}): DatosPeriapica
   return {
     visita: { id: "v1", fecha_visita: "2026-11-10" } as VisitaEjecucion,
     contactos: [],
+    contactosVisita: {
+      medico_responsable: undefined,
+      tecnologo: undefined,
+      opr: undefined,
+      responsable_visita: undefined,
+    },
     tablas: { mediciones: [], inspeccion: [], elementos: [], raysafeMediciones: [] },
     catalogo: [],
     secciones: new Map(),

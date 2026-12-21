@@ -44,7 +44,12 @@ async function sembrar(tipo: "CONVENCIONAL" | "PERIAPICAL", enlaces: Partial<Vis
     ...o,
   });
   await db.contactos.bulkAdd([
-    c({ id: "c-0", nombre: "MEDICOBORRADO", cargo: "medico_responsable", deleted_at: "2026-01-02" }),
+    c({
+      id: "c-0",
+      nombre: "MEDICOBORRADO",
+      cargo: "medico_responsable",
+      deleted_at: "2026-01-02",
+    }),
     c({ id: "c-1", nombre: "MEDICOUNO", cargo: "medico_responsable" }),
     c({ id: "c-2", nombre: "MEDICODOS", cargo: "medico_responsable" }),
     c({ id: "c-3", nombre: "RESPUNO", cargo: "responsable_visita", cedula: "111" }),

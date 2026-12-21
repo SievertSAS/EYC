@@ -7,6 +7,7 @@ import type { TipoEquipo } from "@/lib/db/types";
 import type { GrupoPruebaDefinition } from "./grupo-types";
 import type { PlantillaBase } from "@/lib/plantillas/textos-base";
 import type { SeccionInfoCatalogo } from "./catalogo-types";
+import type { ConceptoGeneral } from "./pruebas/tipos";
 
 /** Progreso de las pruebas de un módulo: cuántas hay y cuántas siguen sin concepto. */
 export interface EstadoPruebasModulo {
@@ -14,8 +15,8 @@ export interface EstadoPruebasModulo {
   pendientes: number;
 }
 
-/** Concepto general del informe de una visita. */
-export type ConceptoGeneral = "FAVORABLE" | "NO_FAVORABLE";
+/** Concepto general del informe de una visita (#267: incluye CONDICIONADO). */
+export type { ConceptoGeneral };
 
 /** Módulo de visita (paso/sección dentro de una visita) */
 export interface ModuloVisita {

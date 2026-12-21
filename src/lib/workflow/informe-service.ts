@@ -35,6 +35,8 @@ async function generarNumeroInforme(): Promise<string> {
 /**
  * Determina el concepto general basado en los resultados de las pruebas.
  * Si CUALQUIER prueba es NO_FAVORABLE, el concepto general es NO_FAVORABLE.
+ * CONDICIONADO (#267) solo sale de los hooks de paquete (prueba "no
+ * ejecutada"); el flujo legacy no tiene ese override.
  *
  * Un paquete con hook `evaluarConceptoGeneral` evalúa con sus propias tablas
  * (#153: CONVENCIONAL no usa `prueba_resultados`, que para él está vacía).

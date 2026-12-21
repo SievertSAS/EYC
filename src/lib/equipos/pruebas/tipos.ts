@@ -10,6 +10,15 @@ export type Concepto = "Conforme" | "No_conforme" | "No_aplica" | "No_favorable_
 /** Veredicto de un evaluador: `undefined` = pendiente (sin datos suficientes). */
 export type Veredicto = Concepto | undefined;
 
+/**
+ * Concepto general guardado del informe (#267): CONDICIONADO = ningún No
+ * conforme, pero al menos una prueba aplicable no se pudo ejecutar.
+ */
+export type ConceptoGeneral = "FAVORABLE" | "NO_FAVORABLE" | "CONDICIONADO";
+
+/** Etiqueta del concepto general en el PDF; PENDIENTE solo en el pre-informe. */
+export type EtiquetaConceptoGeneral = "FAVORABLE" | "NO FAVORABLE" | "CONDICIONADO" | "PENDIENTE";
+
 /** Disparo del RaySafe (subconjunto estructural de `ConvRaysafeMedicion`). */
 export interface DisparoRaysafe {
   tipo_medicion: string;

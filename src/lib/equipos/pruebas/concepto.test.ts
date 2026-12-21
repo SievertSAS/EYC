@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { conceptoEfectivo, estadoPorGrupo, hayNoFavorable } from "./concepto";
+import {
+  conceptoEfectivo,
+  conceptoGeneralDe,
+  estadoPorGrupo,
+  etiquetaConceptoGeneral,
+} from "./concepto";
 import type { SeccionConcepto, Veredicto } from "./tipos";
 
 const sec = (p: Partial<SeccionConcepto> = {}): SeccionConcepto => ({
@@ -44,19 +49,41 @@ describe("conceptoEfectivo", () => {
   });
 });
 
-describe("hayNoFavorable", () => {
-  it("true con No_conforme o No_favorable_no_ejecutada", () => {
-    expect(hayNoFavorable(["Conforme", "No_conforme"])).toBe(true);
-    expect(hayNoFavorable(["No_favorable_no_ejecutada"])).toBe(true);
-  });
-
-  it("pendiente y No_aplica no cuentan; vacío -> false", () => {
-    expect(hayNoFavorable([undefined, "No_aplica", "Conforme"])).toBe(false);
-    expect(hayNoFavorable([])).toBe(false);
+// #267: regla única del concepto general (todos los tipos de equipo).
+describe("conceptoGeneralDe (concepto guardado)", () => {
+  it.each<[string, Veredicto[], string]>([
+    [
+      "No conforme gana a no ejecutada",
+      ["No_favorable_no_ejecutada", "No_conforme"],
+      "NO_FAVORABLE",
+    ],
+    ["No conforme solo", ["Conforme", "No_conforme"], "NO_FAVORABLE"],
+    ["no ejecutada sin No conformes", ["Conforme", "No_favorable_no_ejecutada"], "CONDICIONADO"],
+    ["no ejecutada con No aplica", ["No_aplica", "No_favorable_no_ejecutada"], "CONDICIONADO"],
+    ["todas Conformes o No aplica", ["Conforme", "No_aplica"], "FAVORABLE"],
+    ["pendiente y No aplica no fallan", [undefined, "No_aplica", "Conforme"], "FAVORABLE"],
+    ["vacío", [], "FAVORABLE"],
+  ])("%s", (_, efectivos, esperado) => {
+    expect(conceptoGeneralDe(efectivos)).toBe(esperado);
   });
 
   it("acepta cualquier Iterable", () => {
-    expect(hayNoFavorable(new Set<Veredicto>(["No_conforme"]))).toBe(true);
+    expect(conceptoGeneralDe(new Set<Veredicto>(["No_conforme"]))).toBe("NO_FAVORABLE");
+  });
+});
+
+describe("etiquetaConceptoGeneral (PDF)", () => {
+  it.each<[string, Veredicto[], string]>([
+    [
+      "No conforme gana a todo",
+      ["No_favorable_no_ejecutada", undefined, "No_conforme"],
+      "NO FAVORABLE",
+    ],
+    ["pendiente real gana a no ejecutada", ["No_favorable_no_ejecutada", undefined], "PENDIENTE"],
+    ["no ejecutada sin pendientes", ["Conforme", "No_favorable_no_ejecutada"], "CONDICIONADO"],
+    ["todas Conformes o No aplica", ["Conforme", "No_aplica"], "FAVORABLE"],
+  ])("%s", (_, efectivos, esperado) => {
+    expect(etiquetaConceptoGeneral(efectivos)).toBe(esperado);
   });
 });
 
@@ -87,6 +114,18 @@ describe("estadoPorGrupo", () => {
         evaluar: () => undefined,
       })
     ).toEqual({});
+  });
+
+  it("#267: una prueba no ejecutada está resuelta, aunque no tenga datos", () => {
+    const evaluar = vi.fn((): Veredicto => undefined);
+    const r = estadoPorGrupo(cat, {
+      incluida: () => true,
+      tieneCriterio: () => true,
+      noEjecutada: (c) => c === "a" || c === "c",
+      evaluar,
+    });
+    expect(r).toEqual({ g1: { total: 2, pendientes: 1 }, g2: { total: 2, pendientes: 1 } });
+    expect(evaluar).not.toHaveBeenCalledWith("a");
   });
 
   it("no evalúa lo que no aplica", () => {

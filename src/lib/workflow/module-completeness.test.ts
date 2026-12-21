@@ -354,6 +354,29 @@ function paqueteFalso(over: Partial<EquipmentPackage>): EquipmentPackage {
   };
 }
 
+describe("module-completeness — #267 prueba no ejecutada (gate de aprobación)", () => {
+  beforeEach(async () => {
+    await resetTestDb();
+  });
+
+  it("una prueba CONVENCIONAL marcada 'No se pudo ejecutar' sin datos no queda pendiente", async () => {
+    const { visita } = await seedGraph({ tipoEquipo: "CONVENCIONAL" });
+    await excluirTodasLasSecciones(visita!.id!);
+    await db.conv_informe_secciones.update(`${visita!.id!}-2.11`, {
+      incluida: true,
+      concepto: "No_favorable_no_ejecutada",
+    });
+    expect((await getVisitCompleteness(visita!.id!)).pendientesPruebas).toBe(0);
+  });
+
+  it("la misma prueba sin el override sí queda pendiente (control)", async () => {
+    const { visita } = await seedGraph({ tipoEquipo: "CONVENCIONAL" });
+    await excluirTodasLasSecciones(visita!.id!);
+    await db.conv_informe_secciones.update(`${visita!.id!}-2.11`, { incluida: true });
+    expect((await getVisitCompleteness(visita!.id!)).pendientesPruebas).toBe(1);
+  });
+});
+
 describe("module-completeness — despacho por hook del paquete", () => {
   beforeEach(async () => {
     await resetTestDb();

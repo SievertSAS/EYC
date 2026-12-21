@@ -172,7 +172,7 @@ describe("crearInformeDesdeVisita", () => {
       expect(inf.concepto_general).toBe("FAVORABLE");
     });
 
-    it("una sección marcada 'No_favorable_no_ejecutada' (#120) también vuelve el concepto general NO_FAVORABLE", async () => {
+    it("#267: una sección marcada 'No_favorable_no_ejecutada' (#120) vuelve el concepto general CONDICIONADO", async () => {
       const { visita } = await seedGraph({ tipoEquipo: "CONVENCIONAL" });
       await db.conv_informe_secciones.add({
         id: "s211",
@@ -181,6 +181,31 @@ describe("crearInformeDesdeVisita", () => {
         orden: 1,
         incluida: true,
         concepto: "No_favorable_no_ejecutada",
+      });
+
+      const inf = await crearInformeDesdeVisita(visita!.id!, "ing", "tec");
+      expect(inf.concepto_general).toBe("CONDICIONADO");
+    });
+
+    it("#267: un No conforme gana a la no ejecutada -> NO_FAVORABLE", async () => {
+      const { visita } = await seedGraph({ tipoEquipo: "CONVENCIONAL" });
+      await db.conv_informe_secciones.bulkAdd([
+        {
+          id: "s211",
+          visita_id: visita!.id!,
+          prueba_codigo: "2.11",
+          orden: 1,
+          incluida: true,
+          concepto: "No_favorable_no_ejecutada",
+        },
+        { id: "s21", visita_id: visita!.id!, prueba_codigo: "2.1", orden: 2, incluida: true },
+      ]);
+      await db.conv_mediciones.add({
+        id: "m-nc",
+        visita_id: visita!.id!,
+        punto_numero: 1,
+        ubicacion_descripcion: "Control",
+        concepto: "No_conforme",
       });
 
       const inf = await crearInformeDesdeVisita(visita!.id!, "ing", "tec");

@@ -92,8 +92,14 @@ describe("evaluarConceptoGeneral PERIAPICAL", () => {
     expect(await evaluarConceptoGeneral(visitaId)).toBe("FAVORABLE");
   });
 
-  it("override No_favorable_no_ejecutada cuenta como NO_FAVORABLE", async () => {
+  it("#267: override No_favorable_no_ejecutada sin No conformes -> CONDICIONADO", async () => {
     await sembrarTodoConforme();
+    await db.conv_informe_secciones.add(fila("3.A.3", { concepto: "No_favorable_no_ejecutada" }));
+    expect(await evaluarConceptoGeneral(visitaId)).toBe("CONDICIONADO");
+  });
+
+  it("#267: un No conforme gana a la no ejecutada -> NO_FAVORABLE", async () => {
+    await sembrarTodoConforme(0.3);
     await db.conv_informe_secciones.add(fila("3.A.3", { concepto: "No_favorable_no_ejecutada" }));
     expect(await evaluarConceptoGeneral(visitaId)).toBe("NO_FAVORABLE");
   });
@@ -113,6 +119,14 @@ describe("estado de pruebas por grupo / módulo PERIAPICAL", () => {
       A: { total: 2, pendientes: 2 },
       B: { total: 5, pendientes: 5 },
       C: { total: 2, pendientes: 2 },
+    });
+  });
+
+  it("#267: una prueba no ejecutada sin datos no cuenta como pendiente", async () => {
+    await db.conv_informe_secciones.add(fila("3.A.1", { concepto: "No_favorable_no_ejecutada" }));
+    expect((await getEstadoPruebasPorGrupoPeri(visitaId)).A).toStrictEqual({
+      total: 2,
+      pendientes: 1,
     });
   });
 

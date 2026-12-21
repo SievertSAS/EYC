@@ -1116,11 +1116,12 @@ describe("caracterización estado por grupo y concepto general (Dexie)", () => {
       expect(await CONVENCIONAL_PACKAGE.evaluarConceptoGeneral!(visitaId)).toBe("FAVORABLE");
     });
 
-    it("override No_favorable_no_ejecutada → NO_FAVORABLE aunque no haya datos", async () => {
+    // #267 (decisión de física): la no ejecutada pasa de NO_FAVORABLE a CONDICIONADO.
+    it("override No_favorable_no_ejecutada → CONDICIONADO aunque no haya datos", async () => {
       await db.conv_informe_secciones.add(
         seccion("2.5", { concepto: "No_favorable_no_ejecutada" })
       );
-      expect(await CONVENCIONAL_PACKAGE.evaluarConceptoGeneral!(visitaId)).toBe("NO_FAVORABLE");
+      expect(await CONVENCIONAL_PACKAGE.evaluarConceptoGeneral!(visitaId)).toBe("CONDICIONADO");
     });
 
     it("sección excluida (incluida=false) con datos No_conforme → FAVORABLE (No aplica)", async () => {

@@ -1381,8 +1381,7 @@ T* (\(%\)) Tj
 (0,1 %) Tj
 (< 2 %) Tj
 (Conforme) Tj
-(Total \(suma de) Tj
-T* (desviaciones opuestas\)) Tj
+(Total) Tj
 () Tj
 () Tj
 () Tj

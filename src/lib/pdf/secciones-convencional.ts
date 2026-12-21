@@ -1592,7 +1592,7 @@ function render23(ctx: InformeCtx, conv: DatosConvencional): number {
     body: [
       ...rows,
       [
-        "Total (suma de desviaciones opuestas)",
+        "Total",
         "",
         "",
         "",

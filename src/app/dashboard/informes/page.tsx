@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
+import { ConceptoGeneralBadge } from "@/components/concepto-general-badge";
 import { useDb } from "@/components/db-provider";
 import { useRole } from "@/components/role-provider";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,8 +15,6 @@ import {
   Calendar,
   ArrowRight,
   Loader2,
-  CheckCircle2,
-  XCircle,
   Clock,
   Search,
 } from "lucide-react";
@@ -242,20 +241,10 @@ export default function InformesPage() {
                         {informe.fecha_emision}
                       </TableCell>
                       <TableCell>
-                        <span
-                          className={`px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ${
-                            informe.concepto_general === "FAVORABLE"
-                              ? "bg-emerald-100 text-emerald-700 border border-emerald-200"
-                              : "bg-red-100 text-red-600 border border-red-200"
-                          }`}
-                        >
-                          {informe.concepto_general === "FAVORABLE" ? (
-                            <CheckCircle2 className="w-3 h-3 inline mr-1" />
-                          ) : (
-                            <XCircle className="w-3 h-3 inline mr-1" />
-                          )}
-                          {informe.concepto_general}
-                        </span>
+                        <ConceptoGeneralBadge
+                          concepto={informe.concepto_general}
+                          className="whitespace-nowrap"
+                        />
                       </TableCell>
                       <TableCell>
                         <span
@@ -314,20 +303,7 @@ export default function InformesPage() {
                         {/* Badges */}
                         <div className="flex flex-wrap items-center gap-2 pt-1">
                           {/* Concepto */}
-                          <span
-                            className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                              informe.concepto_general === "FAVORABLE"
-                                ? "bg-emerald-100 text-emerald-700 border border-emerald-200"
-                                : "bg-red-100 text-red-600 border border-red-200"
-                            }`}
-                          >
-                            {informe.concepto_general === "FAVORABLE" ? (
-                              <CheckCircle2 className="w-3 h-3 inline mr-1" />
-                            ) : (
-                              <XCircle className="w-3 h-3 inline mr-1" />
-                            )}
-                            {informe.concepto_general}
-                          </span>
+                          <ConceptoGeneralBadge concepto={informe.concepto_general} />
 
                           {/* Vigencia */}
                           <span

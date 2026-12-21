@@ -231,14 +231,19 @@ function SelectField({
 // Ciudad / Departamento en Condiciones Ambientales: precarga lo que la sede
 // ya tenga definido (id del catálogo DIVIPOLA, o texto plano de sedes viejas)
 // y deja elegir de la lista. Escribe id + nombre denormalizado sobre la sede.
-// #263: sin `onSave` es de solo lectura (desde la visita la sede no se edita).
+// #263: desde la visita solo se completan los vacíos de la sede: `editable`
+// dice qué campo estaba vacío al cargar; sin `onSave` todo es solo lectura.
 function GeoAmbientalFields({
   sede,
   onSave,
+  editable = { departamento: true, ciudad: true },
 }: {
   sede: Sede | undefined;
-  onSave?: (patch: Partial<Sede>) => void;
+  onSave?: (patch: Record<string, unknown>) => void;
+  editable?: { departamento: boolean; ciudad: boolean };
 }) {
+  const guardaDepto = onSave && editable.departamento ? onSave : undefined;
+  const guardaCiudad = onSave && editable.ciudad ? onSave : undefined;
   const [deptoOverride, setDeptoOverride] = useState<string | null>(null);
   const [muniOverride, setMuniOverride] = useState<string | null>(null);
 
@@ -280,13 +285,15 @@ function GeoAmbientalFields({
           label="Departamento"
           value={sede?.departamento ?? ""}
           icon={MapPin}
-          onSave={onSave && ((v) => onSave({ departamento: v || undefined }))}
+          required
+          onSave={guardaDepto && ((v) => guardaDepto({ departamento: v.trim() }))}
         />
         <EditableField
           label="Ciudad"
           value={sede?.ciudad ?? ""}
           icon={MapPin}
-          onSave={onSave && ((v) => onSave({ ciudad: v || undefined }))}
+          required
+          onSave={guardaCiudad && ((v) => guardaCiudad({ ciudad: v.trim() }))}
         />
       </>
     );
@@ -303,15 +310,16 @@ function GeoAmbientalFields({
           items={departamentos}
           itemToStringLabel={(d) => d.nombre}
           value={departamentos.find((d) => String(d.id) === deptoId) ?? null}
-          disabled={!onSave}
+          disabled={!guardaDepto}
           onValueChange={(d) => {
-            setDeptoOverride(d ? String(d.id) : "");
-            setMuniOverride("");
-            onSave?.({
-              departamento_id: d?.id,
-              departamento: d?.nombre,
-              municipio_id: undefined,
-              ciudad: undefined,
+            if (!d) return; // nunca vaciar desde la visita
+            setDeptoOverride(String(d.id));
+            if (guardaCiudad) setMuniOverride("");
+            guardaDepto?.({
+              departamento_id: d.id,
+              departamento: d.nombre,
+              // La ciudad se reinicia solo si también se está completando.
+              ...(guardaCiudad ? { municipio_id: null, ciudad: null } : {}),
             });
           }}
         >
@@ -341,10 +349,11 @@ function GeoAmbientalFields({
           itemToStringLabel={(m) => m.nombre}
           value={municipios.find((m) => String(m.id) === muniId) ?? null}
           onValueChange={(m) => {
-            setMuniOverride(m ? String(m.id) : "");
-            onSave?.({ municipio_id: m?.id, ciudad: m?.nombre });
+            if (!m) return; // nunca vaciar desde la visita
+            setMuniOverride(String(m.id));
+            guardaCiudad?.({ municipio_id: m.id, ciudad: m.nombre });
           }}
-          disabled={!onSave || !deptoId}
+          disabled={!guardaCiudad || !deptoId}
         >
           <ComboboxTrigger className="w-full rounded-lg border border-slate-200 focus:border-primary font-medium h-9 text-sm px-3 bg-white text-slate-800 data-[placeholder]:text-slate-400">
             <ComboboxValue placeholder={deptoId ? "Seleccionar..." : "Elegí departamento"} />
@@ -555,6 +564,45 @@ function SectionCard({
   );
 }
 
+// ─── Cliente / sede desde la visita (#263) ───
+//  Solo se COMPLETA lo que estaba vacío cuando se cargó el módulo; lo que ya
+//  tenía valor se corrige en la ficha del cliente. Un campo completado en esta
+//  sesión sigue editable (para corregir un error de tipeo) hasta recargar.
+
+type TablaMaestra = "clientes" | "sedes";
+
+const CAMPOS_CLIENTE_INFO = [
+  "nombre_cliente",
+  "nit",
+  "digito_verificacion",
+  "telefono",
+  "naturaleza",
+  "nombre_representante_legal",
+  "email",
+] as const;
+const CAMPOS_SEDE_INFO = ["nombre_sede", "direccion_sede"] as const;
+
+function vacio(v: unknown): boolean {
+  return v == null || (typeof v === "string" && !v.trim());
+}
+
+/** Claves `tabla.campo` de cliente y sede que están vacías en estas filas. */
+function camposMaestrosVacios(
+  cliente: Partial<Record<string, unknown>> | undefined,
+  sede: Sede | undefined
+): Set<string> {
+  const out = new Set<string>();
+  if (cliente) {
+    for (const c of CAMPOS_CLIENTE_INFO) if (vacio(cliente[c])) out.add(`clientes.${c}`);
+  }
+  if (sede) {
+    for (const c of CAMPOS_SEDE_INFO) if (vacio(sede[c])) out.add(`sedes.${c}`);
+    if (vacio(sede.departamento) && sede.departamento_id == null) out.add("sedes.departamento");
+    if (vacio(sede.ciudad) && sede.municipio_id == null) out.add("sedes.ciudad");
+  }
+  return out;
+}
+
 // ─── Contacto de un cargo (#263) ───
 //  Se elige de los contactos del cliente (o se crea uno nuevo) y queda
 //  enlazado SOLO a esta visita. Los datos del contacto se muestran de solo
@@ -645,6 +693,11 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
   const { role } = useRole();
   // #263: cargo para el que se está creando un contacto nuevo (diálogo abierto).
   const [crearCargo, setCrearCargo] = useState<CargoVisita | null>(null);
+  // #263: campos de cliente/sede vacíos al cargar (los únicos completables).
+  const [vaciosAlCargar, setVaciosAlCargar] = useState<{
+    clave: string;
+    campos: Set<string>;
+  } | null>(null);
 
   const data = useLiveQuery(async () => {
     if (!isReady || !visitaId) return null;
@@ -717,6 +770,17 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
       ubicaciones_rx: ["nombre_servicio"],
     };
     return (req[tabla]?.includes(field) ?? false) && !value.trim();
+  }
+
+  /**
+   * #263: completa UN campo vacío del cliente o la sede (push por campo, #275
+   * PR5). Nunca vacía: un valor en blanco no se guarda.
+   */
+  async function completarMaestro(tabla: TablaMaestra, patch: Record<string, unknown>) {
+    const id = tabla === "clientes" ? data?.cliente?.id : data?.sede?.id;
+    if (!id || Object.values(patch).every((v) => vacio(v))) return;
+    await editarRegistrandoCampos(tabla === "clientes" ? db.clientes : db.sedes, id, patch);
+    pushSingle(tabla, id);
   }
 
   async function saveUbicacion(field: string, value: string, numeric = false) {
@@ -970,6 +1034,18 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
 
   const { visita, equipo, ubicacion, sede, cliente, solicitud, tubos, nroTubos, contactos } = data;
   const identificaciones = data.identificaciones;
+
+  // #263: la foto de "vacíos" se toma una vez por fila de cliente/sede.
+  const claveMaestros = `${cliente?.id ?? ""}|${sede?.id ?? ""}`;
+  let vacios = vaciosAlCargar?.clave === claveMaestros ? vaciosAlCargar.campos : undefined;
+  if (!vacios) {
+    vacios = camposMaestrosVacios(cliente as Partial<Record<string, unknown>> | undefined, sede);
+    setVaciosAlCargar({ clave: claveMaestros, campos: vacios });
+  }
+  const completable = (tabla: TablaMaestra, campo: string) =>
+    vacios.has(`${tabla}.${campo}`)
+      ? (v: string) => completarMaestro(tabla, { [campo]: v.trim() })
+      : undefined;
   const refImagen = (sub: EquipoIdentificacion["subtabla"], refId?: string) =>
     identificaciones.find((i) => i.subtabla === sub && (i.ref_id ?? undefined) === refId);
   const otrasIdentificaciones = identificaciones.filter((i) => (i.subtabla ?? "otra") === "otra");
@@ -1145,18 +1221,48 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
             value={toStr(cliente?.nombre_cliente)}
             icon={Building2}
             required
+            onSave={completable("clientes", "nombre_cliente")}
           />
           <div className="flex gap-2">
             <div className="flex-1">
-              <EditableField label="NIT" value={toStr(cliente?.nit)} icon={Hash} required />
+              <EditableField
+                label="NIT"
+                value={toStr(cliente?.nit)}
+                icon={Hash}
+                required
+                onSave={completable("clientes", "nit")}
+              />
             </div>
             <div className="w-20">
-              <EditableField label="Verif." value={toStr(cliente?.digito_verificacion)} />
+              <EditableField
+                label="Verif."
+                value={toStr(cliente?.digito_verificacion)}
+                required
+                onSave={completable("clientes", "digito_verificacion")}
+              />
             </div>
           </div>
-          <EditableField label="Sede" value={toStr(sede?.nombre_sede)} icon={MapPin} required />
-          <EditableField label="Dirección" value={toStr(sede?.direccion_sede)} icon={MapPin} />
-          <EditableField label="Teléfono" value={toStr(cliente?.telefono)} icon={Phone} />
+          <EditableField
+            label="Sede"
+            value={toStr(sede?.nombre_sede)}
+            icon={MapPin}
+            required
+            onSave={completable("sedes", "nombre_sede")}
+          />
+          <EditableField
+            label="Dirección"
+            value={toStr(sede?.direccion_sede)}
+            icon={MapPin}
+            required
+            onSave={completable("sedes", "direccion_sede")}
+          />
+          <EditableField
+            label="Teléfono"
+            value={toStr(cliente?.telefono)}
+            icon={Phone}
+            required
+            onSave={completable("clientes", "telefono")}
+          />
           <SelectField
             label="Naturaleza de la Institución"
             value={toStr(cliente?.naturaleza)}
@@ -1165,11 +1271,14 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
               { label: "Público", value: "publico" },
               { label: "Mixto", value: "mixto" },
             ]}
+            onSave={completable("clientes", "naturaleza")}
           />
           <EditableField
             label="Representante Legal"
             value={toStr(cliente?.nombre_representante_legal)}
             icon={User}
+            required
+            onSave={completable("clientes", "nombre_representante_legal")}
           />
           <EditableField
             label="Nombre del Servicio"
@@ -1181,11 +1290,14 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
             label="Correo Electrónico Institución"
             value={toStr(cliente?.email)}
             icon={Mail}
+            required
+            onSave={completable("clientes", "email")}
           />
         </div>
 
         <p className="text-xs text-slate-400">
-          Cliente y sede: solo lectura. Se corrige desde la ficha del cliente.
+          Cliente y sede: los datos ya registrados se corrigen desde la ficha del cliente; desde la
+          visita solo se completan los vacíos.
         </p>
 
         {/* Contactos (#263): se eligen o se crean; quedan enlazados solo a esta visita */}
@@ -1611,7 +1723,14 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
             type="number"
             onSave={(v) => saveVisita("presion_hpa", v, true)}
           />
-          <GeoAmbientalFields sede={sede} />
+          <GeoAmbientalFields
+            sede={sede}
+            onSave={(patch) => completarMaestro("sedes", patch)}
+            editable={{
+              departamento: vacios.has("sedes.departamento"),
+              ciudad: vacios.has("sedes.ciudad"),
+            }}
+          />
           <div className="sm:col-span-2 lg:col-span-3">
             <EditableField
               label="Observaciones"

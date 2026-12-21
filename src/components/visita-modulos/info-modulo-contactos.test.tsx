@@ -188,7 +188,7 @@ describe("InfoModulo — cliente y sede de solo lectura", () => {
     expect(screen.getByDisplayValue(g.sede.nombre_sede)).toBeDisabled();
     expect(screen.getByDisplayValue("Cundinamarca")).toBeDisabled();
     expect(screen.getByDisplayValue("Bogotá")).toBeDisabled();
-    expect(screen.getByText(/Se corrige desde la ficha del cliente/i)).toBeInTheDocument();
+    expect(screen.getByText(/se corrigen desde la ficha del cliente/i)).toBeInTheDocument();
   });
 
   it("intentar cambiar un dato del cliente no escribe nada", async () => {

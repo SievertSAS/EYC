@@ -268,7 +268,7 @@ function dibujarPrueba(l: Lienzo, c: CtxSecciones, s: SeccionRender) {
   }
   for (const f of fotos) l.drawImagenCard(f.caption, f.dataUrl);
 
-  const parrafo = conceptoParrafo(codigo, s.efectivo);
+  const parrafo = conceptoParrafo(codigo, s.efectivo, fila);
   l.addSubsectionTitle(
     num(8),
     titulo(8),
@@ -280,7 +280,7 @@ function dibujarPrueba(l: Lienzo, c: CtxSecciones, s: SeccionRender) {
   l.addSubsectionParagraph(
     num(9),
     titulo(9),
-    textoAcciones(fila?.acciones_correctivas, cat, s.efectivo)
+    textoAcciones(fila?.acciones_correctivas, cat, s.efectivo, fila)
   );
 }
 

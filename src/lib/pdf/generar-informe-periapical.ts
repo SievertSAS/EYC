@@ -14,8 +14,8 @@
 import { logger } from "@/lib/logger";
 import { ROL_LABELS } from "@/lib/db/types";
 import { textoFechaLarga } from "@/lib/fecha-informe";
-import { conceptoEfectivo } from "@/lib/equipos/pruebas/concepto";
-import type { Veredicto } from "@/lib/equipos/pruebas/tipos";
+import { conceptoEfectivo, etiquetaConceptoGeneral } from "@/lib/equipos/pruebas/concepto";
+import type { EtiquetaConceptoGeneral, Veredicto } from "@/lib/equipos/pruebas/tipos";
 import type { SeccionInfoCatalogo } from "@/lib/equipos/catalogo-types";
 import { evaluarConceptoPruebaPeri } from "@/lib/equipos/periapical/evaluacion";
 import {
@@ -35,7 +35,8 @@ import { crearLienzo, type Lienzo } from "./lienzo-informe";
 import { tablaClaveValor } from "./informe-periapical/dibujo";
 import { dibujarEquipo } from "./informe-periapical/equipo";
 import { dibujarPruebas } from "./informe-periapical/secciones";
-import { ACCION_NO_EJECUTADA, etiquetaConcepto } from "./informe-periapical/textos";
+import { etiquetaConcepto, textosPruebaNoEjecutada } from "./informe-periapical/textos";
+import { notasConceptoGeneral } from "./concepto-general-textos";
 import {
   COLOR_ALT_ROW,
   COLOR_BLACK,
@@ -102,30 +103,25 @@ export function esVersionFinal(datos: DatosPeriapical): boolean {
 }
 
 /**
- * Pendiente = una sección incluida sin concepto, o marcada "No favorable no
- * ejecutada" (igual que `hayPendiente` de CONVENCIONAL). Recorre el catálogo
- * completo: una fila ausente cuenta como incluida.
+ * Pendiente = una sección incluida sin concepto (igual que CONVENCIONAL). Una
+ * marcada "No favorable no ejecutada" ya no es pendiente (#267): deja el
+ * concepto CONDICIONADO. Recorre el catálogo completo: una fila ausente cuenta
+ * como incluida.
  */
 export function hayPruebaPendiente(datos: DatosPeriapical): boolean {
-  return seccionesEfectivas(datos).some(
-    (s) => s.efectivo === undefined || s.efectivo === "No_favorable_no_ejecutada"
-  );
+  return seccionesEfectivas(datos).some((s) => s.efectivo === undefined);
 }
 
 /**
- * Concepto general del PDF: misma regla que el PDF del CONVENCIONAL (#120).
+ * Concepto general del PDF: regla compartida con CONVENCIONAL (#267).
  * NO FAVORABLE ante cualquier No conforme; si no, PENDIENTE mientras quede una
- * prueba sin concepto o "no ejecutada" (no es un fallo de conformidad, pero
- * impide dar FAVORABLE); si no, FAVORABLE.
+ * prueba sin concepto; si no, CONDICIONADO si alguna no se pudo ejecutar; si
+ * no, FAVORABLE.
  */
 export function conceptoGeneralInforme(
   efectivos: readonly (Veredicto | undefined)[]
-): "FAVORABLE" | "NO FAVORABLE" | "PENDIENTE" {
-  if (efectivos.some((e) => e === "No_conforme")) return "NO FAVORABLE";
-  if (efectivos.some((e) => e === undefined || e === "No_favorable_no_ejecutada")) {
-    return "PENDIENTE";
-  }
-  return "FAVORABLE";
+): EtiquetaConceptoGeneral {
+  return etiquetaConceptoGeneral(efectivos);
 }
 
 // ─── Formato de campos ───
@@ -457,23 +453,11 @@ function dibujarResumenYConcepto(l: Lienzo, c: Ctx, secciones: SeccionEfectiva[]
   });
   l.y += lineaSencilla(14) + SPACE.paragraph.after;
 
-  if (conceptoGeneral === "PENDIENTE") {
-    const sinDatos = secciones.filter((s) => s.efectivo === undefined).length;
-    const noEjecutadas = secciones.filter((s) => s.efectivo === "No_favorable_no_ejecutada").length;
-    if (sinDatos > 0) {
-      l.addParagraph(
-        sinDatos === 1
-          ? "Queda 1 prueba sin datos suficientes para emitir concepto. El concepto definitivo del equipo se emitirá al completarla."
-          : `Quedan ${sinDatos} pruebas sin datos suficientes para emitir concepto. El concepto definitivo del equipo se emitirá al completarlas.`
-      );
-    }
-    if (noEjecutadas > 0) {
-      l.addParagraph(
-        noEjecutadas === 1
-          ? "Queda 1 prueba que no se pudo ejecutar. El concepto definitivo del equipo se emitirá al realizarla."
-          : `Quedan ${noEjecutadas} pruebas que no se pudieron ejecutar. El concepto definitivo del equipo se emitirá al realizarlas.`
-      );
-    }
+  for (const nota of notasConceptoGeneral(conceptoGeneral, {
+    sinDatos: secciones.filter((s) => s.efectivo === undefined).length,
+    noEjecutadas: secciones.filter((s) => s.efectivo === "No_favorable_no_ejecutada").length,
+  })) {
+    l.addParagraph(nota);
   }
 }
 
@@ -481,11 +465,12 @@ function dibujarAccionesCorrectivas(l: Lienzo, c: Ctx, secciones: SeccionEfectiv
   const acciones = secciones.flatMap((s) => {
     if (s.efectivo !== "No_conforme" && s.efectivo !== "No_favorable_no_ejecutada") return [];
     const editado = c.datos.secciones.get(s.cat.codigo)?.acciones_correctivas?.trim();
+    const accionNoEjecutada = textosPruebaNoEjecutada(c.datos.secciones.get(s.cat.codigo)).accion;
     const predeterminado =
       s.efectivo === "No_conforme"
         ? seccionConPlantilla(s.cat, c.plantilla).accionesNoConforme?.trim()
-        : ACCION_NO_EJECUTADA;
-    return [{ cat: s.cat, texto: editado || predeterminado || ACCION_NO_EJECUTADA }];
+        : accionNoEjecutada;
+    return [{ cat: s.cat, texto: editado || predeterminado || accionNoEjecutada }];
   });
 
   // Título + primer bloque reservados juntos: sin esto el título puede quedar
@@ -621,9 +606,9 @@ export async function generarInformePeriapical(
   const esFinal = esVersionFinal(datos);
 
   // Guarda: una versión OFICIAL no puede emitirse con pruebas PENDIENTE
-  // (defensa en profundidad; el llamador trata `null` como fallo). Issue #243
-  // fuera de alcance: se copia la regla vigente de CONVENCIONAL. En borrador se
-  // renderiza y las pruebas pendientes se marcan en el RESUMEN y el CONCEPTO.
+  // (defensa en profundidad; el llamador trata `null` como fallo). Una prueba
+  // "no ejecutada" no es pendiente (#267/#243): el oficial sale CONDICIONADO.
+  // En borrador se renderiza y las pendientes se marcan en RESUMEN y CONCEPTO.
   if (esFinal && hayPruebaPendiente(datos)) {
     logger.warn("pdf", "No se genera el informe OFICIAL: hay pruebas PENDIENTE sin concepto", {
       visitaId,

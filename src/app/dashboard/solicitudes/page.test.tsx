@@ -111,3 +111,55 @@ describe("SolicitudesPage — vistas y filtros", () => {
     expect(push).toHaveBeenCalledWith(`/dashboard/solicitudes/${s2.id}`);
   });
 });
+
+describe("SolicitudesPage — orden por columna (#288)", () => {
+  /** 26 solicitudes (2 páginas); la única "Por programar" queda en la página 2 por defecto. */
+  async function sembrarMuchas() {
+    const cliente = makeCliente({ nombre_cliente: "Clínica Norte" });
+    await db.clientes.add(cliente);
+    const solicitudes = Array.from({ length: 26 }, (_, i) => {
+      const n = String(i).padStart(2, "0");
+      return makeSolicitud(cliente.id!, {
+        id: `s-${n}`,
+        numero_solicitud: `SOL-2026-0${n}`,
+        pipeline_estado: i === 25 ? "solicitudes" : "notificado",
+        fecha_estimada_visita: `2026-04-${String(i + 1).padStart(2, "0")}`,
+      });
+    });
+    await db.solicitudes.bulkAdd(solicitudes);
+  }
+
+  const primeraFila = () => within(screen.getByRole("table")).getAllByRole("row")[1];
+
+  it("Estado ordena por el orden del pipeline sobre toda la lista y vuelve a la página 1", async () => {
+    await sembrarMuchas();
+    fijarUrl("/dashboard/solicitudes?pagina=2");
+    render(<SolicitudesPage />);
+    expect(await screen.findByText("Página 2 de 2")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /^Estado/ }));
+    expect(await screen.findByText("Página 1 de 2")).toBeInTheDocument();
+    expect(within(primeraFila()).getByText("SOL-2026-025")).toBeInTheDocument();
+    expect(window.location.search).toBe("?orden=estado");
+
+    fireEvent.click(screen.getByRole("button", { name: /^Estado/ }));
+    expect(window.location.search).toBe("?orden=estado&dir=desc");
+    expect(within(primeraFila()).getByText("SOL-2026-000")).toBeInTheDocument();
+  });
+
+  it("el orden se lee de la URL y sobrevive a un cambio de filtro", async () => {
+    await sembrarMuchas();
+    fijarUrl("/dashboard/solicitudes?orden=fecha&dir=desc");
+    render(<SolicitudesPage />);
+    await screen.findByRole("table");
+    expect(within(primeraFila()).getByText("SOL-2026-025")).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: /^Fecha Estimada/ })).toHaveAttribute(
+      "aria-sort",
+      "descending"
+    );
+
+    fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: "sol-2026-01" } });
+    expect(await within(primeraFila()).findByText("SOL-2026-019")).toBeInTheDocument();
+    expect(window.location.search).toBe("?q=sol-2026-01&orden=fecha&dir=desc");
+  });
+});

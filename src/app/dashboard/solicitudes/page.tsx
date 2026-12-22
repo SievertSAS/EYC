@@ -38,6 +38,9 @@ import { KanbanBoard, KanbanCardLink } from "@/components/listas/kanban-board";
 import { Paginacion } from "@/components/listas/paginacion";
 import { useFiltrosUrl, usePaginaUrl } from "@/hooks/use-filtros-url";
 import { paginar } from "@/lib/listas/paginacion";
+import { EncabezadoOrdenable } from "@/components/listas/encabezado-ordenable";
+import { useOrdenUrl } from "@/hooks/use-orden-tabla";
+import { ordenarFilas, type AccesoresOrden } from "@/lib/listas/ordenar";
 import {
   FILTROS_SOLICITUDES_VACIOS,
   PIPELINE_BADGE,
@@ -50,6 +53,8 @@ import {
   opcionesFiltrosSolicitudes,
   parseFiltrosSolicitudes,
   serializarFiltrosSolicitudes,
+  PIPELINE_ORDER,
+  type FilaSolicitudFiltrable,
   type FiltroPago,
   type TabSolicitudes,
 } from "@/lib/listas/filtros-solicitudes";
@@ -74,6 +79,29 @@ const PAGO_OPCIONES: { value: FiltroPago; label: string }[] = [
   { value: "no", label: "No" },
 ];
 
+// #288: columnas ordenables de la tabla; el orden vive en la URL junto a los filtros.
+const COLUMNAS_ORDEN = [
+  "numero",
+  "cliente",
+  "ubicacion",
+  "tecnico",
+  "fecha",
+  "tipo",
+  "estado",
+] as const;
+type ColumnaSolicitud = (typeof COLUMNAS_ORDEN)[number];
+
+// Estado por la posición en el pipeline (no alfabético).
+const ORDEN_SOLICITUDES: AccesoresOrden<FilaSolicitudFiltrable, ColumnaSolicitud> = {
+  numero: (f) => f.solicitud.numero_solicitud,
+  cliente: (f) => f.cliente?.nombre_cliente,
+  ubicacion: (f) => f.ubicacion?.nombre_servicio,
+  tecnico: (f) => f.tecnico?.nombre,
+  fecha: (f) => f.solicitud.fecha_estimada_visita,
+  tipo: (f) => (f.solicitud.tipo_servicio ? etiquetaTipoServicio(f.solicitud.tipo_servicio) : null),
+  estado: (f) => PIPELINE_ORDER.indexOf(estadoPipeline(f.solicitud)),
+};
+
 // useSearchParams (filtros en la URL) exige un Suspense en páginas prerenderizadas.
 export default function SolicitudesPage() {
   return (
@@ -94,6 +122,8 @@ function SolicitudesLista() {
   );
   // `actualizar` descarta ?pagina: cualquier cambio de filtro vuelve a la página 1.
   const [pagina, setPagina] = usePaginaUrl();
+  // #288: cambiar el orden también vuelve a la página 1.
+  const [orden, ordenarPor] = useOrdenUrl(COLUMNAS_ORDEN);
   const activeTab = filtros.estado;
   const esKanban = filtros.vista === "kanban";
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -136,7 +166,8 @@ function SolicitudesLista() {
   const sinEstado = aplicarFiltrosSolicitudes(data, filtros, { ignorarEstado: true });
   // "Todas" excluye las canceladas — viven en su propia pestaña.
   const filtered = aplicarFiltrosSolicitudes(sinEstado, filtros);
-  const pag = paginar(filtered, pagina);
+  // #288: el orden se aplica a toda la lista filtrada, antes de paginar.
+  const pag = paginar(ordenarFilas(filtered, orden, ORDEN_SOLICITUDES), pagina);
   const activos = contarFiltrosSolicitudesActivos(filtros);
   const hayFiltros = !!filtros.q.trim() || activos > 0;
 
@@ -391,13 +422,31 @@ function SolicitudesLista() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>N.º</TableHead>
-                        <TableHead>Cliente</TableHead>
-                        <TableHead>Ubicación</TableHead>
-                        <TableHead>Técnico</TableHead>
-                        <TableHead>Fecha Estimada</TableHead>
-                        <TableHead>Tipo</TableHead>
-                        <TableHead>Estado</TableHead>
+                        <EncabezadoOrdenable columna="numero" orden={orden} onOrdenar={ordenarPor}>
+                          N.º
+                        </EncabezadoOrdenable>
+                        <EncabezadoOrdenable columna="cliente" orden={orden} onOrdenar={ordenarPor}>
+                          Cliente
+                        </EncabezadoOrdenable>
+                        <EncabezadoOrdenable
+                          columna="ubicacion"
+                          orden={orden}
+                          onOrdenar={ordenarPor}
+                        >
+                          Ubicación
+                        </EncabezadoOrdenable>
+                        <EncabezadoOrdenable columna="tecnico" orden={orden} onOrdenar={ordenarPor}>
+                          Técnico
+                        </EncabezadoOrdenable>
+                        <EncabezadoOrdenable columna="fecha" orden={orden} onOrdenar={ordenarPor}>
+                          Fecha Estimada
+                        </EncabezadoOrdenable>
+                        <EncabezadoOrdenable columna="tipo" orden={orden} onOrdenar={ordenarPor}>
+                          Tipo
+                        </EncabezadoOrdenable>
+                        <EncabezadoOrdenable columna="estado" orden={orden} onOrdenar={ordenarPor}>
+                          Estado
+                        </EncabezadoOrdenable>
                         <TableHead className="w-10" aria-label="Abrir" />
                       </TableRow>
                     </TableHeader>

@@ -1,13 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import {
-  ShieldCheck,
-  ShieldAlert,
-  ShieldX,
-  CheckCircle2,
-  XCircle,
-  FileText,
-  Download,
-} from "lucide-react";
+import { ConceptoGeneralBadge } from "@/components/concepto-general-badge";
+import { ShieldCheck, ShieldAlert, ShieldX, FileText, Download } from "lucide-react";
 import { fechaIsoColombia } from "@/lib/fecha-informe";
 import { etiquetaTipoEquipo, type TipoEquipo, type TipoInstalacion } from "@/lib/db/types";
 
@@ -107,7 +100,6 @@ export default async function VerificarPage({ params }: { params: Promise<{ toke
   const hoy = fechaIsoColombia();
   const vencido = informe.fecha_vencimiento < hoy;
   const enCorreccion = informe.estado === "correccion_cliente";
-  const favorable = informe.concepto_general === "FAVORABLE";
 
   const estadoBadge = vencido
     ? { label: "Vencido", icon: ShieldX, className: "bg-red-100 text-red-700 border-red-200" }
@@ -138,20 +130,7 @@ export default async function VerificarPage({ params }: { params: Promise<{ toke
                 {equipo?.tipo_equipo ? ` — ${etiquetaTipoEquipo(equipo)}` : ""}
               </p>
             </div>
-            <span
-              className={`px-2.5 py-1 rounded-full text-xs font-medium border ${
-                favorable
-                  ? "bg-emerald-100 text-emerald-700 border-emerald-200"
-                  : "bg-red-100 text-red-600 border-red-200"
-              }`}
-            >
-              {favorable ? (
-                <CheckCircle2 className="w-3 h-3 inline mr-1" />
-              ) : (
-                <XCircle className="w-3 h-3 inline mr-1" />
-              )}
-              {informe.concepto_general ?? "—"}
-            </span>
+            <ConceptoGeneralBadge concepto={informe.concepto_general} />
           </div>
 
           <div

@@ -127,7 +127,8 @@ describe("informe PERIAPICAL — secciones 3.A.1 a 3.A.9", () => {
     expect(t).toContain("3.A.9.8. Concepto NO EJECUTADA");
     expect(t).toContain("Tabla 17. ");
     expect(t).toContain(
-      "3.A.9.9. Acciones correctivas Corregir la falla que impidió la ejecución de la prueba"
+      // #267: sin motivo = acción de falla_componente, la misma que CONVENCIONAL.
+      "3.A.9.9. Acciones correctivas Corregir la falla del componente que impidió la ejecución de la prueba"
     );
   });
 

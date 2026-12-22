@@ -7,6 +7,7 @@
 // ============================================================
 
 import type { SyncFields } from "@/lib/db/types";
+import type { MotivoNoEjecutada } from "@/lib/equipos/no-ejecutada";
 
 // ─── Grupo A: Levantamiento Radiométrico ───
 
@@ -477,6 +478,14 @@ export interface ConvInformeSeccion extends Partial<SyncFields> {
    * limpia en el servidor -- vuelve al pull siguiente (bug reportado en QA).
    */
   concepto?: "Conforme" | "No_conforme" | "No_aplica" | "No_favorable_no_ejecutada" | null;
+  /**
+   * Motivo de la prueba no ejecutada (#267, migración 062): decide la leyenda
+   * del Concepto y la acción predeterminada (`@/lib/equipos/no-ejecutada`).
+   * `null`/ausente = falla de un componente (filas anteriores a #267).
+   */
+  motivo_no_ejecutada?: MotivoNoEjecutada | null;
+  /** Detalle escrito por el ingeniero cuando el motivo es "otro". */
+  motivo_no_ejecutada_detalle?: string | null;
   /** Texto de acciones correctivas (editable inline) */
   acciones_correctivas?: string;
   /**

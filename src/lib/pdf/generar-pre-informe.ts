@@ -95,6 +95,10 @@ import {
 } from "./secciones-convencional";
 
 import { getLogoBase64, getMarcaAguaBase64 } from "./activos-informe";
+import { textosNoEjecutada } from "@/lib/equipos/no-ejecutada";
+import { etiquetaConceptoGeneral } from "@/lib/equipos/pruebas/concepto";
+import type { Veredicto } from "@/lib/equipos/pruebas/tipos";
+import { notasConceptoGeneral } from "./concepto-general-textos";
 import { resolverFirmanteGeneracion } from "./firmante-generacion";
 export {
   getLogoBase64,
@@ -1196,8 +1200,9 @@ export async function generarPreInforme(
 
   // ─── Acumuladores para el resumen final (ambos flujos) ───
   const resumenRows: [string, string][] = [];
-  let conceptoGeneralOk = true;
-  let hayPendiente = false;
+  // Concepto efectivo de cada prueba para el concepto general (#267):
+  // No conforme / no ejecutada / pendiente (undefined) / resto como Conforme.
+  const efectivosGenerales: Veredicto[] = [];
 
   // ═══ Flujo CONVENCIONAL: secciones desde conv_informe_secciones (estructura CE_NIT) ═══
   if (conv) {
@@ -1401,12 +1406,14 @@ export async function generarPreInforme(
 
       if (noEjecutada) {
         conceptoLabel = "NO EJECUTADA";
-        conceptoParrafo =
-          "La prueba aplica al equipo evaluado, pero no pudo ejecutarse durante la visita debido a la falla de un componente. Se documenta como pendiente de repetición una vez subsanada la falla.";
+        // #267: el motivo elegido decide leyenda y acción predeterminada (sin
+        // motivo, filas anteriores = falla de un componente).
+        const textos = textosNoEjecutada(seccion);
+        conceptoParrafo = textos.leyenda;
         accionesTexto = resolverAccionesTexto(
           seccion.acciones_correctivas,
           undefined,
-          "Corregir la falla del componente que impidió la ejecución de la prueba y reprogramar su realización en una visita posterior."
+          textos.accion
         );
       } else if (esAuto23) {
         if (esPendiente) {
@@ -1804,11 +1811,17 @@ export async function generarPreInforme(
       addSubsectionParagraph(`${codigo}.${nextSub}.`, "Acciones Correctivas", accionesTexto);
 
       resumenRows.push([`${codigo} ${cat.nombre}`, conceptoLabel]);
-      if (esNoConforme) conceptoGeneralOk = false;
-      // "No ejecutada" no es un fallo de conformidad, pero el desempeño del
-      // equipo tampoco puede darse por FAVORABLE mientras esa prueba siga sin
-      // realizarse -- cuenta como pendiente para el concepto general (#120).
-      if (esPendiente || noEjecutada) hayPendiente = true;
+      // "No ejecutada" no es un fallo de conformidad ni una pendiente: deja el
+      // concepto general CONDICIONADO (#267, antes PENDIENTE por #120).
+      efectivosGenerales.push(
+        esNoConforme
+          ? "No_conforme"
+          : noEjecutada
+            ? "No_favorable_no_ejecutada"
+            : esPendiente
+              ? undefined
+              : "Conforme"
+      );
     }
   }
 
@@ -2029,13 +2042,14 @@ export async function generarPreInforme(
     );
 
     resumenRows.push([`${numPrueba} ${nombre}`, conceptoText]);
-    if (prueba.concepto === "NO_FAVORABLE") conceptoGeneralOk = false;
+    efectivosGenerales.push(prueba.concepto === "NO_FAVORABLE" ? "No_conforme" : "Conforme");
   }
 
   // Guarda: una versión OFICIAL no puede emitirse con pruebas PENDIENTE. El
   // gate de `enviar_revision` / `aprobar` ya lo impide; esto es defensa en
   // profundidad. El llamador (`publicarVersionOficial`) trata `null` como fallo.
-  if (esFinal && hayPendiente) {
+  // Una prueba "no ejecutada" NO es pendiente (#267/#243): el oficial se emite.
+  if (esFinal && efectivosGenerales.some((e) => e === undefined)) {
     logger.warn("pdf", "No se genera el informe OFICIAL: hay pruebas PENDIENTE sin concepto", {
       visitaId,
     });
@@ -2078,14 +2092,10 @@ export async function generarPreInforme(
   y = addSectionTitle(doc, "4. CONCEPTO", y);
   registrarToc("4. CONCEPTO");
 
-  // FAVORABLE solo si todas las pruebas están Conformes o No aplica. Cualquier
-  // prueba No conforme → NO FAVORABLE; si no hay No conformes pero quedan
-  // pruebas sin datos suficientes → PENDIENTE (concepto no concluyente).
-  const conceptoGeneral = !conceptoGeneralOk
-    ? "NO FAVORABLE"
-    : hayPendiente
-      ? "PENDIENTE"
-      : "FAVORABLE";
+  // Regla compartida (#267): cualquier No conforme → NO FAVORABLE; si quedan
+  // pruebas sin datos suficientes → PENDIENTE (solo pre-informe); si alguna
+  // no se pudo ejecutar → CONDICIONADO; si no, FAVORABLE.
+  const conceptoGeneral = etiquetaConceptoGeneral(efectivosGenerales);
 
   addParagraph(
     "Con base en los resultados obtenidos en las pruebas de control de calidad realizadas al equipo de radiografía general, y de acuerdo con los criterios establecidos en los protocolos de control de calidad aplicables, se concluye que el desempeño del equipo evaluado es:"
@@ -2100,13 +2110,13 @@ export async function generarPreInforme(
   });
   y += lineaSencilla(14) + SPACE.paragraph.after;
 
-  if (conceptoGeneral === "PENDIENTE") {
-    const nPend = resumenRows.filter((r) => r[1] === "PENDIENTE").length;
-    addParagraph(
-      nPend === 1
-        ? "Queda 1 prueba sin datos suficientes para emitir concepto. El concepto definitivo del equipo se emitirá al completarla."
-        : `Quedan ${nPend} pruebas sin datos suficientes para emitir concepto. El concepto definitivo del equipo se emitirá al completarlas.`
-    );
+  // El aviso distingue "sin datos suficientes" de "no ejecutadas" (antes una
+  // no ejecutada sola imprimía "Quedan 0 pruebas sin datos suficientes").
+  for (const nota of notasConceptoGeneral(conceptoGeneral, {
+    sinDatos: resumenRows.filter((r) => r[1] === "PENDIENTE").length,
+    noEjecutadas: resumenRows.filter((r) => r[1] === "NO EJECUTADA").length,
+  })) {
+    addParagraph(nota);
   }
 
   // ═══════════════════════════════════════════════════════════

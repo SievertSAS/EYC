@@ -695,26 +695,53 @@ export type Database = {
       };
       conv_informe_secciones: {
         Row: {
+          acciones_correctivas: string | null;
+          concepto: string | null;
           creado_en: string;
+          deleted_at: string | null;
           id: string;
+          incluida: boolean;
           last_modified: string;
-          secciones: Json;
+          metodologia_no_aplica: string | null;
+          motivo_no_ejecutada: string | null;
+          motivo_no_ejecutada_detalle: string | null;
+          observaciones: string | null;
+          orden: number;
+          prueba_codigo: string;
           sync_status: string;
           visita_id: string;
         };
         Insert: {
+          acciones_correctivas?: string | null;
+          concepto?: string | null;
           creado_en?: string;
+          deleted_at?: string | null;
           id?: string;
+          incluida?: boolean;
           last_modified?: string;
-          secciones?: Json;
+          metodologia_no_aplica?: string | null;
+          motivo_no_ejecutada?: string | null;
+          motivo_no_ejecutada_detalle?: string | null;
+          observaciones?: string | null;
+          orden: number;
+          prueba_codigo: string;
           sync_status?: string;
           visita_id: string;
         };
         Update: {
+          acciones_correctivas?: string | null;
+          concepto?: string | null;
           creado_en?: string;
+          deleted_at?: string | null;
           id?: string;
+          incluida?: boolean;
           last_modified?: string;
-          secciones?: Json;
+          metodologia_no_aplica?: string | null;
+          motivo_no_ejecutada?: string | null;
+          motivo_no_ejecutada_detalle?: string | null;
+          observaciones?: string | null;
+          orden?: number;
+          prueba_codigo?: string;
           sync_status?: string;
           visita_id?: string;
         };
@@ -722,7 +749,7 @@ export type Database = {
           {
             foreignKeyName: "conv_informe_secciones_visita_id_fkey";
             columns: ["visita_id"];
-            isOneToOne: true;
+            isOneToOne: false;
             referencedRelation: "visitas";
             referencedColumns: ["id"];
           },

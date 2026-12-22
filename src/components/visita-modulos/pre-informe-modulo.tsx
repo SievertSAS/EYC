@@ -53,6 +53,11 @@ import {
   type ReglaNoAplicaAutomatica,
 } from "@/lib/equipos/convencional/evaluacion";
 import { resolverConceptoReferencia28 } from "@/lib/workflow/concepto-referencia-28";
+import { textosNoEjecutada } from "@/lib/equipos/no-ejecutada";
+import {
+  MotivoNoEjecutadaCampo,
+  type CambioMotivoNoEjecutada,
+} from "./compartido/motivo-no-ejecutada";
 
 // ─── Constants ───
 
@@ -169,6 +174,7 @@ export function SeccionCard({
   onUpdateAcciones,
   onUpdateObservaciones,
   onUpdateMetodologiaNoAplica,
+  onUpdateMotivoNoEjecutada,
 }: {
   seccion: ConvInformeSeccion;
   catalogo: (typeof CATALOGO_SECCIONES)[0];
@@ -187,13 +193,15 @@ export function SeccionCard({
   expanded: boolean;
   onToggleExpand: () => void;
   onToggleIncluida: () => void;
-  /** #120 — override manual: aplica pero no se pudo ejecutar por falla de un componente. */
+  /** #120 — override manual: aplica pero no se pudo ejecutar (motivo en #267). */
   onToggleNoEjecutada: () => void;
   onUpdateAcciones: (v: string) => void;
   /** `undefined` = sin texto propio: el informe usa el Análisis predeterminado. */
   onUpdateObservaciones: (v: string | undefined) => void;
   /** `undefined` = sin motivo propio: el informe usa el predeterminado del catálogo. */
   onUpdateMetodologiaNoAplica: (v: string | undefined) => void;
+  /** #267 — motivo de la prueba no ejecutada (solo los campos del motivo). */
+  onUpdateMotivoNoEjecutada?: (cambio: CambioMotivoNoEjecutada) => void;
 }) {
   const Icon = GRUPO_ICONS[catalogo.grupo] ?? FileText;
   const accionesRef = useRef<HTMLTextAreaElement>(null);
@@ -267,7 +275,7 @@ export function SeccionCard({
         <button
           type="button"
           onClick={onToggleNoEjecutada}
-          title="Marcar: no se pudo ejecutar por falla de un componente"
+          title="Marcar: la prueba aplica pero no se pudo ejecutar (luego elija el motivo)"
           className={`flex-shrink-0 p-1 rounded-lg transition-colors ${
             noEjecutada ? "bg-amber-100" : "hover:bg-slate-100"
           }`}
@@ -334,7 +342,7 @@ export function SeccionCard({
             <p className="text-xs text-slate-500 font-medium leading-relaxed">
               {sinCriterio
                 ? "Esta prueba es de carácter descriptivo/referencial y no define un criterio de aceptación: su concepto es Referencia y no afecta el concepto general del equipo."
-                : "El concepto (Conforme / No conforme) se calcula automáticamente a partir de los datos capturados de la prueba. Usa el interruptor para marcar la prueba como no aplicable, o el ícono de llave si la prueba aplica pero no se pudo ejecutar por falla de un componente."}
+                : "El concepto (Conforme / No conforme) se calcula automáticamente a partir de los datos capturados de la prueba. Usa el interruptor para marcar la prueba como no aplicable, o el ícono de llave si la prueba aplica pero no se pudo ejecutar (falla, equipo no disponible, falta de accesorios u otro motivo)."}
             </p>
           </div>
 
@@ -361,6 +369,16 @@ export function SeccionCard({
                 </p>
               </div>
             </div>
+          )}
+
+          {/* #267 — motivo de la no ejecutada: decide la leyenda del Concepto y
+              la acción predeterminada (vacía = se usa la del motivo). */}
+          {noEjecutada && onUpdateMotivoNoEjecutada && (
+            <MotivoNoEjecutadaCampo
+              codigo={catalogo.codigo}
+              seccion={seccion}
+              onGuardar={onUpdateMotivoNoEjecutada}
+            />
           )}
 
           {/* Acciones correctivas — 2.1/2.2/2.13 traen predeterminado editable
@@ -406,7 +424,7 @@ export function SeccionCard({
                   defaultValue={seccion.acciones_correctivas ?? ""}
                   placeholder={
                     conceptoEfectivo === "No_favorable_no_ejecutada"
-                      ? "Describa la falla del componente que impidió ejecutar la prueba..."
+                      ? textosNoEjecutada(seccion).accion
                       : "Describa las acciones correctivas requeridas..."
                   }
                   onBlur={(e) => handleUpdateAcciones(e.target.value)}
@@ -1082,6 +1100,9 @@ export function PreInformeModulo({ visitaId: id }: { visitaId: string }) {
                 // `null` para limpiar, igual que `observaciones`.
                 seccion.id && updateSeccion(seccion.id, { metodologia_no_aplica: v ?? null })
               }
+              onUpdateMotivoNoEjecutada={(cambio) =>
+                seccion.id && updateSeccion(seccion.id, cambio)
+              }
             />
           );
         })}
@@ -1092,7 +1113,7 @@ export function PreInformeModulo({ visitaId: id }: { visitaId: string }) {
         <p className="text-xs font-medium text-slate-400 px-1">Secciones finales</p>
         {[
           { label: "Resumen de resultados", desc: "Tabla resumen auto-generada" },
-          { label: "Concepto general", desc: "Favorable / No favorable" },
+          { label: "Concepto general", desc: "Favorable / Condicionado / No favorable" },
           { label: "Acciones correctivas", desc: "Consolidado de acciones" },
           { label: "Observaciones generales", desc: "Notas del fisico" },
           { label: "Firmas", desc: "Director tecnico y responsable de visita" },

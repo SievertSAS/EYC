@@ -14,7 +14,8 @@ import { db } from "@/lib/db";
 import { randomUUID } from "@/lib/uuid";
 import { resetTestDb } from "@/test/db-reset";
 import { seedGraph } from "@/test/seed";
-import { latin1, pdfText } from "@/test/pdf-text";
+import { latin1, pdfText, pdfTextoCorrido } from "@/test/pdf-text";
+import { MOTIVOS_NO_EJECUTADA } from "@/lib/equipos/no-ejecutada";
 import type { ConvInformeSeccion } from "@/lib/equipos/convencional/db/types";
 import {
   generarPreInforme,
@@ -1767,5 +1768,156 @@ describe("2.8 — concepto 'Referencia' cuando la prueba aplica", () => {
     const text = await pdfText((await generarPreInforme(visitaId))!);
     expect(text).toContain("(NO EJECUTADA) Tj");
     expect(text).not.toContain("REFERENCIA");
+  });
+});
+
+// #267: una prueba "No se pudo ejecutar" deja el concepto general CONDICIONADO
+// (no PENDIENTE), no bloquea la versión oficial (#243) y su motivo decide la
+// leyenda del Concepto y la acción correctiva predeterminada.
+describe("#267 — prueba no ejecutada: motivo y concepto CONDICIONADO", () => {
+  // #267: sin motivo = falla de un componente, con los textos del módulo compartido.
+  const FALLA = MOTIVOS_NO_EJECUTADA.find((m) => m.id === "falla_componente")!;
+
+  /**
+   * Visita CONVENCIONAL con todas las pruebas en No aplica salvo las indicadas
+   * (así ninguna queda pendiente por falta de datos, salvo que se pida).
+   */
+  async function pdfCon(
+    secciones: Record<string, Partial<ConvInformeSeccion>>,
+    estadoVisita: "en_progreso" | "aprobada" = "en_progreso",
+    extra?: (visitaId: string) => Promise<unknown>
+  ) {
+    const { visita } = await seedGraph({ tipoEquipo: "CONVENCIONAL", estadoVisita });
+    await db.conv_informe_secciones.bulkAdd(
+      Array.from({ length: 21 }, (_, i) => {
+        const codigo = `2.${i + 1}`;
+        return {
+          id: randomUUID(),
+          visita_id: visita!.id!,
+          prueba_codigo: codigo,
+          orden: i + 1,
+          incluida: false,
+          sync_status: "synced" as const,
+          last_modified: new Date().toISOString(),
+          ...secciones[codigo],
+        };
+      })
+    );
+    await extra?.(visita!.id!);
+    return generarPreInforme(visita!.id!);
+  }
+  const noEjecutada = (over: Partial<ConvInformeSeccion> = {}): Partial<ConvInformeSeccion> => ({
+    incluida: true,
+    concepto: "No_favorable_no_ejecutada",
+    ...over,
+  });
+
+  it("versión oficial con una prueba no ejecutada SÍ se genera (antes null, #243) y dice CONDICIONADO", async () => {
+    const blob = await pdfCon({ "2.12": noEjecutada() }, "aprobada");
+    expect(blob).not.toBeNull();
+    const texto = await pdfTextoCorrido(blob!);
+    expect(texto).toContain("desempeño del equipo evaluado es: CONDICIONADO");
+    expect(texto).toContain(
+      "El concepto queda condicionado a la realización de la prueba que no se pudo ejecutar durante la visita, identificada como NO EJECUTADA en el resumen de resultados."
+    );
+    expect(texto).not.toContain("PENDIENTE");
+  });
+
+  it("dos no ejecutadas: la nota del CONDICIONADO va en plural", async () => {
+    const texto = await pdfTextoCorrido(
+      (await pdfCon({ "2.12": noEjecutada(), "2.13": noEjecutada() }))!
+    );
+    expect(texto).toContain(
+      "El concepto queda condicionado a la realización de las 2 pruebas que no se pudieron ejecutar durante la visita, identificadas como NO EJECUTADA en el resumen de resultados."
+    );
+  });
+
+  it("borrador solo con una no ejecutada: CONDICIONADO, sin el aviso 'Quedan 0 pruebas…'", async () => {
+    const texto = await pdfTextoCorrido((await pdfCon({ "2.12": noEjecutada() }))!);
+    expect(texto).toContain("es: CONDICIONADO");
+    expect(texto).not.toContain("sin datos suficientes");
+    expect(texto).not.toMatch(/Quedan? 0/);
+  });
+
+  it("una pendiente real y una no ejecutada: PENDIENTE y el aviso las cuenta por separado", async () => {
+    const texto = await pdfTextoCorrido(
+      (await pdfCon({ "2.11": { incluida: true }, "2.12": noEjecutada() }))!
+    );
+    expect(texto).toContain("es: PENDIENTE");
+    expect(texto).toContain(
+      "Queda 1 prueba sin datos suficientes para emitir concepto. El concepto definitivo del equipo se emitirá al completarla."
+    );
+    expect(texto).toContain(
+      "Queda 1 prueba que no se pudo ejecutar. El concepto definitivo del equipo se emitirá al realizarla."
+    );
+  });
+
+  it("versión oficial con una pendiente real sigue sin emitirse (null)", async () => {
+    expect(await pdfCon({ "2.11": { incluida: true } }, "aprobada")).toBeNull();
+  });
+
+  it("un No conforme gana a la no ejecutada: NO FAVORABLE", async () => {
+    const blob = await pdfCon(
+      { "2.1": { incluida: true }, "2.12": noEjecutada() },
+      "aprobada",
+      (visitaId) =>
+        db.conv_mediciones.add({
+          id: randomUUID(),
+          visita_id: visitaId,
+          punto_numero: 1,
+          ubicacion_descripcion: "Control",
+          concepto: "No_conforme",
+        })
+    );
+    const texto = await pdfTextoCorrido(blob!);
+    expect(texto).toContain("es: NO FAVORABLE");
+    expect(texto).not.toContain("CONDICIONADO");
+  });
+
+  it.each(MOTIVOS_NO_EJECUTADA.filter((m) => m.id !== "otro").map((m) => [m.id, m] as const))(
+    "motivo %s: imprime su leyenda y su acción predeterminada",
+    async (_, m) => {
+      const texto = await pdfTextoCorrido(
+        (await pdfCon({ "2.12": noEjecutada({ motivo_no_ejecutada: m.id }) }))!
+      );
+      expect(texto).toContain(m.leyenda);
+      expect(texto).toContain(m.accion);
+    }
+  );
+
+  it("motivo 'otro': la leyenda usa el detalle escrito por el ingeniero", async () => {
+    const texto = await pdfTextoCorrido(
+      (await pdfCon({
+        "2.12": noEjecutada({
+          motivo_no_ejecutada: "otro",
+          motivo_no_ejecutada_detalle: "el servicio suspendió la atención",
+        }),
+      }))!
+    );
+    expect(texto).toContain(
+      "La prueba aplica al equipo evaluado, pero no pudo ejecutarse durante la visita: el servicio suspendió la atención. Se documenta como pendiente de realización."
+    );
+    expect(texto).toContain("Reprogramar la realización de la prueba una vez resuelta la causa.");
+  });
+
+  it("la acción editada por el ingeniero gana a la predeterminada del motivo", async () => {
+    const texto = await pdfTextoCorrido(
+      (await pdfCon({
+        "2.12": noEjecutada({
+          motivo_no_ejecutada: "equipo_no_disponible",
+          acciones_correctivas: "ACCION-EDITADA-2-12",
+        }),
+      }))!
+    );
+    expect(texto).toContain("ACCION-EDITADA-2-12");
+    expect(texto).not.toContain(
+      "Coordinar con el servicio un espacio con el equipo disponible para realizar la prueba."
+    );
+  });
+
+  it("sin motivo (filas anteriores): leyenda y acción de falla_componente", async () => {
+    const texto = await pdfTextoCorrido((await pdfCon({ "2.12": noEjecutada() }))!);
+    expect(texto).toContain(FALLA.leyenda);
+    expect(texto).toContain(FALLA.accion);
   });
 });

@@ -173,7 +173,7 @@ export type NivelVeredicto = "seccion" | "celda";
 
 /**
  * Colores por etiqueta de veredicto. Acepta las dos familias de vocabulario:
- *  - nivel sección/general: FAVORABLE / NO FAVORABLE / PENDIENTE / NO APLICA /
+ *  - nivel sección/general: FAVORABLE / NO FAVORABLE / PENDIENTE / CONDICIONADO / NO APLICA /
  *    REFERENCIA (2.8, neutro como NO APLICA)
  *  - nivel celda de medición: Conforme / No conforme / No aplica / —
  * Devuelve `COLOR_GRAY` para "no aplica", "referencia" y desconocidos.
@@ -197,7 +197,8 @@ function normalizarVeredicto(label: string | undefined | null): ClaseVeredicto {
   const s = (label ?? "").trim().toLowerCase().replace(/_/g, " ");
   if (s === "favorable" || s === "conforme") return "ok";
   if (s === "no favorable" || s === "no conforme") return "bad";
-  if (s === "pendiente" || s === "no concluyente") return "pendiente";
+  // CONDICIONADO (#267) comparte el ámbar de PENDIENTE.
+  if (s === "pendiente" || s === "no concluyente" || s === "condicionado") return "pendiente";
   return "neutro";
 }
 

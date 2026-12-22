@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import type { ConceptoGeneral } from "../types";
-import { conceptoEfectivo, hayNoFavorable } from "../pruebas/concepto";
+import { conceptoEfectivo, conceptoGeneralDe } from "../pruebas/concepto";
 import { CATALOGO_SECCIONES_PERI } from "./informe-secciones";
 import { cargarTablasPeri, evaluarConceptoPruebaPeri } from "./evaluacion";
 
@@ -8,8 +8,9 @@ import { cargarTablasPeri, evaluarConceptoPruebaPeri } from "./evaluacion";
  * Hook `evaluarConceptoGeneral` de PERIAPICAL (supuesto 8). Recorre el
  * catálogo 3.A.1–3.A.9 (no solo las filas guardadas de `conv_informe_secciones`):
  * una prueba nunca abierta en el pre-informe también cuenta. Una fila ausente
- * es `incluida` por defecto. Regla compartida: cualquier No conforme (o
- * "No favorable no ejecutada") -> NO_FAVORABLE; pendiente y No aplica no fallan.
+ * es `incluida` por defecto. Regla compartida `conceptoGeneralDe` (#267):
+ * cualquier No conforme -> NO_FAVORABLE; si no, "no ejecutada" -> CONDICIONADO;
+ * pendiente y No aplica no fallan.
  */
 export async function evaluarConceptoGeneral(visitaId: string): Promise<ConceptoGeneral> {
   const [filas, datos] = await Promise.all([
@@ -24,5 +25,5 @@ export async function evaluarConceptoGeneral(visitaId: string): Promise<Concepto
       () => evaluarConceptoPruebaPeri(c.codigo, datos)
     );
   });
-  return hayNoFavorable(efectivos) ? "NO_FAVORABLE" : "FAVORABLE";
+  return conceptoGeneralDe(efectivos);
 }

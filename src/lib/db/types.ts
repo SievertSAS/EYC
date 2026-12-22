@@ -1052,7 +1052,7 @@ export interface Informe extends Partial<SyncFields> {
   plantilla?: string;
   titulo?: string;
   version_actual: number;
-  concepto_general?: "FAVORABLE" | "NO_FAVORABLE";
+  concepto_general?: "FAVORABLE" | "NO_FAVORABLE" | "CONDICIONADO";
   /** Token UUID único para validación vía QR */
   qr_token: string;
   qr_url?: string;

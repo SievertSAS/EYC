@@ -3,6 +3,7 @@
 import { use, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
+import { ConceptoGeneralBadge } from "@/components/concepto-general-badge";
 import { useDb } from "@/components/db-provider";
 import { useRole } from "@/components/role-provider";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,8 +14,6 @@ import {
   Building2,
   Radio,
   Calendar,
-  CheckCircle2,
-  XCircle,
   Clock,
   QrCode,
   Hash,
@@ -208,20 +207,7 @@ export default function InformeDetailPage({ params }: { params: Promise<{ id: st
               </h2>
               <p className="text-sm text-slate-500 font-medium">{cliente?.nombre_cliente}</p>
             </div>
-            <span
-              className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                informe.concepto_general === "FAVORABLE"
-                  ? "bg-emerald-100 text-emerald-700 border border-emerald-200"
-                  : "bg-red-100 text-red-600 border border-red-200"
-              }`}
-            >
-              {informe.concepto_general === "FAVORABLE" ? (
-                <CheckCircle2 className="w-3 h-3 inline mr-1" />
-              ) : (
-                <XCircle className="w-3 h-3 inline mr-1" />
-              )}
-              {informe.concepto_general}
-            </span>
+            <ConceptoGeneralBadge concepto={informe.concepto_general} />
           </div>
 
           {/* Metadata grid */}

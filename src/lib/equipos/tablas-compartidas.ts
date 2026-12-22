@@ -34,5 +34,14 @@ export interface ExcepcionPermitida {
   motivo: string;
 }
 
-/** Excepciones deliberadas a las reglas 1 y 2. Vacío: ninguna migración las necesita. */
-export const PERMITIDAS: readonly ExcepcionPermitida[] = [];
+/** Excepciones deliberadas a las reglas 1 y 2. */
+export const PERMITIDAS: readonly ExcepcionPermitida[] = [
+  {
+    archivo: "062_no_ejecutada_condicionado.sql",
+    regla: "ADD_COLUMN",
+    motivo:
+      "#267: motivo_no_ejecutada(_detalle) de conv_informe_secciones es el motivo de una prueba " +
+      "'No se pudo ejecutar'; significa lo mismo para CONVENCIONAL y PERIAPICAL (mismo editor, " +
+      "mismos textos en @/lib/equipos/no-ejecutada), no es propio de un equipo.",
+  },
+];

@@ -6,7 +6,9 @@ import { seedGraph } from "@/test/seed";
 import type { EstadoVisita } from "@/lib/db/types";
 import { CATALOGO_SECCIONES_PERI } from "@/lib/equipos/periapical/informe-secciones";
 import { cargarAdaptadorPdf } from "./adaptadores-pdf";
-import { pdfTextoOperadores } from "@/test/pdf-text";
+import { pdfTextoCorrido, pdfTextoOperadores } from "@/test/pdf-text";
+import { MOTIVOS_NO_EJECUTADA } from "@/lib/equipos/no-ejecutada";
+import type { PeriInformeSeccion } from "@/lib/equipos/periapical/db/types";
 import { plantillaPeri } from "@/test/plantilla-peri";
 import { resetLogoCache, resetMarcaAguaCache } from "./activos-informe";
 import { generarInformePeriapical } from "./generar-informe-periapical";
@@ -75,14 +77,15 @@ describe("generarInformePeriapical — guarda de pruebas pendientes", () => {
     }
   );
 
-  it("final con 'No favorable no ejecutada' cuenta como pendiente -> null", async () => {
+  it("#267: final con 'No favorable no ejecutada' ya no es pendiente -> se genera (#243)", async () => {
     const g = await seedGraph({ tipoEquipo: "PERIAPICAL", estadoVisita: "aprobada" });
     await sembrarSecciones(g.visita!.id!, {
       incluida: true,
       concepto: "No_favorable_no_ejecutada",
     });
-    vi.spyOn(logger, "warn").mockImplementation(() => {});
-    expect(await generarInformePeriapical(g.visita!.id!, await adaptador())).toBeNull();
+    const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    expect(await generarInformePeriapical(g.visita!.id!, await adaptador())).toBeInstanceOf(Blob);
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it("final con todas las secciones excluidas (No aplica) no dispara la guarda", async () => {
@@ -175,5 +178,125 @@ describe("generarInformePeriapical — renderizado según el modo", () => {
     const g = await seedGraph({ tipoEquipo: "PERIAPICAL" });
     const blob = await generarInformePeriapical(g.visita!.id!, await adaptador());
     expect(blob).toBeInstanceOf(Blob);
+  });
+});
+
+// #267: CONDICIONADO, motivo de la no ejecutada y aviso del concepto general.
+describe("generarInformePeriapical — #267 prueba no ejecutada", () => {
+  // #267: sin motivo = falla de un componente, con los textos del módulo compartido.
+  const FALLA = MOTIVOS_NO_EJECUTADA.find((m) => m.id === "falla_componente")!;
+
+  /** Todas las pruebas en No aplica salvo las indicadas. */
+  async function pdfCon(
+    secciones: Record<string, Partial<PeriInformeSeccion>>,
+    estadoVisita: EstadoVisita = "en_progreso",
+    extra?: (visitaId: string) => Promise<unknown>
+  ): Promise<Blob | null> {
+    const g = await seedGraph({ tipoEquipo: "PERIAPICAL", estadoVisita });
+    const id = g.visita!.id!;
+    await db.conv_informe_secciones.bulkAdd(
+      CATALOGO_SECCIONES_PERI.map((c, i) => ({
+        id: `s-${i}`,
+        visita_id: id,
+        prueba_codigo: c.codigo,
+        orden: i + 1,
+        incluida: false,
+        ...S,
+        ...secciones[c.codigo],
+      }))
+    );
+    await extra?.(id);
+    return generarInformePeriapical(id, await adaptador(), { plantilla: plantillaPeri() });
+  }
+  const noEjecutada = (over: Partial<PeriInformeSeccion> = {}): Partial<PeriInformeSeccion> => ({
+    incluida: true,
+    concepto: "No_favorable_no_ejecutada",
+    ...over,
+  });
+
+  it("oficial con una no ejecutada: se genera y el concepto es CONDICIONADO con su nota", async () => {
+    const blob = await pdfCon({ "3.A.4": noEjecutada() }, "aprobada");
+    expect(blob).toBeInstanceOf(Blob);
+    const texto = await pdfTextoCorrido(blob!);
+    expect(texto).toContain("desempeño del equipo evaluado es: CONDICIONADO");
+    expect(texto).toContain(
+      "El concepto queda condicionado a la realización de la prueba que no se pudo ejecutar durante la visita, identificada como NO EJECUTADA en el resumen de resultados."
+    );
+    expect(texto).not.toContain("PENDIENTE");
+  });
+
+  it("pendiente real + no ejecutada en borrador: PENDIENTE y el aviso las separa", async () => {
+    const texto = await pdfTextoCorrido(
+      (await pdfCon({ "3.A.4": noEjecutada(), "3.A.5": { incluida: true } }))!
+    );
+    expect(texto).toContain("es: PENDIENTE");
+    expect(texto).toContain("Queda 1 prueba sin datos suficientes para emitir concepto.");
+    expect(texto).toContain("Queda 1 prueba que no se pudo ejecutar.");
+  });
+
+  it("un No conforme gana a la no ejecutada: NO FAVORABLE", async () => {
+    const blob = await pdfCon(
+      { "3.A.1": { incluida: true }, "3.A.4": noEjecutada() },
+      "aprobada",
+      (id) =>
+        db.conv_mediciones.add({
+          id: "m-nc",
+          visita_id: id,
+          punto_numero: 1,
+          ubicacion_descripcion: "Control",
+          concepto: "No_conforme",
+          ...S,
+        })
+    );
+    const texto = await pdfTextoCorrido(blob!);
+    expect(texto).toContain("es: NO FAVORABLE");
+    expect(texto).not.toContain("CONDICIONADO");
+  });
+
+  it.each(MOTIVOS_NO_EJECUTADA.filter((m) => m.id !== "otro").map((m) => [m.id, m] as const))(
+    "motivo %s: leyenda en el Concepto y acción predeterminada (prueba y consolidado)",
+    async (_, m) => {
+      const texto = await pdfTextoCorrido(
+        (await pdfCon({ "3.A.4": noEjecutada({ motivo_no_ejecutada: m.id }) }))!
+      );
+      expect(texto).toContain(m.leyenda);
+      expect(texto.split(m.accion).length - 1).toBe(2);
+    }
+  );
+
+  it("motivo 'otro': la leyenda usa el detalle", async () => {
+    const texto = await pdfTextoCorrido(
+      (await pdfCon({
+        "3.A.4": noEjecutada({
+          motivo_no_ejecutada: "otro",
+          motivo_no_ejecutada_detalle: "el servicio suspendió la atención",
+        }),
+      }))!
+    );
+    expect(texto).toContain(
+      "no pudo ejecutarse durante la visita: el servicio suspendió la atención. Se documenta como pendiente de realización."
+    );
+    expect(texto).toContain("Reprogramar la realización de la prueba una vez resuelta la causa.");
+  });
+
+  it("la acción editada gana a la del motivo", async () => {
+    const texto = await pdfTextoCorrido(
+      (await pdfCon({
+        "3.A.4": noEjecutada({
+          motivo_no_ejecutada: "falta_accesorios",
+          acciones_correctivas: "ACCION-EDITADA-3A4",
+        }),
+      }))!
+    );
+    expect(texto).toContain("ACCION-EDITADA-3A4");
+    expect(texto).not.toContain(
+      "Disponer de los accesorios o insumos requeridos y reprogramar la realización de la prueba."
+    );
+  });
+
+  it("sin motivo: leyenda y acción de falla_componente", async () => {
+    const texto = await pdfTextoCorrido((await pdfCon({ "3.A.4": noEjecutada() }))!);
+    expect(texto).toContain(FALLA.leyenda);
+    expect(texto).toContain(FALLA.accion);
   });
 });

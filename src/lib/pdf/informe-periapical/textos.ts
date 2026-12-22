@@ -9,9 +9,7 @@
 import { formatCapturado } from "@/lib/decimal";
 import type { Veredicto } from "@/lib/equipos/pruebas/tipos";
 import type { DatosPeriapical } from "../datos-periapical";
-
-export const ACCION_NO_EJECUTADA =
-  "Corregir la falla que impidió la ejecución de la prueba y reprogramar su realización en una visita posterior.";
+import { textosNoEjecutada, type SeccionMotivoNoEjecutada } from "@/lib/equipos/no-ejecutada";
 
 const SIN_ACCIONES_PRUEBA = "No se requieren acciones correctivas.";
 
@@ -129,12 +127,13 @@ const CONCEPTO_PARRAFO: Record<string, { ok: string; mal: string }> = {
   },
 };
 
-const PARRAFO_NO_EJECUTADA =
-  "La prueba aplica al equipo evaluado, pero no pudo ejecutarse durante la visita debido a la falla de un componente. Se documenta como pendiente de repetición una vez subsanada la falla.";
-
 /** Párrafo bajo el veredicto; `undefined` para pendiente y no aplica (solo la etiqueta). */
-export function conceptoParrafo(codigo: string, efectivo: Veredicto): string | undefined {
-  if (efectivo === "No_favorable_no_ejecutada") return PARRAFO_NO_EJECUTADA;
+export function conceptoParrafo(
+  codigo: string,
+  efectivo: Veredicto,
+  motivo?: SeccionMotivoNoEjecutada
+): string | undefined {
+  if (efectivo === "No_favorable_no_ejecutada") return textosNoEjecutada(motivo ?? {}).leyenda;
   const t = CONCEPTO_PARRAFO[codigo];
   if (efectivo === "Conforme") return t?.ok ?? "La prueba cumple con los criterios establecidos.";
   if (efectivo === "No_conforme") {
@@ -149,11 +148,12 @@ export function conceptoParrafo(codigo: string, efectivo: Veredicto): string | u
 export function textoAcciones(
   editado: string | null | undefined,
   cat: { accionesConforme?: string; accionesNoConforme?: string },
-  efectivo: Veredicto
+  efectivo: Veredicto,
+  motivo?: SeccionMotivoNoEjecutada
 ): string {
   const guardado = editado?.trim();
   if (guardado) return guardado;
-  if (efectivo === "No_favorable_no_ejecutada") return ACCION_NO_EJECUTADA;
+  if (efectivo === "No_favorable_no_ejecutada") return textosNoEjecutada(motivo ?? {}).accion;
   if (efectivo === "No_conforme") return cat.accionesNoConforme || SIN_ACCIONES_PRUEBA;
   if (efectivo === "Conforme") return cat.accionesConforme || SIN_ACCIONES_PRUEBA;
   return SIN_ACCIONES_PRUEBA;

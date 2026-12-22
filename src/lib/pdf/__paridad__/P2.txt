@@ -66,7 +66,7 @@ T* (RADIOGRAFÍA INTRAORAL) Tj
 (CONCEPTO) Tj
 (18) Tj
 (ACCIONES CORRECTIVAS) Tj
-(18) Tj
+(19) Tj
 (PRE-INFORME) Tj
 (FT-LEC-6a | Versión 1 \(PRE-INFORME\) | Generado: 15/11/2026) Tj
 (Página 2 de 19) Tj
@@ -2780,11 +2780,30 @@ T* (\(%\)) Tj
 (falla) Tj
 (de) Tj
 (un) Tj
-(componente.) Tj
-(Se) Tj
-(documenta como pendiente de repetición una vez subsanada la falla.) Tj
+(componente) Tj
+(del) Tj
+(equipo. Se documenta como pendiente de repetición una vez subsanada la falla.) Tj
 (3.A.9.9. Acciones correctivas) Tj
-(Corregir la falla que impidió la ejecución de la prueba y reprogramar su realización en una visita posterior.) Tj
+(Corregir) Tj
+(la) Tj
+(falla) Tj
+(del) Tj
+(componente) Tj
+(que) Tj
+(impidió) Tj
+(la) Tj
+(ejecución) Tj
+(de) Tj
+(la) Tj
+(prueba) Tj
+(y) Tj
+(reprogramar) Tj
+(su) Tj
+(realización) Tj
+(en) Tj
+(una) Tj
+(visita) Tj
+(posterior.) Tj
 (RESUMEN DE RESULTADOS) Tj
 (Tabla 18. Resumen de resultados de las pruebas de control de calidad.) Tj
 (Prueba realizada) Tj
@@ -2849,9 +2868,6 @@ T* (Radiométrico) Tj
 (el) Tj
 (desempeño del equipo evaluado es:) Tj
 (NO FAVORABLE) Tj
-(ACCIONES CORRECTIVAS) Tj
-(3.A.1. Evaluación de las Condiciones Ambientales o Estudio Ambiental o Levantamiento Radiométrico) Tj
-(Acción sintética editada para la 3.A.1.) Tj
 (PRE-INFORME) Tj
 (FT-LEC-6a | Versión 1 \(PRE-INFORME\) | Generado: 15/11/2026) Tj
 (Página 18 de 19) Tj
@@ -2861,8 +2877,30 @@ T* (Radiométrico) Tj
 (Sievert) Tj
 (Control de Calidad  MARCA-SINT MODELO-SINT) Tj
 (CLINICA-SINTETICA S.A.S.) Tj
+(ACCIONES CORRECTIVAS) Tj
+(3.A.1. Evaluación de las Condiciones Ambientales o Estudio Ambiental o Levantamiento Radiométrico) Tj
+(Acción sintética editada para la 3.A.1.) Tj
 (3.A.9. Sistema de procesamiento de películas) Tj
-(Corregir la falla que impidió la ejecución de la prueba y reprogramar su realización en una visita posterior.) Tj
+(Corregir) Tj
+(la) Tj
+(falla) Tj
+(del) Tj
+(componente) Tj
+(que) Tj
+(impidió) Tj
+(la) Tj
+(ejecución) Tj
+(de) Tj
+(la) Tj
+(prueba) Tj
+(y) Tj
+(reprogramar) Tj
+(su) Tj
+(realización) Tj
+(en) Tj
+(una) Tj
+(visita) Tj
+(posterior.) Tj
 (FIRMAS) Tj
 (Responsable Sievert S.A.S:) Tj
 (DIRECTOR-SINT) Tj

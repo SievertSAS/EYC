@@ -277,6 +277,41 @@ describe("PreInformePeriModulo", () => {
       );
     });
 
+    it("#267: el motivo solo aparece con la prueba marcada y guarda solo motivo_no_ejecutada", async () => {
+      const { fila } = await montar();
+      const antes = await fila("3.A.4");
+      expect(screen.queryByRole("combobox", { name: "Motivo de no ejecución 3.A.4" })).toBeNull();
+      await db.conv_informe_secciones.update(antes.id!, { concepto: "No_favorable_no_ejecutada" });
+      const select = (await screen.findByRole(
+        "combobox",
+        { name: "Motivo de no ejecución 3.A.4" },
+        ESPERA_SIEMBRA
+      )) as HTMLSelectElement;
+      expect(select.value).toBe("falla_componente");
+      vi.mocked(updateAndSync).mockClear();
+      fireEvent.change(select, { target: { value: "condiciones_instalacion" } });
+      await waitFor(() =>
+        expect(vi.mocked(updateAndSync)).toHaveBeenCalledWith("conv_informe_secciones", antes.id, {
+          motivo_no_ejecutada: "condiciones_instalacion",
+        })
+      );
+      expect(vi.mocked(updateAndSync)).toHaveBeenCalledTimes(1);
+    });
+
+    it("#267: la acción correctiva de una no ejecutada trae la predeterminada del motivo", async () => {
+      const { fila } = await montar();
+      const antes = await fila("3.A.4");
+      await db.conv_informe_secciones.update(antes.id!, {
+        concepto: "No_favorable_no_ejecutada",
+        motivo_no_ejecutada: "equipo_no_disponible",
+      });
+      await waitFor(() =>
+        expect(screen.getByRole("textbox", { name: "Acciones correctivas 3.A.4" })).toHaveValue(
+          "Coordinar con el servicio un espacio con el equipo disponible para realizar la prueba."
+        )
+      );
+    });
+
     it("el texto de acciones se guarda con debounce", async () => {
       const { fila } = await montar();
       const antes = await fila("3.A.4");

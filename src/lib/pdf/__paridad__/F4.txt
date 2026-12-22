@@ -3538,9 +3538,9 @@ T* (\(mAs\)) Tj
 (falla) Tj
 (de) Tj
 (un) Tj
-(componente.) Tj
-(Se) Tj
-(documenta como pendiente de repetición una vez subsanada la falla.) Tj
+(componente) Tj
+(del) Tj
+(equipo. Se documenta como pendiente de repetición una vez subsanada la falla.) Tj
 (2.13.9. Acciones Correctivas) Tj
 (Corregir) Tj
 (la) Tj

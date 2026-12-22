@@ -941,8 +941,8 @@ export type EstadoGrupoPruebas = EstadoGrupo;
 /**
  * Estado de resolución de las 21 pruebas, agrupado por letra de grupo (A-E).
  * Una prueba cuenta como resuelta (no pendiente) si está excluida del
- * informe (incluida === false), si no tiene criterio evaluable (2.8), o si
- * el evaluador ya produjo un veredicto. Mismo criterio que usa el editor
+ * informe (incluida === false), si no tiene criterio evaluable (2.8), si está
+ * marcada "no se pudo ejecutar" (#267) o si el evaluador ya produjo un veredicto. Mismo criterio que usa el editor
  * del pre-informe para su contador de "pendientes".
  */
 export async function getEstadoPruebasPorGrupo(
@@ -953,11 +953,16 @@ export async function getEstadoPruebasPorGrupo(
     db.conv_informe_secciones.where("visita_id").equals(visitaId).toArray(),
   ]);
   const inclMap = new Map(secciones.map((s) => [s.prueba_codigo, s.incluida]));
+  const noEjecutadas = new Set(
+    secciones.filter((s) => s.concepto === "No_favorable_no_ejecutada").map((s) => s.prueba_codigo)
+  );
 
   return estadoPorGrupo(CATALOGO_SECCIONES, {
     // Sin fila (el pre-informe aún no se abrió): el valor inicial del switch.
     incluida: (codigo) => inclMap.get(codigo) ?? incluidaPorDefecto(codigo, datos),
     tieneCriterio,
+    // #267: "no se pudo ejecutar" es una prueba resuelta (CONDICIONADO), no pendiente.
+    noEjecutada: (codigo) => noEjecutadas.has(codigo),
     evaluar: (codigo) => evaluarConceptoPrueba(codigo, datos),
   });
 }

@@ -54,3 +54,17 @@ export async function pdfTextoOperadores(blob: Blob): Promise<string> {
   }
   return lineas.join("\n").replace(UUID_RE, "<uuid>") + "\n";
 }
+
+/**
+ * Texto corrido del PDF: los operandos de texto unidos por espacios, sin
+ * escapes de jsPDF. Un párrafo justificado se dibuja palabra por palabra y
+ * uno largo en varias líneas; así se puede buscar la frase completa.
+ */
+export async function pdfTextoCorrido(blob: Blob): Promise<string> {
+  const ops = await pdfTextoOperadores(blob);
+  const partes: string[] = [];
+  for (const m of ops.matchAll(/\(((?:\\.|[^\\)])*)\)\s*Tj/g)) {
+    partes.push(m[1].replace(/\\([()\\])/g, "$1"));
+  }
+  return partes.join(" ").replace(/\s+/g, " ");
+}

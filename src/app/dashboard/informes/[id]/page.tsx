@@ -23,6 +23,7 @@ import {
   Loader2,
   AlertCircle,
   AlertTriangle,
+  ClipboardCheck,
 } from "lucide-react";
 import Link from "next/link";
 import { generarPreInforme } from "@/lib/pdf/generar-pre-informe";
@@ -74,6 +75,8 @@ export default function InformeDetailPage({ params }: { params: Promise<{ id: st
   // → solo roles con `informes:editar` (por defecto, coordinador).
   const puedeVerInformes = hasPermission("informes");
   const puedePublicar = hasPermission("informes", "editar");
+  // #265: el enlace de vuelta a la visita solo si el rol puede ver visitas.
+  const puedeVerVisitas = hasPermission("visitas");
   const [publicando, setPublicando] = useState(false);
   const [publicarError, setPublicarError] = useState<string | null>(null);
 
@@ -113,6 +116,7 @@ export default function InformeDetailPage({ params }: { params: Promise<{ id: st
       ubicacion,
       cliente,
       visita,
+      solicitud,
       versiones: versionesEnriched.sort((a, b) => b.numero_version - a.numero_version),
       vigente,
     };
@@ -154,7 +158,8 @@ export default function InformeDetailPage({ params }: { params: Promise<{ id: st
     );
   }
 
-  const { informe, equipo, cliente, visita, versiones, vigente } = data;
+  const { informe, equipo, cliente, visita, solicitud, versiones, vigente } = data;
+  const etiquetaVisita = solicitud?.numero_solicitud ?? "Visita";
   const versionActual = versiones.find((v) => v.numero_version === informe.version_actual);
 
   async function handleRegenerar() {
@@ -206,6 +211,27 @@ export default function InformeDetailPage({ params }: { params: Promise<{ id: st
                 {informe.numero_informe}
               </h2>
               <p className="text-sm text-slate-500 font-medium">{cliente?.nombre_cliente}</p>
+              {visita?.id && (
+                <p
+                  data-testid="visita-del-informe"
+                  className="flex items-center gap-1 text-xs text-slate-500 font-medium"
+                >
+                  <ClipboardCheck className="w-3 h-3" aria-hidden />
+                  {puedeVerVisitas ? (
+                    // <a> y no <Link>: navegación dura al workspace (ver
+                    // src/lib/visita-nav.ts), que el Service Worker sirve offline.
+                    <a
+                      href={`/dashboard/visitas/${visita.id}`}
+                      aria-label={`Ver visita ${etiquetaVisita}`}
+                      className="font-mono text-primary hover:underline"
+                    >
+                      {etiquetaVisita}
+                    </a>
+                  ) : (
+                    <span className="font-mono">{etiquetaVisita}</span>
+                  )}
+                </p>
+              )}
             </div>
             <ConceptoGeneralBadge concepto={informe.concepto_general} />
           </div>

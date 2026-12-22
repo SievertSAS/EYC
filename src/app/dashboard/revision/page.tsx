@@ -8,6 +8,8 @@ import { useRole } from "@/components/role-provider";
 import { Card, CardContent } from "@/components/ui/card";
 import { ESTADO_CONFIG, esTecnicoAsignado } from "@/lib/workflow/visit-state-machine";
 import { getVisitCompleteness } from "@/lib/workflow/module-completeness";
+import { cargarInformesDeVisitas } from "@/lib/informes/cargar-informes-visitas";
+import { IdentificacionVisita } from "@/components/identificacion-visita";
 import {
   ShieldCheck,
   Building2,
@@ -42,6 +44,9 @@ export default function RevisionPage() {
       .filter(noBorrado)
       .filter((v) => role?.cargo !== "tecnico" || esTecnicoAsignado(v.tecnico_id, role.usuarioId));
 
+    // #265: informe + número de solicitud de toda la cola, en lote.
+    const informesMap = await cargarInformesDeVisitas(pendientes);
+
     const enriched = await Promise.all(
       pendientes.map(async (visita) => {
         const equipo = visita.equipo_id ? await db.equipos.get(visita.equipo_id) : undefined;
@@ -64,6 +69,7 @@ export default function RevisionPage() {
           cliente,
           tecnico,
           completeness,
+          identificacion: informesMap.get(visita.id!),
         };
       })
     );
@@ -122,62 +128,76 @@ export default function RevisionPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {pag.items.map(({ visita, equipo, ubicacion, sede, cliente, tecnico, completeness }) => {
-            const estado = ESTADO_CONFIG[visita.estado_visita];
-            return (
-              <Link key={visita.id} href={`/dashboard/revision/${visita.id}`}>
-                <Card className="border border-slate-200 shadow-none hover:border-slate-300 transition-all duration-300 rounded-lg bg-white group cursor-pointer overflow-hidden mb-3">
-                  <CardContent className="p-4 sm:p-5 md:p-6">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex-1 min-w-0 space-y-2">
-                        {/* Cliente */}
-                        <div className="flex items-start gap-2">
-                          <Building2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
-                          <p className="font-medium text-slate-900 text-sm sm:text-base leading-tight">
-                            {cliente?.nombre_cliente ?? "Sin cliente"}
-                          </p>
+          {pag.items.map(
+            ({
+              visita,
+              equipo,
+              ubicacion,
+              sede,
+              cliente,
+              tecnico,
+              completeness,
+              identificacion,
+            }) => {
+              const estado = ESTADO_CONFIG[visita.estado_visita];
+              return (
+                <Link key={visita.id} href={`/dashboard/revision/${visita.id}`}>
+                  <Card className="border border-slate-200 shadow-none hover:border-slate-300 transition-all duration-300 rounded-lg bg-white group cursor-pointer overflow-hidden mb-3">
+                    <CardContent className="p-4 sm:p-5 md:p-6">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1 min-w-0 space-y-2">
+                          {/* Cliente */}
+                          <div className="flex items-start gap-2">
+                            <Building2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                            <p className="font-medium text-slate-900 text-sm sm:text-base leading-tight">
+                              {cliente?.nombre_cliente ?? "Sin cliente"}
+                            </p>
+                          </div>
+
+                          {/* #265: solicitud + informe */}
+                          <IdentificacionVisita identificacion={identificacion} />
+
+                          {/* Detalles */}
+                          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] sm:text-xs text-slate-500 font-medium">
+                            <span className="flex items-center gap-1">
+                              <MapPin className="w-3 h-3" />
+                              {sede?.ciudad ?? "—"}, {ubicacion?.nombre_servicio ?? "—"}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <Radio className="w-3 h-3" />
+                              {equipo?.gen_marca} {equipo?.gen_modelo}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <User className="w-3 h-3" />
+                              {tecnico?.nombre ?? "Sin técnico"}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <Calendar className="w-3 h-3" />
+                              {visita.fecha_visita ?? "Sin fecha"}
+                            </span>
+                          </div>
+
+                          {/* Badges */}
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <span
+                              className={`px-2.5 py-1 rounded-full text-xs font-medium ${estado.bgColor} ${estado.color} border ${estado.borderColor}`}
+                            >
+                              {estado.label}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
+                              {completeness.completed}/{completeness.total} módulos
+                            </span>
+                          </div>
                         </div>
 
-                        {/* Detalles */}
-                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] sm:text-xs text-slate-500 font-medium">
-                          <span className="flex items-center gap-1">
-                            <MapPin className="w-3 h-3" />
-                            {sede?.ciudad ?? "—"}, {ubicacion?.nombre_servicio ?? "—"}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Radio className="w-3 h-3" />
-                            {equipo?.gen_marca} {equipo?.gen_modelo}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <User className="w-3 h-3" />
-                            {tecnico?.nombre ?? "Sin técnico"}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Calendar className="w-3 h-3" />
-                            {visita.fecha_visita ?? "Sin fecha"}
-                          </span>
-                        </div>
-
-                        {/* Badges */}
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                          <span
-                            className={`px-2.5 py-1 rounded-full text-xs font-medium ${estado.bgColor} ${estado.color} border ${estado.borderColor}`}
-                          >
-                            {estado.label}
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
-                            {completeness.completed}/{completeness.total} módulos
-                          </span>
-                        </div>
+                        <ArrowRight className="w-5 h-5 text-slate-300 flex-shrink-0 mt-1 group-hover:text-primary transition-colors" />
                       </div>
-
-                      <ArrowRight className="w-5 h-5 text-slate-300 flex-shrink-0 mt-1 group-hover:text-primary transition-colors" />
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
-            );
-          })}
+                    </CardContent>
+                  </Card>
+                </Link>
+              );
+            }
+          )}
           <Paginacion {...pag} onCambiar={setPagina} />
         </div>
       )}

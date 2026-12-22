@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { mayor, mayorOIgual, menor, menorOIgual } from "./comparar";
+import { iguales, mayor, mayorOIgual, menor, menorOIgual } from "./comparar";
 
 describe("comparar — límites con tolerancia de coma flotante (#268)", () => {
   describe("menorOIgual", () => {
@@ -81,6 +81,34 @@ describe("comparar — límites con tolerancia de coma flotante (#268)", () => {
     it("un valor claramente mayor sí lo es", () => {
       expect(mayor(6.01, 6)).toBe(true);
       expect(mayor(-4.99, -5)).toBe(true);
+    });
+  });
+
+  describe("iguales", () => {
+    it("absorbe artefactos de coma flotante (0.1 × 3 = 0.30000000000000004)", () => {
+      expect(iguales(0.1 * 3, 0.3)).toBe(true);
+      expect(iguales(7 * 0.5, 3.5)).toBe(true);
+      expect(iguales(1e6 * (1 + 1e-12), 1e6)).toBe(true);
+    });
+
+    it("diferencias reales no son iguales", () => {
+      expect(iguales(3.5, 3.6)).toBe(false);
+      expect(iguales(0.3, 0.30000001)).toBe(false);
+      expect(iguales(-5, 5)).toBe(false);
+    });
+
+    it("mismo resultado que la fórmula duplicada que reemplaza, también con no finitos", () => {
+      const viejo = (a: number, b: number) =>
+        Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+      const casos: [number, number][] = [
+        [Infinity, Infinity],
+        [Infinity, 1],
+        [NaN, NaN],
+        [0, -0],
+        [66, 66.00000000000001],
+        [3.5, 3.5000001],
+      ];
+      for (const [a, b] of casos) expect(iguales(a, b), `${a} vs ${b}`).toBe(viejo(a, b));
     });
   });
 });

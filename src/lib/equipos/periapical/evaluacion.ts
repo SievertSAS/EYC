@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import type { ParametroConsola } from "@/lib/db/types";
 import { muestraParametro } from "@/lib/equipos/parametros-consola";
-import { mayor, mayorOIgual, menor, menorOIgual } from "../pruebas/comparar";
+import { iguales, mayor, mayorOIgual, menor, menorOIgual } from "../pruebas/comparar";
 import { promedio } from "../pruebas/estadistica";
 import { evaluarInspeccion } from "../pruebas/inspeccion";
 import { evaluarContraBase, type ResultadoBase } from "../pruebas/kerma-base";
@@ -107,9 +107,6 @@ export function kvClinico(d: DatosEvalPeri): number | undefined {
 const alKvClinico = (kv: number | undefined) => (m: Disparo) =>
   kv === undefined || m.kv_nominal === kv;
 
-const IGUALES = (a: number, b: number) =>
-  Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
-
 /** mAs nominal de un disparo: `mas_nominal` o `mA × t` nominales. */
 export function masNominal(m: Disparo): number | undefined {
   if (m.mas_nominal != null) return m.mas_nominal;
@@ -146,7 +143,7 @@ export function calcularKermaBasePeri(d: DatosEvalPeri): ResultadoKermaBasePeri 
       ? b.tecnica_ma * b.tecnica_tiempo_s
       : undefined);
   const coincide = (a: number | undefined, base: number | undefined) =>
-    a == null || base == null || IGUALES(a, base);
+    a == null || base == null || iguales(a, base);
   const tecnicaCoincide =
     coincide(actual.kv, b?.tecnica_kv) &&
     coincide(actual.mas, masBase) &&

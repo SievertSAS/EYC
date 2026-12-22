@@ -45,3 +45,12 @@ export function menor(a: number, b: number): boolean {
 export function mayor(a: number, b: number): boolean {
   return finitos(a, b) ? a > b + eps(a, b) : a > b;
 }
+
+/**
+ * `a` y `b` iguales salvo artefactos de coma flotante (técnica actual vs. la
+ * de la línea base, valores comunes de una captura). Misma fórmula en crudo,
+ * sin rama para no finitos: `iguales(Infinity, Infinity)` es `false`.
+ */
+export function iguales(a: number, b: number): boolean {
+  return Math.abs(a - b) <= eps(a, b);
+}

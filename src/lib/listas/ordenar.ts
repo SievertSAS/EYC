@@ -93,3 +93,21 @@ export function ordenarFilas<T, C extends string>(
     })
     .map(({ fila }) => fila);
 }
+
+/** Query params del orden en los listados que guardan sus filtros en la URL. */
+export const PARAM_ORDEN = "orden";
+export const PARAM_SENTIDO = "dir";
+
+/**
+ * Orden pedido en `?orden=col&dir=desc`. Una columna fuera de `columnas` es
+ * "sin orden"; un sentido distinto de `desc` es ascendente (por defecto, no
+ * se escribe).
+ */
+export function parseOrden<C extends string>(
+  params: URLSearchParams,
+  columnas: readonly C[]
+): OrdenColumna<C> | null {
+  const columna = params.get(PARAM_ORDEN);
+  if (!columna || !(columnas as readonly string[]).includes(columna)) return null;
+  return { columna: columna as C, sentido: params.get(PARAM_SENTIDO) === "desc" ? "desc" : "asc" };
+}

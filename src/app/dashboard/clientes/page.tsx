@@ -7,19 +7,17 @@ import { useDb } from "@/components/db-provider";
 import { useRole } from "@/components/role-provider";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Building2, Search, Plus, MapPin, ArrowRight, Loader2, Radio } from "lucide-react";
+import { Building2, Plus, MapPin, ArrowRight, Loader2, Radio } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ClienteFormDialog } from "@/components/cliente-form-dialog";
+import { TableRow, TableHead, TableCell } from "@/components/ui/table";
 import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@/components/ui/table";
+  CampoBusqueda,
+  ListaLayout,
+  ListaToolbar,
+  TablaLista,
+} from "@/components/listas/lista-layout";
 import { Paginacion } from "@/components/listas/paginacion";
 import { paginar } from "@/lib/listas/paginacion";
 import { EncabezadoOrdenable } from "@/components/listas/encabezado-ordenable";
@@ -121,17 +119,16 @@ export default function ClientesPage() {
   const pag = paginar(ordenarFilas(filtered, orden, ORDEN_CLIENTES), pagina);
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">Clientes</h2>
-          <p className="text-slate-500 font-medium text-sm md:text-lg mt-1">
-            {data.length} cliente{data.length !== 1 ? "s" : ""} registrado
-            {data.length !== 1 ? "s" : ""}
-          </p>
-        </div>
-        {canCreate && (
+    <ListaLayout
+      titulo="Clientes"
+      descripcion={
+        <>
+          {data.length} cliente{data.length !== 1 ? "s" : ""} registrado
+          {data.length !== 1 ? "s" : ""}
+        </>
+      }
+      acciones={
+        canCreate && (
           <Button
             className="rounded-lg font-medium bg-primary hover:bg-primary/90 text-white h-11 px-5"
             onClick={() => setDialogOpen(true)}
@@ -140,23 +137,21 @@ export default function ClientesPage() {
             <span className="hidden sm:inline">Nuevo Cliente</span>
             <span className="sm:hidden">Nuevo</span>
           </Button>
-        )}
-      </div>
-
-      {/* Buscador */}
-      <div className="relative">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-        <Input
-          className="rounded-lg border-slate-200 focus:border-primary font-medium h-11 pl-10"
-          placeholder="Buscar por nombre o NIT..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPagina(1);
-          }}
-        />
-      </div>
-
+        )
+      }
+      filtros={
+        <ListaToolbar>
+          <CampoBusqueda
+            value={search}
+            onChange={(v) => {
+              setSearch(v);
+              setPagina(1);
+            }}
+            placeholder="Buscar por nombre o NIT..."
+          />
+        </ListaToolbar>
+      }
+    >
       {/* Lista */}
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
@@ -175,77 +170,73 @@ export default function ClientesPage() {
       ) : (
         <>
           {/* Tabla (escritorio) */}
-          <Card className="border border-slate-200 shadow-none rounded-lg bg-white overflow-hidden hidden md:block">
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <EncabezadoOrdenable columna="cliente" orden={orden} onOrdenar={ordenarPor}>
-                      Cliente
-                    </EncabezadoOrdenable>
-                    <EncabezadoOrdenable columna="nit" orden={orden} onOrdenar={ordenarPor}>
-                      NIT
-                    </EncabezadoOrdenable>
-                    <EncabezadoOrdenable columna="naturaleza" orden={orden} onOrdenar={ordenarPor}>
-                      Naturaleza
-                    </EncabezadoOrdenable>
-                    <EncabezadoOrdenable
-                      columna="sedes"
-                      orden={orden}
-                      onOrdenar={ordenarPor}
-                      className="text-center"
-                    >
-                      Sedes
-                    </EncabezadoOrdenable>
-                    <EncabezadoOrdenable
-                      columna="equipos"
-                      orden={orden}
-                      onOrdenar={ordenarPor}
-                      className="text-center"
-                    >
-                      Equipos
-                    </EncabezadoOrdenable>
-                    <TableHead className="w-10" aria-label="Abrir" />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {pag.items.map(({ cliente, sedes, equipos }) => (
-                    <TableRow
-                      key={cliente.id}
-                      className="cursor-pointer group"
-                      onClick={() => router.push(`/dashboard/clientes/${cliente.id}`)}
-                    >
-                      <TableCell>
-                        <p className="font-medium text-slate-900 line-clamp-2 max-w-xs">
-                          {cliente.nombre_cliente}
-                        </p>
-                      </TableCell>
-                      <TableCell className="text-slate-600 whitespace-nowrap">
-                        {cliente.nit}
-                        {cliente.digito_verificacion ? `-${cliente.digito_verificacion}` : ""}
-                      </TableCell>
-                      <TableCell className="text-slate-600 capitalize">
-                        {cliente.naturaleza ?? "—"}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200">
-                          {sedes}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
-                          {equipos}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-primary transition-colors" />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+          <TablaLista
+            pagina={pag.pagina}
+            encabezado={
+              <TableRow>
+                <EncabezadoOrdenable columna="cliente" orden={orden} onOrdenar={ordenarPor}>
+                  Cliente
+                </EncabezadoOrdenable>
+                <EncabezadoOrdenable columna="nit" orden={orden} onOrdenar={ordenarPor}>
+                  NIT
+                </EncabezadoOrdenable>
+                <EncabezadoOrdenable columna="naturaleza" orden={orden} onOrdenar={ordenarPor}>
+                  Naturaleza
+                </EncabezadoOrdenable>
+                <EncabezadoOrdenable
+                  columna="sedes"
+                  orden={orden}
+                  onOrdenar={ordenarPor}
+                  className="text-center"
+                >
+                  Sedes
+                </EncabezadoOrdenable>
+                <EncabezadoOrdenable
+                  columna="equipos"
+                  orden={orden}
+                  onOrdenar={ordenarPor}
+                  className="text-center"
+                >
+                  Equipos
+                </EncabezadoOrdenable>
+                <TableHead className="w-10" aria-label="Abrir" />
+              </TableRow>
+            }
+          >
+            {pag.items.map(({ cliente, sedes, equipos }) => (
+              <TableRow
+                key={cliente.id}
+                className="cursor-pointer group"
+                onClick={() => router.push(`/dashboard/clientes/${cliente.id}`)}
+              >
+                <TableCell>
+                  <p className="font-medium text-slate-900 line-clamp-2 max-w-xs">
+                    {cliente.nombre_cliente}
+                  </p>
+                </TableCell>
+                <TableCell className="text-slate-600 whitespace-nowrap">
+                  {cliente.nit}
+                  {cliente.digito_verificacion ? `-${cliente.digito_verificacion}` : ""}
+                </TableCell>
+                <TableCell className="text-slate-600 capitalize">
+                  {cliente.naturaleza ?? "—"}
+                </TableCell>
+                <TableCell className="text-center">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200">
+                    {sedes}
+                  </span>
+                </TableCell>
+                <TableCell className="text-center">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
+                    {equipos}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-primary transition-colors" />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TablaLista>
 
           {/* Tarjetas (móvil) */}
           <div className="space-y-3 md:hidden">
@@ -294,6 +285,6 @@ export default function ClientesPage() {
 
       {/* Dialog crear cliente */}
       <ClienteFormDialog open={dialogOpen} onOpenChange={setDialogOpen} />
-    </div>
+    </ListaLayout>
   );
 }

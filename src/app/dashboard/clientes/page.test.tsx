@@ -10,6 +10,7 @@ import { makeCliente } from "@/test/factories";
 // ============================================================
 
 const role = makeRole("coordinador");
+import { esperarLayoutDeTabla } from "@/test/lista-layout";
 vi.mock("@/components/db-provider", () => ({ useDb: () => ({ isReady: true }) }));
 vi.mock("@/components/role-provider", () => ({ useRole: () => role }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -80,5 +81,16 @@ describe("ClientesPage — orden por columna", () => {
     const ordenables = encabezados.filter((th) => th.hasAttribute("aria-sort"));
     expect(ordenables).toHaveLength(5);
     expect(screen.getByRole("columnheader", { name: "Abrir" })).not.toHaveAttribute("aria-sort");
+  });
+});
+
+describe("ClientesPage — layout (#291)", () => {
+  it("solo la tabla hace scroll: búsqueda en la barra fija y paginación fuera del scroll", async () => {
+    await sembrar();
+    render(<ClientesPage />);
+    await screen.findByRole("table");
+    const toolbar = esperarLayoutDeTabla();
+    expect(within(toolbar).getByPlaceholderText(/Buscar por nombre o NIT/)).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Paginación" })).toBeInTheDocument();
   });
 });

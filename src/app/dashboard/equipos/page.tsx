@@ -6,11 +6,9 @@ import { db, noBorrado } from "@/lib/db";
 import { useDb } from "@/components/db-provider";
 import { useRole } from "@/components/role-provider";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   Radio,
-  Search,
   Building2,
   MapPin,
   Hash,
@@ -21,19 +19,18 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@/components/ui/table";
+import { TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { etiquetaTipoEquipo, tipoEquipoVisible } from "@/lib/db/types";
 import { tiposFiltroEquipos } from "@/lib/listas/tipos-filtro-equipos";
 import type { Cliente, Equipo, Sede, UbicacionRx } from "@/lib/db/types";
 import { formatFechaParcial } from "@/lib/fecha-parcial";
 import { EquipoFormDialog } from "@/components/equipo-form-dialog";
+import {
+  CampoBusqueda,
+  ListaLayout,
+  ListaToolbar,
+  TablaLista,
+} from "@/components/listas/lista-layout";
 import { Paginacion } from "@/components/listas/paginacion";
 import { paginar } from "@/lib/listas/paginacion";
 import { EncabezadoOrdenable } from "@/components/listas/encabezado-ordenable";
@@ -147,72 +144,64 @@ export default function EquiposPage() {
   const activeTipos = tiposFiltroEquipos(data.map((d) => d.equipo));
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">Equipos</h2>
-        <p className="text-slate-500 font-medium text-sm md:text-lg mt-1">
-          Inventario de equipos de rayos X — {data.length} registrados
-        </p>
-      </div>
-
-      {/* Búsqueda */}
-      <div className="relative">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-        <Input
-          className="pl-10 rounded-lg border-slate-200 focus:border-primary font-medium h-11"
-          placeholder="Buscar por marca, modelo, serie, cliente..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPagina(1);
-          }}
-        />
-      </div>
-
-      {/* Filtro por tipo */}
-      {activeTipos.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-          <button
-            onClick={() => cambiarTipo("todos")}
-            className={`px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${
-              tipoFilter === "todos"
-                ? "bg-primary text-white shadow-md"
-                : "bg-white text-slate-500 border border-slate-200 hover:bg-primary/5"
-            }`}
-          >
-            Todos
-            <span
-              className={`ml-1.5 px-1.5 py-0.5 rounded-full text-xs ${
-                tipoFilter === "todos" ? "bg-white/20" : "bg-slate-100"
-              }`}
-            >
-              {data.length}
-            </span>
-          </button>
-          {activeTipos.map((tipo) => (
-            <button
-              key={tipo}
-              onClick={() => cambiarTipo(tipoFilter === tipo ? "todos" : tipo)}
-              className={`px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${
-                tipoFilter === tipo
-                  ? "bg-primary text-white shadow-md"
-                  : "bg-white text-slate-500 border border-slate-200 hover:bg-primary/5"
-              }`}
-            >
-              {etiquetaTipoEquipo({ tipo_equipo: tipo })}
-              <span
-                className={`ml-1.5 px-1.5 py-0.5 rounded-full text-xs ${
-                  tipoFilter === tipo ? "bg-white/20" : "bg-slate-100"
+    <ListaLayout
+      titulo="Equipos"
+      descripcion={<>Inventario de equipos de rayos X — {data.length} registrados</>}
+      filtros={
+        <ListaToolbar>
+          <CampoBusqueda
+            value={search}
+            onChange={(v) => {
+              setSearch(v);
+              setPagina(1);
+            }}
+            placeholder="Buscar por marca, modelo, serie, cliente..."
+          />
+          {/* Filtro por tipo */}
+          {activeTipos.length > 0 && (
+            <div className="flex min-w-0 max-w-full gap-2 overflow-x-auto pb-1">
+              <button
+                onClick={() => cambiarTipo("todos")}
+                className={`px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${
+                  tipoFilter === "todos"
+                    ? "bg-primary text-white shadow-md"
+                    : "bg-white text-slate-500 border border-slate-200 hover:bg-primary/5"
                 }`}
               >
-                {tipoCountMap.get(tipo) ?? 0}
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-
+                Todos
+                <span
+                  className={`ml-1.5 px-1.5 py-0.5 rounded-full text-xs ${
+                    tipoFilter === "todos" ? "bg-white/20" : "bg-slate-100"
+                  }`}
+                >
+                  {data.length}
+                </span>
+              </button>
+              {activeTipos.map((tipo) => (
+                <button
+                  key={tipo}
+                  onClick={() => cambiarTipo(tipoFilter === tipo ? "todos" : tipo)}
+                  className={`px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${
+                    tipoFilter === tipo
+                      ? "bg-primary text-white shadow-md"
+                      : "bg-white text-slate-500 border border-slate-200 hover:bg-primary/5"
+                  }`}
+                >
+                  {etiquetaTipoEquipo({ tipo_equipo: tipo })}
+                  <span
+                    className={`ml-1.5 px-1.5 py-0.5 rounded-full text-xs ${
+                      tipoFilter === tipo ? "bg-white/20" : "bg-slate-100"
+                    }`}
+                  >
+                    {tipoCountMap.get(tipo) ?? 0}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </ListaToolbar>
+      }
+    >
       {/* Lista */}
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
@@ -229,108 +218,102 @@ export default function EquiposPage() {
       ) : (
         <>
           {/* Tabla (escritorio) */}
-          <Card className="border border-slate-200 shadow-none rounded-lg bg-white overflow-hidden hidden md:block">
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <EncabezadoOrdenable columna="equipo" orden={orden} onOrdenar={ordenarPor}>
-                      Equipo
-                    </EncabezadoOrdenable>
-                    <EncabezadoOrdenable columna="cliente" orden={orden} onOrdenar={ordenarPor}>
-                      Cliente
-                    </EncabezadoOrdenable>
-                    <EncabezadoOrdenable columna="ubicacion" orden={orden} onOrdenar={ordenarPor}>
-                      Ubicación
-                    </EncabezadoOrdenable>
-                    <EncabezadoOrdenable columna="serie" orden={orden} onOrdenar={ordenarPor}>
-                      Serie
-                    </EncabezadoOrdenable>
-                    <EncabezadoOrdenable columna="fabricacion" orden={orden} onOrdenar={ordenarPor}>
-                      Fabricación
-                    </EncabezadoOrdenable>
-                    <EncabezadoOrdenable columna="tipo" orden={orden} onOrdenar={ordenarPor}>
-                      Tipo
-                    </EncabezadoOrdenable>
-                    {canEditEquipo && <TableHead className="w-10" aria-label="Acciones" />}
-                    <TableHead className="w-10" aria-label="Abrir" />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {pag.items.map(({ equipo, ubicacion, sede, cliente }) => (
-                    <TableRow
-                      key={equipo.id}
-                      className="cursor-pointer group"
-                      onClick={() => router.push(`/dashboard/equipos/${equipo.id}`)}
-                    >
-                      <TableCell>
-                        <p className="font-medium text-slate-900 line-clamp-2 max-w-xs">
-                          {equipo.gen_marca ?? "Sin marca"} {equipo.gen_modelo ?? ""}
-                        </p>
-                        {(equipo.gen_fase || equipo.sistema_adquisicion) && (
-                          <p className="text-xs text-slate-400">
-                            {[equipo.gen_fase?.replace(/_/g, " "), equipo.sistema_adquisicion]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </p>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-slate-600">
-                        {cliente?.nombre_cliente ?? "—"}
-                      </TableCell>
-                      <TableCell className="text-slate-600">
-                        {ubicacion ? (
-                          <>
-                            <p>{ubicacion.nombre_servicio}</p>
-                            {sede?.nombre_sede && (
-                              <p className="text-xs text-slate-400">{sede.nombre_sede}</p>
-                            )}
-                          </>
-                        ) : (
-                          "—"
-                        )}
-                      </TableCell>
-                      <TableCell className="text-slate-600 whitespace-nowrap">
-                        {equipo.gen_numero_serie ?? "—"}
-                      </TableCell>
-                      <TableCell className="text-slate-600 whitespace-nowrap">
-                        {formatFechaParcial(equipo.gen_fecha_fabricacion)}
-                      </TableCell>
-                      <TableCell>
-                        {equipo.tipo_equipo ? (
-                          <span className="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-primary/10 text-primary border border-primary/20">
-                            {etiquetaTipoEquipo(equipo)}
-                          </span>
-                        ) : (
-                          <span className="text-slate-400">—</span>
-                        )}
-                      </TableCell>
-                      {canEditEquipo && (
-                        <TableCell>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="rounded-lg text-slate-400 hover:text-primary"
-                            aria-label={`Editar equipo ${equipo.gen_marca ?? ""} ${equipo.gen_modelo ?? ""}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setEditEquipo(equipo);
-                              setEquipoDialogOpen(true);
-                            }}
-                          >
-                            <Pencil className="w-4 h-4" />
-                          </Button>
-                        </TableCell>
+          <TablaLista
+            pagina={pag.pagina}
+            encabezado={
+              <TableRow>
+                <EncabezadoOrdenable columna="equipo" orden={orden} onOrdenar={ordenarPor}>
+                  Equipo
+                </EncabezadoOrdenable>
+                <EncabezadoOrdenable columna="cliente" orden={orden} onOrdenar={ordenarPor}>
+                  Cliente
+                </EncabezadoOrdenable>
+                <EncabezadoOrdenable columna="ubicacion" orden={orden} onOrdenar={ordenarPor}>
+                  Ubicación
+                </EncabezadoOrdenable>
+                <EncabezadoOrdenable columna="serie" orden={orden} onOrdenar={ordenarPor}>
+                  Serie
+                </EncabezadoOrdenable>
+                <EncabezadoOrdenable columna="fabricacion" orden={orden} onOrdenar={ordenarPor}>
+                  Fabricación
+                </EncabezadoOrdenable>
+                <EncabezadoOrdenable columna="tipo" orden={orden} onOrdenar={ordenarPor}>
+                  Tipo
+                </EncabezadoOrdenable>
+                {canEditEquipo && <TableHead className="w-10" aria-label="Acciones" />}
+                <TableHead className="w-10" aria-label="Abrir" />
+              </TableRow>
+            }
+          >
+            {pag.items.map(({ equipo, ubicacion, sede, cliente }) => (
+              <TableRow
+                key={equipo.id}
+                className="cursor-pointer group"
+                onClick={() => router.push(`/dashboard/equipos/${equipo.id}`)}
+              >
+                <TableCell>
+                  <p className="font-medium text-slate-900 line-clamp-2 max-w-xs">
+                    {equipo.gen_marca ?? "Sin marca"} {equipo.gen_modelo ?? ""}
+                  </p>
+                  {(equipo.gen_fase || equipo.sistema_adquisicion) && (
+                    <p className="text-xs text-slate-400">
+                      {[equipo.gen_fase?.replace(/_/g, " "), equipo.sistema_adquisicion]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  )}
+                </TableCell>
+                <TableCell className="text-slate-600">{cliente?.nombre_cliente ?? "—"}</TableCell>
+                <TableCell className="text-slate-600">
+                  {ubicacion ? (
+                    <>
+                      <p>{ubicacion.nombre_servicio}</p>
+                      {sede?.nombre_sede && (
+                        <p className="text-xs text-slate-400">{sede.nombre_sede}</p>
                       )}
-                      <TableCell>
-                        <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-primary transition-colors" />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+                    </>
+                  ) : (
+                    "—"
+                  )}
+                </TableCell>
+                <TableCell className="text-slate-600 whitespace-nowrap">
+                  {equipo.gen_numero_serie ?? "—"}
+                </TableCell>
+                <TableCell className="text-slate-600 whitespace-nowrap">
+                  {formatFechaParcial(equipo.gen_fecha_fabricacion)}
+                </TableCell>
+                <TableCell>
+                  {equipo.tipo_equipo ? (
+                    <span className="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-primary/10 text-primary border border-primary/20">
+                      {etiquetaTipoEquipo(equipo)}
+                    </span>
+                  ) : (
+                    <span className="text-slate-400">—</span>
+                  )}
+                </TableCell>
+                {canEditEquipo && (
+                  <TableCell>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="rounded-lg text-slate-400 hover:text-primary"
+                      aria-label={`Editar equipo ${equipo.gen_marca ?? ""} ${equipo.gen_modelo ?? ""}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditEquipo(equipo);
+                        setEquipoDialogOpen(true);
+                      }}
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </Button>
+                  </TableCell>
+                )}
+                <TableCell>
+                  <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-primary transition-colors" />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TablaLista>
 
           {/* Tarjetas (móvil) */}
           <div className="space-y-3 md:hidden">
@@ -441,6 +424,6 @@ export default function EquiposPage() {
           equipo={editEquipo}
         />
       )}
-    </div>
+    </ListaLayout>
   );
 }

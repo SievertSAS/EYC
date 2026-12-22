@@ -10,6 +10,7 @@ import { makeCliente, makeEquipo, makeSede, makeUbicacion } from "@/test/factori
 // ============================================================
 
 const role = makeRole("coordinador");
+import { esperarLayoutDeTabla } from "@/test/lista-layout";
 vi.mock("@/components/db-provider", () => ({ useDb: () => ({ isReady: true }) }));
 vi.mock("@/components/role-provider", () => ({ useRole: () => role }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -78,5 +79,17 @@ describe("EquiposPage — orden por columna", () => {
       .getAllByRole("columnheader")
       .filter((th) => th.hasAttribute("aria-sort"));
     expect(ordenables).toHaveLength(6);
+  });
+});
+
+describe("EquiposPage — layout (#291)", () => {
+  it("búsqueda y filtro por tipo en una sola barra fija; solo la tabla hace scroll", async () => {
+    await sembrar();
+    render(<EquiposPage />);
+    await screen.findByRole("table");
+    const toolbar = esperarLayoutDeTabla();
+    expect(within(toolbar).getByPlaceholderText(/Buscar por marca/)).toBeInTheDocument();
+    expect(within(toolbar).getByRole("button", { name: /^Todos/ })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Paginación" })).toBeInTheDocument();
   });
 });

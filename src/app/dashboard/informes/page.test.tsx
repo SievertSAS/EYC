@@ -10,6 +10,7 @@ import { makeRole } from "@/test/roles";
 // ============================================================
 
 const role = makeRole("coordinador");
+import { esperarLayoutDeTabla } from "@/test/lista-layout";
 vi.mock("@/components/db-provider", () => ({ useDb: () => ({ isReady: true }) }));
 vi.mock("@/components/role-provider", () => ({ useRole: () => role }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -85,5 +86,19 @@ describe("InformesPage — orden por columna", () => {
       .getAllByRole("columnheader")
       .filter((th) => th.hasAttribute("aria-sort"));
     expect(ordenables).toHaveLength(6);
+  });
+});
+
+describe("InformesPage — layout (#291)", () => {
+  it("búsqueda y pestañas de vigencia en una sola barra fija; solo la tabla hace scroll", async () => {
+    await sembrar();
+    render(<InformesPage />);
+    await screen.findByRole("table");
+    const toolbar = esperarLayoutDeTabla();
+    expect(within(toolbar).getByPlaceholderText(/Buscar por número/)).toBeInTheDocument();
+    expect(
+      within(toolbar).getByRole("tablist", { name: "Filtro de informes" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Paginación" })).toBeInTheDocument();
   });
 });

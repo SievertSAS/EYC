@@ -13,6 +13,7 @@ import { fijarUrl } from "@/test/search-params";
 
 const { irAVisita } = vi.hoisted(() => ({ irAVisita: vi.fn() }));
 let role: RoleContextValue = makeRole("coordinador");
+import { esperarLayoutDeTabla, esperarLayoutSinAltoFijo } from "@/test/lista-layout";
 vi.mock("@/components/db-provider", () => ({ useDb: () => ({ isReady: true }) }));
 vi.mock("@/components/role-provider", () => ({ useRole: () => role }));
 vi.mock("@/lib/visita-nav", () => ({ irAVisita }));
@@ -270,5 +271,33 @@ describe("VisitasPage — orden por columna (#288)", () => {
       .getAllByRole("columnheader")
       .filter((th) => th.hasAttribute("aria-sort"));
     expect(ordenables).toHaveLength(8);
+  });
+});
+
+describe("VisitasPage — layout (#291)", () => {
+  it("búsqueda, selectores y fechas en una barra; pestañas en la cabecera fija; solo la tabla hace scroll", async () => {
+    await sembrar();
+    render(<VisitasPage />);
+    await screen.findByRole("table");
+    const toolbar = esperarLayoutDeTabla();
+    expect(within(toolbar).getByPlaceholderText(/Buscar por cliente/)).toBeInTheDocument();
+    for (const nombre of [/^Técnico/, /^Cliente/, /^Tipo de equipo/, /^Ciudad/]) {
+      expect(within(toolbar).getByRole("combobox", { name: nombre })).toBeInTheDocument();
+    }
+    expect(within(toolbar).getByLabelText("Fecha desde")).toBeInTheDocument();
+    expect(within(toolbar).getByLabelText("Fecha hasta")).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("lista-cabecera")).getByRole("tablist", {
+        name: /Filtro de visitas/,
+      })
+    ).toBeInTheDocument();
+  });
+
+  it("en kanban la página mantiene su scroll normal", async () => {
+    await sembrar();
+    fijarUrl("/dashboard/visitas?vista=kanban");
+    render(<VisitasPage />);
+    await screen.findByRole("region", { name: /^Asignada/ });
+    esperarLayoutSinAltoFijo();
   });
 });

@@ -697,7 +697,7 @@ describe("caracterización rendimiento27 — normalización a 100 cm y 80 kV", (
 });
 
 describe("caracterización calcularResultado27 — rendimiento, linealidad y repetibilidad", () => {
-  it("cuatro grupos de linealidad + repetibilidad grupo 3 (CV 5.000000000000004 → falla por flotante)", () => {
+  it("cuatro grupos de linealidad + repetibilidad grupo 3 (CV 5.000000000000004 → pasa: límite inclusivo)", () => {
     const r = calcularResultado27(
       [
         ...kermas(2, 80, 10, 1.0),
@@ -735,7 +735,8 @@ describe("caracterización calcularResultado27 — rendimiento, linealidad y rep
         stdRep: 0.10000000000000009,
         cvRep: 5.000000000000004,
       },
-      conformeRep: false,
+      // #268: límite inclusivo con tolerancia de coma flotante (antes No_conforme por 5.000000000000004)
+      conformeRep: true,
     });
   });
 

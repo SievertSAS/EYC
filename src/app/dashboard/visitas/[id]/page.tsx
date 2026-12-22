@@ -25,6 +25,11 @@ import { ESTADO_CONFIG } from "@/lib/workflow/visit-state-machine";
 import { crearInformeDesdeVisita } from "@/lib/workflow/informe-service";
 import { publicarVersionOficial } from "@/lib/workflow/publicar-informe";
 import { getModules, getDefaultModules, getPackage } from "@/lib/equipos/registry";
+import {
+  cargarInformesDeVisitas,
+  type IdentificacionVisita as Identificacion,
+} from "@/lib/informes/cargar-informes-visitas";
+import { IdentificacionVisita } from "@/components/identificacion-visita";
 import type { ModuloVisita } from "@/lib/equipos/types";
 import {
   ArrowLeft,
@@ -97,6 +102,19 @@ function PercentBadge({ value }: { value: number }) {
   );
 }
 
+/**
+ * Identificación de la visita en la cabecera. Componente aparte para que el
+ * permiso se consulte solo donde se usa: el número de informe enlaza al
+ * detalle únicamente si el rol puede ver informes; si no, queda como texto.
+ */
+function IdentificacionInforme({ identificacion }: { identificacion: Identificacion | undefined }) {
+  const { hasPermission } = useRole();
+  const informeId = identificacion?.resumen.informe?.id;
+  const hrefInforme =
+    informeId && hasPermission("informes") ? `/dashboard/informes/${informeId}` : undefined;
+  return <IdentificacionVisita identificacion={identificacion} hrefInforme={hrefInforme} />;
+}
+
 export default function VisitaWorkspacePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   // Fuente de verdad del id: se deriva de window.location.pathname en vez de
@@ -145,6 +163,8 @@ export default function VisitaWorkspacePage({ params }: { params: Promise<{ id: 
       ? await db.sedes.get((await db.ubicaciones_rx.get(ubicacion.id!))?.sede_id ?? "")
       : undefined;
     const informe = await db.informes.where("visita_id").equals(visitaId).first();
+    // #265: número de solicitud + estado del informe (sin informe / sin PDF / oficial).
+    const identificacion = (await cargarInformesDeVisitas([visita])).get(visitaId);
 
     // Module statuses y completitud
     const moduleStatuses = await getModuleStatuses(visitaId);
@@ -158,6 +178,7 @@ export default function VisitaWorkspacePage({ params }: { params: Promise<{ id: 
       cliente,
       solicitud,
       informe,
+      identificacion,
       moduleStatuses,
       completeness,
     };
@@ -192,7 +213,17 @@ export default function VisitaWorkspacePage({ params }: { params: Promise<{ id: 
     );
   }
 
-  const { visita, equipo, ubicacion, sede, cliente, informe, moduleStatuses, completeness } = data;
+  const {
+    visita,
+    equipo,
+    ubicacion,
+    sede,
+    cliente,
+    informe,
+    identificacion,
+    moduleStatuses,
+    completeness,
+  } = data;
   const estadoConfig = ESTADO_CONFIG[visita.estado_visita];
   const isLocked = visita.estado_visita === "asignada";
   const hasRevisionNotes =
@@ -362,6 +393,9 @@ export default function VisitaWorkspacePage({ params }: { params: Promise<{ id: 
               {estadoConfig.label}
             </Badge>
           </div>
+
+          {/* #265: solicitud + informe (enlace solo si el rol puede ver informes) */}
+          <IdentificacionInforme identificacion={identificacion} />
 
           {/* Info rápida */}
           <div className="flex flex-wrap gap-2">

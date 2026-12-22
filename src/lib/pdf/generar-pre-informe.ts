@@ -78,6 +78,7 @@ import {
   tolerancia211Default,
 } from "@/lib/equipos/convencional/evaluacion";
 import { promedio, desviacion } from "@/lib/equipos/convencional/estadistica";
+import { menorOIgual } from "@/lib/equipos/pruebas/comparar";
 import {
   conAnalisisPersonalizado,
   renderResultadosSeccion,
@@ -1702,7 +1703,7 @@ export async function generarPreInforme(
           const prom = promedio(eiVals);
           const desv = desviacion(eiVals);
           const cv = (desv / prom) * 100;
-          const conforme = cv <= 10;
+          const conforme = menorOIgual(cv, 10);
           esNoConforme = !conforme;
           if (conforme) {
             conceptoLabel = "FAVORABLE";

@@ -34,6 +34,7 @@ import {
   extraerValoresBaseParaEquipo,
 } from "@/lib/equipos/convencional/valores-base-equipo";
 import { tolerancia211Default } from "@/lib/equipos/convencional/evaluacion";
+import { mayorOIgual, menor, menorOIgual } from "@/lib/equipos/pruebas/comparar";
 import {
   ArrowLeft,
   Check,
@@ -523,12 +524,12 @@ function GrupoEModuloInterno({ visitaId: id }: { visitaId: string }) {
       const medido = num(c[`${d.key}_medido` as keyof typeof c]);
       const diff = Math.abs(medido - nominal);
       const varPct = (diff * 100) / sid;
-      const concepto: "Conforme" | "No_conforme" = varPct < 2 ? "Conforme" : "No_conforme";
+      const concepto: "Conforme" | "No_conforme" = menor(varPct, 2) ? "Conforme" : "No_conforme";
       return { ...d, nominal, medido, diff, varPct, concepto };
     });
     const totalVar = dirs.reduce((s, d) => s + d.varPct, 0);
     const conceptoTotal: "Conforme" | "No_conforme" =
-      dirs.every((d) => d.varPct < 2) && totalVar < 4 ? "Conforme" : "No_conforme";
+      dirs.every((d) => menor(d.varPct, 2)) && menor(totalVar, 4) ? "Conforme" : "No_conforme";
 
     const esfera = c.posicion_esfera;
     const perpConcepto: "Conforme" | "No_conforme" | null =
@@ -975,7 +976,7 @@ function GrupoEModuloInterno({ visitaId: id }: { visitaId: string }) {
                       ur.det.tolerancia_pct ??
                       tolerancia211Default(data?.equipo?.sistema_adquisicion);
                     const conforme =
-                      ur.maxGlobal <= tolerancia &&
+                      menorOIgual(ur.maxGlobal, tolerancia) &&
                       !ur.det.pixeles_defectuosos &&
                       !ur.det.artefactos;
                     return (
@@ -1093,7 +1094,7 @@ function GrupoEModuloInterno({ visitaId: id }: { visitaId: string }) {
 
           {resol?.pares_lineas_plmm != null &&
             (() => {
-              const conforme = resol.pares_lineas_plmm >= 2.4;
+              const conforme = mayorOIgual(resol.pares_lineas_plmm, 2.4);
               return (
                 <div
                   className={`flex items-center justify-between p-2 rounded-lg ${conforme ? "bg-green-50" : "bg-red-50"}`}

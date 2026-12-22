@@ -1,3 +1,4 @@
+import { iguales } from "../pruebas/comparar";
 import { principales } from "../pruebas/raysafe/disparos";
 import type { RaysafeRow } from "../pruebas/raysafe/parser";
 import { CONFIG_PERI } from "./config-pruebas";
@@ -67,14 +68,11 @@ type TecnicaLineaBase = Pick<
   "tecnica_kv" | "tecnica_ma" | "tecnica_tiempo_s" | "tecnica_mas" | "distancia_foco_sensor_cm"
 >;
 
-const IGUALES = (a: number, b: number) =>
-  Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
-
 /** Valor común si todos los presentes coinciden y ninguno falta; si no, `undefined`. */
 function comun(valores: readonly (number | undefined)[]): number | undefined {
   if (valores.length === 0 || valores.some((v) => v == null)) return undefined;
   const primero = valores[0]!;
-  return valores.every((v) => IGUALES(v!, primero)) ? primero : undefined;
+  return valores.every((v) => iguales(v!, primero)) ? primero : undefined;
 }
 
 /**

@@ -107,3 +107,15 @@ describe("evaluarLevantamiento", () => {
     expect(evaluarLevantamiento([{ concepto: "Conforme" }])).toBe("Conforme");
   });
 });
+
+describe("conceptoPunto — límites inclusivos con coma flotante (#268)", () => {
+  it("dosis exactamente en el límite con artefacto de coma flotante -> Conforme", () => {
+    expect(conceptoPunto(5.000000000000001, "controlada", CFG_4)).toBe("Conforme");
+    expect(conceptoPunto(0.5000000000000001, "supervisada", CFG_4)).toBe("Conforme");
+  });
+
+  it("excesos reales siguen No conforme", () => {
+    expect(conceptoPunto(5.0000001, "controlada", CFG_4)).toBe("No_conforme");
+    expect(conceptoPunto(0.5000001, "supervisada", CFG_4)).toBe("No_conforme");
+  });
+});

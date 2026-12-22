@@ -118,3 +118,31 @@ describe("veredictoGrupos", () => {
     expect(veredictoGrupos([{ conforme: true }, { conforme: true }])).toBe("Conforme");
   });
 });
+
+describe("calcularExactitudTiempo — límites inclusivos con coma flotante (#268)", () => {
+  it("CV exactamente 5 % (calculado 5.000000000000004) -> repetibilidad Conforme", () => {
+    const [r] = calcularExactitudTiempo(
+      [disparo(1, 0.95), disparo(1, 1), disparo(1, 1.05)],
+      CONFIG_PERI_STYLE
+    );
+    expect(r.cvPct).toBe(5.000000000000004);
+    expect(r.conformeRepetibilidad).toBe(true);
+    expect(r.conforme).toBe(true);
+  });
+
+  it("desviación exactamente 10 % (calculada 10.000000000000009) -> exactitud Conforme", () => {
+    const [r] = calcularExactitudTiempo([disparo(1, 1.1), disparo(1, 1.1)], CONFIG_PERI_STYLE);
+    expect(r.desvPct).toBe(10.000000000000009);
+    expect(r.conformeExactitud).toBe(true);
+    expect(r.conforme).toBe(true);
+  });
+
+  it("sin redondeo a lo mostrado: CV 5.04 % sigue No conforme contra <= 5 %", () => {
+    const [r] = calcularExactitudTiempo(
+      [disparo(1, 0.9496), disparo(1, 1), disparo(1, 1.0504)],
+      CONFIG_PERI_STYLE
+    );
+    expect(r.cvPct).toBeCloseTo(5.04, 10);
+    expect(r.conformeRepetibilidad).toBe(false);
+  });
+});

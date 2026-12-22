@@ -43,6 +43,7 @@ import { Input } from "@/components/ui/input";
 import { irAModulo } from "@/lib/modulo-nav";
 import { ManualDrawer } from "@/components/manual-drawer";
 import { getManualGrupo } from "@/lib/equipos/convencional/manual";
+import { menorOIgual } from "@/lib/equipos/pruebas/comparar";
 import { SetupField } from "@/components/visita-modulos/setup-field";
 import { useRowSavedFlash } from "@/hooks/use-row-saved";
 import { useImagenSrc } from "@/hooks/use-imagen-src";
@@ -114,7 +115,7 @@ type Concepto = "Conforme" | "No_conforme";
 
 function conceptoLimite(valor: number | null, limite: number): Concepto | null {
   if (valor === null) return null;
-  return valor <= limite ? "Conforme" : "No_conforme";
+  return menorOIgual(valor, limite) ? "Conforme" : "No_conforme";
 }
 
 // ─── UI Components ───

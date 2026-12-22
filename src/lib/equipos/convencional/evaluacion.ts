@@ -45,6 +45,7 @@ import {
 import { conceptoEfectivo, estadoPorGrupo } from "@/lib/equipos/pruebas/concepto";
 import { evaluarInspeccion } from "@/lib/equipos/pruebas/inspeccion";
 import { evaluarLevantamiento } from "@/lib/equipos/pruebas/levantamiento";
+import { mayorOIgual, menor, menorOIgual } from "@/lib/equipos/pruebas/comparar";
 import type { Concepto, EstadoGrupo } from "@/lib/equipos/pruebas/tipos";
 
 // ============================================================
@@ -223,7 +224,7 @@ function evaluar23(d: DatosEvalConv): Concepto | undefined {
   if (!hayMedidos && !col.posicion_esfera) return undefined;
   const varPcts = pares.map(([nom, med]) => (Math.abs((med ?? 0) - (nom ?? 0)) * 100) / sid);
   const totalVar = varPcts.reduce((s, v) => s + v, 0);
-  const colimConf = varPcts.every((v) => v < 2) && totalVar < 4;
+  const colimConf = varPcts.every((v) => menor(v, 2)) && menor(totalVar, 4);
   const esfera = col.posicion_esfera;
   const perpConf =
     esfera === "Centro" || esfera === "Primer circulo" || esfera === "Segundo circulo";
@@ -432,9 +433,9 @@ export function calcularResultado27(
   return {
     linealidad,
     linealidadMaxPct: linMax,
-    conformeLin: linealidad.length <= 1 || linMax <= cfg.maxLinPct,
+    conformeLin: linealidad.length <= 1 || menorOIgual(linMax, cfg.maxLinPct),
     repetibilidad: { kermasRep, promRep, stdRep, cvRep },
-    conformeRep: !hayRep || cvRep <= cfg.maxCvPct,
+    conformeRep: !hayRep || menorOIgual(cvRep, cfg.maxCvPct),
   };
 }
 
@@ -460,7 +461,7 @@ function evaluar29(d: DatosEvalConv): Concepto | undefined {
   const eiDev = eiBase > 0 ? Math.abs(ei - eiBase) / eiBase : Infinity;
   const diDev =
     di != null && diBase != null && diBase !== 0 ? Math.abs(di - diBase) / Math.abs(diBase) : null;
-  const conforme = eiDev <= 0.2 && (diDev == null || diDev <= 0.2);
+  const conforme = menorOIgual(eiDev, 0.2) && (diDev == null || menorOIgual(diDev, 0.2));
   return conforme ? "Conforme" : "No_conforme";
 }
 
@@ -471,7 +472,7 @@ function evaluar210(d: DatosEvalConv): Concepto | undefined {
   if (eiVals.length < 2) return undefined;
   const eiAvg = promedio(eiVals);
   const eiCv = eiAvg > 0 ? desviacion(eiVals) / eiAvg : Infinity;
-  return eiCv <= 0.2 ? "Conforme" : "No_conforme";
+  return menorOIgual(eiCv, 0.2) ? "Conforme" : "No_conforme";
 }
 
 /** 2.11 — Uniformidad y artefactos del detector. */
@@ -491,7 +492,7 @@ function evaluar211(d: DatosEvalConv): Concepto | undefined {
       }
     }
     const tieneVmp = det.roi_0_vmp_ac != null || det.roi_0_vmp_ca != null;
-    return tieneVmp && maxG <= tolPct && !det.pixeles_defectuosos && !det.artefactos;
+    return tieneVmp && menorOIgual(maxG, tolPct) && !det.pixeles_defectuosos && !det.artefactos;
   });
   return allConforme ? "Conforme" : "No_conforme";
 }
@@ -500,7 +501,7 @@ function evaluar211(d: DatosEvalConv): Concepto | undefined {
 function evaluar212(d: DatosEvalConv): Concepto | undefined {
   const plmm = d.resolucion?.pares_lineas_plmm;
   if (plmm == null) return undefined;
-  return plmm >= 2.4 ? "Conforme" : "No_conforme";
+  return mayorOIgual(plmm, 2.4) ? "Conforme" : "No_conforme";
 }
 
 const KEYS_BC = [
@@ -565,7 +566,7 @@ function evaluar215(d: DatosEvalConv): Concepto | undefined {
   if (motivoNoAplicaAutomatico("2.15", d) !== undefined) return "No_aplica";
   const eiVals = (d.uniformidadCr ?? []).map((u) => u.ei ?? 0).filter((v) => v > 0);
   if (eiVals.length < 2) return undefined;
-  return cvPct(eiVals) <= 10 ? "Conforme" : "No_conforme";
+  return menorOIgual(cvPct(eiVals), 10) ? "Conforme" : "No_conforme";
 }
 
 /** 2.16 — MTF: variación ≤10% vs base (o establece base). */
@@ -586,7 +587,7 @@ function evaluar216(d: DatosEvalConv): Concepto | undefined {
   // #13: hay base pero ninguna desviación comparable → pendiente, no "Conforme".
   // (El caso "no hay base" — primera medición — se decide prueba por prueba; ver issue.)
   if (vals.length === 0) return undefined;
-  return Math.max(...vals) <= 10 ? "Conforme" : "No_conforme";
+  return menorOIgual(Math.max(...vals), 10) ? "Conforme" : "No_conforme";
 }
 
 /** Variación relativa |medido - base| / |base|. */
@@ -608,7 +609,7 @@ function evaluar217(d: DatosEvalConv): Concepto | undefined {
   ].filter((v): v is number => v != null);
   // #13: hay base pero ninguna medición comparable → pendiente, no "Conforme".
   if (vals.length === 0) return undefined;
-  return Math.max(...vals) <= 0.5 ? "Conforme" : "No_conforme";
+  return menorOIgual(Math.max(...vals), 0.5) ? "Conforme" : "No_conforme";
 }
 
 /** 2.18 — Consistencia de sensores CAE: rango ≤ 30%. */
@@ -625,7 +626,7 @@ function evaluar218(d: DatosEvalConv): Concepto | undefined {
   const vals = [rangeVar(masVals), rangeVar(eiVals)].filter((v): v is number => v != null);
   // #13: hay tomas pero sin valores comparables → pendiente, no "Conforme".
   if (vals.length === 0) return undefined;
-  return Math.max(...vals) <= 0.3 ? "Conforme" : "No_conforme";
+  return menorOIgual(Math.max(...vals), 0.3) ? "Conforme" : "No_conforme";
 }
 
 /** 2.19 — Repetibilidad CAE: CV ≤ 10%. */
@@ -644,7 +645,7 @@ function evaluar219(d: DatosEvalConv): Concepto | undefined {
   const vals = [cvFrac(masVals), cvFrac(eiVals)].filter((v): v is number => v != null);
   // #13: hay tomas pero sin valores comparables → pendiente, no "Conforme".
   if (vals.length === 0) return undefined;
-  return Math.max(...vals) <= 0.1 ? "Conforme" : "No_conforme";
+  return menorOIgual(Math.max(...vals), 0.1) ? "Conforme" : "No_conforme";
 }
 
 /** 2.20 — Compensación CAE (kVp/espesores): variación ≤ 30% vs base. */
@@ -670,7 +671,7 @@ function evaluar220(d: DatosEvalConv): Concepto | undefined {
   ].filter((v): v is number => v != null);
   // #13: hay base pero ninguna medición comparable → pendiente, no "Conforme".
   if (vals.length === 0) return undefined;
-  return Math.max(...vals) <= 0.3 ? "Conforme" : "No_conforme";
+  return menorOIgual(Math.max(...vals), 0.3) ? "Conforme" : "No_conforme";
 }
 
 export interface Resultado221Fila {
@@ -724,7 +725,7 @@ export function calcularResultado221(
       dosisReceptor,
       dosisBase,
       diferencia,
-      conforme: diferencia == null ? null : diferencia < 0.01,
+      conforme: diferencia == null ? null : menor(diferencia, 0.01),
     };
   });
 
@@ -738,7 +739,7 @@ function evaluar221(d: DatosEvalConv): Concepto | undefined {
   const diffs = r.filas.map((f) => f.diferencia).filter((v): v is number => v != null);
   // #13: hay base pero ninguna dosis comparable → pendiente, no "Conforme".
   if (diffs.length === 0) return undefined;
-  return Math.max(...diffs) < 0.01 ? "Conforme" : "No_conforme";
+  return menor(Math.max(...diffs), 0.01) ? "Conforme" : "No_conforme";
 }
 
 export interface Resultado28Fila {

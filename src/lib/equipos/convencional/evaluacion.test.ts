@@ -1092,3 +1092,168 @@ describe("incluidaPorDefecto — valor inicial del switch 'aplica' (#187)", () =
     expect(seccionAplica({ incluida: true, prueba_codigo: "2.17" }, port)).toBe(true);
   });
 });
+
+// #268: los límites se comparan con tolerancia de coma flotante (pruebas/comparar):
+// un valor que es exactamente el límite pero se calcula con un artefacto IEEE-754
+// (5.000000000000004 frente a <= 5) cumple los inclusivos y no cumple los estrictos.
+describe("#268 — límites con tolerancia de coma flotante (end-to-end por el evaluador)", () => {
+  const raysafe = (o: Record<string, unknown>) => rs({ tipo_medicion: "principal", ...o });
+
+  it("2.7 repetibilidad: CV exactamente 5 % (calculado 5.000000000000004) → Conforme", () => {
+    const meds = [2.0, 2.1, 1.9].map((d, i) =>
+      raysafe({
+        grupo_numero: 3,
+        toma_numero: i + 1,
+        kv_nominal: 80,
+        mas_nominal: 20,
+        dosis_medida_mgy: d,
+      })
+    );
+    const r = calcularResultado27(meds, 100, undefined);
+    expect(r.repetibilidad.cvRep).toBe(5.000000000000004);
+    expect(r.conformeRep).toBe(true);
+    expect(ev("2.7", datos({ raysafeMediciones: meds }))).toBe("Conforme");
+  });
+
+  it("2.7 sin redondeo a lo mostrado: CV 5.587 % sigue No conforme", () => {
+    const meds = [2.0, 2.2, 1.98].map((d, i) =>
+      raysafe({
+        grupo_numero: 3,
+        toma_numero: i + 1,
+        kv_nominal: 80,
+        mas_nominal: 20,
+        dosis_medida_mgy: d,
+      })
+    );
+    expect(calcularResultado27(meds, 100, undefined).conformeRep).toBe(false);
+  });
+
+  it("2.7 linealidad exactamente 10 % (calculada con artefacto) → Conforme", () => {
+    const meds = [
+      raysafe({
+        grupo_numero: 2,
+        toma_numero: 1,
+        kv_nominal: 80,
+        mas_nominal: 10,
+        dosis_medida_mgy: 0.9,
+      }),
+      raysafe({
+        grupo_numero: 4,
+        toma_numero: 2,
+        kv_nominal: 80,
+        mas_nominal: 10,
+        dosis_medida_mgy: 1.1,
+      }),
+    ];
+    const r = calcularResultado27(meds, 100, undefined);
+    expect(r.linealidadMaxPct).toBeGreaterThan(10);
+    expect(r.linealidadMaxPct).toBeCloseTo(10, 12);
+    expect(r.conformeLin).toBe(true);
+  });
+
+  it("2.4 exactitud: desviación exactamente 10 % (calculada 10.000000000000009) → Conforme", () => {
+    const meds = [1.1, 1.1].map((t, i) =>
+      raysafe({ grupo_numero: 1, toma_numero: i + 1, tiempo_nominal_s: 1, tiempo_medido_s: t })
+    );
+    expect(calcularResultado24(meds)[0].desvPct).toBe(10.000000000000009);
+    expect(ev("2.4", datos({ raysafeMediciones: meds }))).toBe("Conforme");
+  });
+
+  it("2.9 desviación EI exactamente 20 % (0.20000000000000004) → Conforme", () => {
+    expect(
+      ev("2.9", datos({ ddiMediciones: [rs({ grupo: 1, toma_numero: 1, ei: 3.6, ei_base: 3 })] }))
+    ).toBe("Conforme");
+  });
+
+  it("2.10 CV EI exactamente 20 % (0.20000000000000004) → Conforme", () => {
+    const ddi = [2.4, 3, 3.6].map((ei) => rs({ grupo: 1, ei }));
+    expect(ev("2.10", datos({ ddiMediciones: ddi }))).toBe("Conforme");
+  });
+
+  it("2.11 uniformidad exactamente en la tolerancia (10.000000000000002 %) → Conforme", () => {
+    const det = rs({ roi_0_vmp_ac: 7, roi_1_vmp_ac: 7.7, tolerancia_pct: 10 });
+    expect(ev("2.11", datos({ uniformidadDetector: [det] }))).toBe("Conforme");
+  });
+
+  it("2.12 resolución exactamente 2.4 pl/mm con artefacto (2.3999999999999995) → Conforme", () => {
+    expect(ev("2.12", datos({ resolucion: rs({ pares_lineas_plmm: 2.3999999999999995 }) }))).toBe(
+      "Conforme"
+    );
+  });
+
+  it("2.15 CV(EI) exactamente 10 % (10.000000000000002) → Conforme", () => {
+    const cr = [6.3, 7, 7.7].map((ei) => rs({ ei }));
+    expect(ev("2.15", datos({ uniformidadCr: cr }))).toBe("Conforme");
+  });
+
+  it("2.16 MTF exactamente 10 % vs base (10.000000000000009) → Conforme", () => {
+    expect(
+      ev("2.16", datos({ mtf: rs({ mtf50_horizontal: 0.55, mtf50_base_horizontal: 0.5 }) }))
+    ).toBe("Conforme");
+  });
+
+  it("2.17 variación exactamente 50 % (0.5000000000000001) → Conforme", () => {
+    expect(
+      ev(
+        "2.17",
+        datos({
+          caeSetup: rs({ mas_base_217: 0.7 }),
+          caeMediciones: [rs({ toma_numero: 9, carga_mas: 1.05 })],
+        })
+      )
+    ).toBe("Conforme");
+  });
+
+  it("2.18 rango exactamente 30 % (0.3000000000000001) → Conforme", () => {
+    const cae = [2.55, 3, 3.45].map((m, i) => rs({ toma_numero: i + 2, carga_mas: m }));
+    expect(ev("2.18", datos({ caeMediciones: cae }))).toBe("Conforme");
+  });
+
+  it("2.19 CV exactamente 10 % (0.10000000000000002) → Conforme", () => {
+    const cae = [6.3, 7, 7.7].map((m, i) => rs({ toma_numero: [3, 9, 10][i], carga_mas: m }));
+    expect(ev("2.19", datos({ caeMediciones: cae }))).toBe("Conforme");
+  });
+
+  it("2.20 variación exactamente 30 % (0.3000000000000001) → Conforme", () => {
+    expect(
+      ev(
+        "2.20",
+        datos({
+          caeSetup: rs({ mas_base_60kv: 0.7 }),
+          caeMediciones: [rs({ toma_numero: 1, carga_mas: 0.91 })],
+        })
+      )
+    ).toBe("Conforme");
+  });
+
+  it("2.3 límite estricto: un borde exactamente en 2 % (1.999999999999999) → No conforme", () => {
+    const col = rs({
+      sid_cm: 120,
+      anodo_nominal: 20,
+      anodo_medido: 22.4,
+      catodo_nominal: 20,
+      catodo_medido: 20,
+      izquierda_nominal: 20,
+      izquierda_medido: 20,
+      derecha_nominal: 20,
+      derecha_medido: 20,
+      posicion_esfera: "Centro",
+    });
+    expect(ev("2.3", datos({ colimacion: col }))).toBe("No_conforme");
+  });
+
+  it("2.21 límite estricto: diferencia exactamente 0.01 mGy (0.009999999999999995) → No conforme", () => {
+    const meds = [
+      rs({
+        tipo_medicion: "sin_rejilla",
+        toma_numero: 1,
+        dosis_medida_mgy: 0.11,
+        dosis_base_mgy: 0.1,
+      }),
+    ];
+    const r = calcularResultado221(meds, undefined);
+    expect(r.filas[0].diferencia).toBe(0.009999999999999995);
+    expect(r.filas[0].conforme).toBe(false);
+    expect(ev("2.21", datos({ raysafeMediciones: meds }))).toBe("No_conforme");
+  });
+});

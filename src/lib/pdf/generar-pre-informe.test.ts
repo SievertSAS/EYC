@@ -1921,3 +1921,34 @@ describe("#267 — prueba no ejecutada: motivo y concepto CONDICIONADO", () => {
     expect(texto).toContain(FALLA.accion);
   });
 });
+
+describe("#268 — 2.15 en la frontera: el concepto del pre-informe coincide con evaluacion.ts", () => {
+  it("CV(EI) exactamente 10 % (10.000000000000002) → FAVORABLE, igual que el evaluador", async () => {
+    const { visita, equipo } = await seedGraph({ tipoEquipo: "CONVENCIONAL" });
+    await db.equipos.update(equipo.id!, { sistema_adquisicion: "Digitalizado" });
+    const ahora = new Date().toISOString();
+    await db.conv_informe_secciones.add({
+      id: randomUUID(),
+      visita_id: visita!.id!,
+      prueba_codigo: "2.15",
+      orden: 1,
+      incluida: true,
+      sync_status: "synced",
+      last_modified: ahora,
+    });
+    await db.conv_uniformidad_cr.bulkAdd(
+      [6.3, 7, 7.7].map((ei, i) => ({
+        id: randomUUID(),
+        visita_id: visita!.id!,
+        item_numero: i + 1,
+        ei,
+        sync_status: "synced" as const,
+        last_modified: ahora,
+      }))
+    );
+    const text = await pdfText((await generarPreInforme(visita!.id!))!);
+    expect(text).toContain("(2.15.4. Resultados) Tj");
+    expect(text.includes("NO FAVORABLE")).toBe(false);
+    expect(text.includes("(FAVORABLE) Tj")).toBe(true);
+  });
+});

@@ -44,6 +44,7 @@ import { Button } from "@/components/ui/button";
 import { irAModulo } from "@/lib/modulo-nav";
 import { ManualDrawer } from "@/components/manual-drawer";
 import { getManualGrupo } from "@/lib/equipos/convencional/manual";
+import { menorOIgual } from "@/lib/equipos/pruebas/comparar";
 import { useRowSavedFlash } from "@/hooks/use-row-saved";
 import { useImagenSrc } from "@/hooks/use-imagen-src";
 
@@ -894,7 +895,7 @@ function GrupoDModuloInterno({ visitaId: id }: { visitaId: string }) {
             limite="≤ 20%"
             concepto={
               resultados.prueba29.varEi !== null
-                ? resultados.prueba29.varEi <= 0.2
+                ? menorOIgual(resultados.prueba29.varEi, 0.2)
                   ? "Conforme"
                   : "No_conforme"
                 : null
@@ -907,7 +908,7 @@ function GrupoDModuloInterno({ visitaId: id }: { visitaId: string }) {
               limite="≤ 20%"
               concepto={
                 resultados.prueba29.varDi !== null
-                  ? resultados.prueba29.varDi <= 0.2
+                  ? menorOIgual(resultados.prueba29.varDi, 0.2)
                     ? "Conforme"
                     : "No_conforme"
                   : null
@@ -929,7 +930,7 @@ function GrupoDModuloInterno({ visitaId: id }: { visitaId: string }) {
             limite="CV ≤ 20%"
             concepto={
               resultados.prueba210.cvEi !== null
-                ? resultados.prueba210.cvEi <= 0.2
+                ? menorOIgual(resultados.prueba210.cvEi, 0.2)
                   ? "Conforme"
                   : "No_conforme"
                 : null
@@ -942,7 +943,7 @@ function GrupoDModuloInterno({ visitaId: id }: { visitaId: string }) {
               limite="CV ≤ 20%"
               concepto={
                 resultados.prueba210.cvDi !== null
-                  ? resultados.prueba210.cvDi <= 0.2
+                  ? menorOIgual(resultados.prueba210.cvDi, 0.2)
                     ? "Conforme"
                     : "No_conforme"
                   : null

@@ -64,3 +64,19 @@ describe("kerma-base — evaluarContraBase", () => {
     });
   });
 });
+
+describe("kerma-base — tolerancia inclusiva con coma flotante (#268)", () => {
+  it("diferencia exactamente 20 % (calculada 20.000000000000004) -> Conforme", () => {
+    const r = evaluarContraBase(1.8, base(1.5), CFG);
+    expect(r.estado).toBe("evaluado");
+    if (r.estado !== "evaluado") return;
+    expect(r.difPct).toBe(20.000000000000004);
+    expect(r.conforme).toBe(true);
+  });
+
+  it("20.01 % sigue No conforme", () => {
+    const r = evaluarContraBase(1.20010005, base(1), CFG);
+    if (r.estado !== "evaluado") throw new Error("esperaba evaluado");
+    expect(r.conforme).toBe(false);
+  });
+});

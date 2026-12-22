@@ -57,6 +57,7 @@ import {
 import { LABEL_UNIDAD_DAP, LABEL_UNIDAD_KERMA } from "@/lib/equipos/convencional/unidades-raysafe";
 import { nyquistDesdePixel } from "@/lib/equipos/convencional/nyquist";
 import { promedio, desviacion } from "@/lib/equipos/convencional/estadistica";
+import { mayorOIgual, menor, menorOIgual } from "@/lib/equipos/pruebas/comparar";
 import { descargarEvidencia } from "@/lib/supabase/storage";
 import { reducirParaPdf } from "@/lib/pdf/imagen-pdf";
 import { areasFlotantesDeVisita, textoAreasFlotantes } from "@/lib/ubicaciones/flotantes";
@@ -1552,7 +1553,7 @@ function render23(ctx: InformeCtx, conv: DatosConvencional): number {
   const items = DIRS.map(({ label, nom, med }) => {
     const diff = Math.abs(num(med) - num(nom));
     const varPct = (diff * 100) / sid;
-    const concepto = varPct < 2 ? "Conforme" : "No conforme";
+    const concepto = menor(varPct, 2) ? "Conforme" : "No conforme";
     return { label, nom, med, diff, varPct, concepto };
   });
 
@@ -1568,7 +1569,7 @@ function render23(ctx: InformeCtx, conv: DatosConvencional): number {
 
   const totalVar = items.reduce((s, it) => s + it.varPct, 0);
   const conceptoTotal =
-    items.every((it) => it.varPct < 2) && totalVar < 4 ? "Conforme" : "No conforme";
+    items.every((it) => menor(it.varPct, 2)) && menor(totalVar, 4) ? "Conforme" : "No conforme";
 
   ctx.checkPage(40);
   addCaption(
@@ -2271,9 +2272,9 @@ function render29(ctx: InformeCtx, conv: DatosConvencional): number {
     diBase != null && diBase !== 0 && di != null
       ? (Math.abs(di - diBase) / Math.abs(diBase)) * 100
       : null;
-  const eiConf = eiDev != null ? (eiDev <= 20 ? "Conforme" : "No conforme") : "—";
-  const diConf = diDev != null ? (diDev <= 20 ? "Conforme" : "No conforme") : "—";
-  const conforme = eiDev == null || eiDev <= 20;
+  const eiConf = eiDev != null ? (menorOIgual(eiDev, 20) ? "Conforme" : "No conforme") : "—";
+  const diConf = diDev != null ? (menorOIgual(diDev, 20) ? "Conforme" : "No conforme") : "—";
+  const conforme = eiDev == null || menorOIgual(eiDev, 20);
 
   // 2.9.5 Análisis — párrafo dinámico + Tabla 2.9.2
   ctx.addSubsectionTitle("2.9.5.", "Análisis");
@@ -2349,8 +2350,8 @@ function render210(ctx: InformeCtx, conv: DatosConvencional): number {
   const diCv =
     diAvg != null && diAvg !== 0 && diStd != null ? (diStd / Math.abs(diAvg)) * 100 : null;
 
-  const eiConf = eiCv != null ? (eiCv <= 20 ? "Conforme" : "No conforme") : "—";
-  const diConf = diCv != null ? (diCv <= 20 ? "Conforme" : "No conforme") : "—";
+  const eiConf = eiCv != null ? (menorOIgual(eiCv, 20) ? "Conforme" : "No conforme") : "—";
+  const diConf = diCv != null ? (menorOIgual(diCv, 20) ? "Conforme" : "No conforme") : "—";
 
   ctx.checkPage(40);
   addCaption(ctx, "Tabla 2.10.1. Análisis de la repetibilidad del indicador de exposición.");
@@ -2382,7 +2383,7 @@ function render210(ctx: InformeCtx, conv: DatosConvencional): number {
   });
   ctx.y = finalY(doc) + SPACE.table.after;
 
-  const conforme210 = eiCv == null || eiCv <= 20;
+  const conforme210 = eiCv == null || menorOIgual(eiCv, 20);
 
   ctx.addSubsectionTitle("2.10.5.", "Análisis");
   ctx.addParagraph(
@@ -2543,7 +2544,7 @@ function render212(ctx: InformeCtx, conv: DatosConvencional): number {
   );
   if (plmm == null) {
     ctx.addParagraph("No se registró el valor de resolución espacial para esta prueba.");
-  } else if (plmm >= 2.4) {
+  } else if (mayorOIgual(plmm, 2.4)) {
     ctx.addParagraph(
       "Se observa que la resolución espacial observada corresponde a un valor que se encuentra por encima del mínimo requerido."
     );
@@ -2638,7 +2639,7 @@ function render211(ctx: InformeCtx, conv: DatosConvencional): number {
     const maxGlobal =
       maxAc != null && maxCa != null ? Math.max(maxAc, maxCa) : (maxAc ?? maxCa ?? null);
 
-    const unifConforme = maxGlobal == null || maxGlobal <= tolerancia;
+    const unifConforme = maxGlobal == null || menorOIgual(maxGlobal, tolerancia);
     const conforme = unifConforme && !det.pixeles_defectuosos && !det.artefactos;
 
     let parrafo: string;
@@ -2902,7 +2903,7 @@ function render215(ctx: InformeCtx, conv: DatosConvencional): number {
   const promedioStr = formatDecimal(promedioEi, 1);
   const desvStr = desvEi != null ? formatDecimal(desvEi, 1) : "—";
 
-  if (cv != null && cv <= 10) {
+  if (cv != null && menorOIgual(cv, 10)) {
     addParagraph(
       `El análisis de uniformidad de sensibilidad entre las pantallas IP evaluadas arrojó un índice de exposición promedio de ${promedioStr} (desviación estándar: ${desvStr}), con un coeficiente de variación de ${cvStr}. El valor obtenido se encuentra dentro del criterio de aceptación establecido (CV <= 10 %), por lo que la prueba cumple con los requisitos de uniformidad.`
     );
@@ -3058,21 +3059,21 @@ function render217(ctx: InformeCtx, conv: DatosConvencional): number {
           formatCapturado(t9.carga_mas),
           formatCapturado(s?.mas_base_217),
           fmtPct(varMas),
-          varMas == null ? "—" : varMas <= 0.5 ? "Conforme" : "No conforme",
+          varMas == null ? "—" : menorOIgual(varMas, 0.5) ? "Conforme" : "No conforme",
         ],
         [
           "EI",
           t9.ei != null ? String(t9.ei) : "—",
           s?.ei_base_217 != null ? String(s.ei_base_217) : "—",
           fmtPct(varEi),
-          varEi == null ? "—" : varEi <= 0.5 ? "Conforme" : "No conforme",
+          varEi == null ? "—" : menorOIgual(varEi, 0.5) ? "Conforme" : "No conforme",
         ],
         [
           "D.I.",
           t9.di != null ? String(t9.di) : "—",
           s?.di_base_217 != null ? String(s.di_base_217) : "—",
           varDi == null ? "NA" : fmtPct(varDi),
-          varDi == null ? "NA" : varDi <= 0.5 ? "Conforme" : "No conforme",
+          varDi == null ? "NA" : menorOIgual(varDi, 0.5) ? "Conforme" : "No conforme",
         ],
       ],
       startY: ctx.y,
@@ -3084,7 +3085,7 @@ function render217(ctx: InformeCtx, conv: DatosConvencional): number {
     ctx.y = finalY(doc) + SPACE.table.after;
 
     const vals217 = [varMas, varEi, varDi].filter((v): v is number => v != null);
-    const conforme217 = vals217.length === 0 || Math.max(...vals217) <= 0.5;
+    const conforme217 = vals217.length === 0 || menorOIgual(Math.max(...vals217), 0.5);
 
     addParagraph(
       conforme217
@@ -3155,13 +3156,13 @@ function render218(ctx: InformeCtx, conv: DatosConvencional): number {
         "Carga (mAs)",
         promMas != null ? fmt(promMas, 3) : "—",
         fmtPct(varMas),
-        varMas == null ? "—" : varMas <= 0.3 ? "Conforme" : "No conforme",
+        varMas == null ? "—" : menorOIgual(varMas, 0.3) ? "Conforme" : "No conforme",
       ],
       [
         "EI",
         promEi != null ? fmt(promEi, 1) : "—",
         fmtPct(varEi),
-        varEi == null ? "—" : varEi <= 0.3 ? "Conforme" : "No conforme",
+        varEi == null ? "—" : menorOIgual(varEi, 0.3) ? "Conforme" : "No conforme",
       ],
     ],
     startY: ctx.y,
@@ -3173,7 +3174,7 @@ function render218(ctx: InformeCtx, conv: DatosConvencional): number {
   ctx.y = finalY(doc) + SPACE.table.after;
 
   const vals218 = [varMas, varEi].filter((v): v is number => v != null);
-  const conforme218 = vals218.length === 0 || Math.max(...vals218) <= 0.3;
+  const conforme218 = vals218.length === 0 || menorOIgual(Math.max(...vals218), 0.3);
 
   addParagraph(
     conforme218
@@ -3251,14 +3252,14 @@ function render219(ctx: InformeCtx, conv: DatosConvencional): number {
         promMas != null ? fmt(promMas, 3) : "—",
         desvMas != null ? fmt(desvMas, 3) : "—",
         fmtPct(cvMas),
-        cvMas == null ? "—" : cvMas <= 0.1 ? "Conforme" : "No conforme",
+        cvMas == null ? "—" : menorOIgual(cvMas, 0.1) ? "Conforme" : "No conforme",
       ],
       [
         "EI",
         promEi != null ? fmt(promEi, 1) : "—",
         desvEi != null ? fmt(desvEi, 2) : "—",
         fmtPct(cvEi),
-        cvEi == null ? "—" : cvEi <= 0.1 ? "Conforme" : "No conforme",
+        cvEi == null ? "—" : menorOIgual(cvEi, 0.1) ? "Conforme" : "No conforme",
       ],
     ],
     startY: ctx.y,
@@ -3270,7 +3271,7 @@ function render219(ctx: InformeCtx, conv: DatosConvencional): number {
   ctx.y = finalY(doc) + SPACE.table.after;
 
   const vals219 = [cvMas, cvEi].filter((v): v is number => v != null);
-  const conforme219 = vals219.length === 0 || Math.max(...vals219) <= 0.1;
+  const conforme219 = vals219.length === 0 || menorOIgual(Math.max(...vals219), 0.1);
 
   addParagraph(
     conforme219
@@ -3432,7 +3433,7 @@ function render220(ctx: InformeCtx, conv: DatosConvencional): number {
     pv(t15?.carga_mas, s?.mas_base_cu3),
     pv(t15?.ei, s?.ei_base_cu3),
   ].filter((v): v is number => v != null);
-  const conforme220 = vals220.length === 0 || Math.max(...vals220) <= 0.3;
+  const conforme220 = vals220.length === 0 || menorOIgual(Math.max(...vals220), 0.3);
 
   addParagraph(
     conforme220
@@ -3524,7 +3525,7 @@ function render221(ctx: InformeCtx, conv: DatosConvencional): number {
     ctx.y = finalY(doc) + SPACE.table.after;
 
     const diffs221 = resultado.filas.map((f) => f.diferencia).filter((v): v is number => v != null);
-    const conforme221 = diffs221.length === 0 || Math.max(...diffs221) < 0.01;
+    const conforme221 = diffs221.length === 0 || menor(Math.max(...diffs221), 0.01);
 
     addParagraph(
       conforme221

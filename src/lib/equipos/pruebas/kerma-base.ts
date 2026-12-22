@@ -5,6 +5,8 @@
 //  el catálogo del paquete. Puro (sin Dexie/React).
 // ============================================================
 
+import { menorOIgual } from "./comparar";
+
 export type ResultadoBase =
   | { estado: "sin_medicion" }
   | { estado: "sin_base" }
@@ -26,5 +28,5 @@ export function evaluarContraBase(
   if (base?.valor == null || !(base.valor > 0)) return { estado: "sin_base" };
   if (!base.tecnicaCoincide) return { estado: "tecnica_distinta" };
   const difPct = (Math.abs(medido - base.valor) / base.valor) * 100;
-  return { estado: "evaluado", difPct, conforme: difPct <= cfg.toleranciaPct };
+  return { estado: "evaluado", difPct, conforme: menorOIgual(difPct, cfg.toleranciaPct) };
 }

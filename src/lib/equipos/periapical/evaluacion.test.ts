@@ -436,3 +436,64 @@ describe("3.A.9 procesamiento de películas", () => {
     expect(ev("3.A.9", p("No_aplica"))).toBe("No_aplica");
   });
 });
+
+// #268: mismos límites con tolerancia de coma flotante que el CONVENCIONAL
+// (helper compartido pruebas/comparar).
+describe("#268 — límites con tolerancia de coma flotante (end-to-end por el evaluador)", () => {
+  const tecnica1s = { kv_nominal: 70, tiempo_nominal_s: 1 };
+  const t1 = (valores: number[]) =>
+    datos({ raysafeMediciones: disparos(1, tecnica1s, "tiempo_medido_s", valores) });
+
+  it("3.A.4 repetibilidad: CV exactamente 5 % (5.000000000000004) → Conforme", () => {
+    const d = t1([0.95, 1, 1.05]);
+    expect(calcularTiempoPeri(d)[0].cvPct).toBe(5.000000000000004);
+    expect(ev("3.A.4", d)).toBe("Conforme");
+  });
+
+  it("3.A.4 exactitud: desviación exactamente 10 % (10.000000000000009) → Conforme", () => {
+    const d = t1([1.1, 1.1]);
+    expect(calcularTiempoPeri(d)[0].desvPct).toBe(10.000000000000009);
+    expect(ev("3.A.4", d)).toBe("Conforme");
+  });
+
+  it("3.A.4 sin redondeo a lo mostrado: CV 5.04 % sigue No conforme", () => {
+    expect(ev("3.A.4", t1([0.9496, 1, 1.0504]))).toBe("No_conforme");
+  });
+
+  const tec = (t: number) => ({ kv_nominal: 70, ma_nominal: 8, tiempo_nominal_s: t });
+  const setup = rs({ distancia_foco_sensor_cm: 20 });
+
+  it("3.A.8 repetibilidad: CV exactamente 10 % (10.000000000000004) → Conforme", () => {
+    const d = datos({
+      raysafeSetup: setup,
+      raysafeMediciones: [
+        ...disparos(1, tec(0.2), "dosis_medida_mgy", [1.8, 2, 2.2]),
+        ...disparos(2, tec(0.4), "dosis_medida_mgy", [4, 4, 4]),
+      ],
+    });
+    expect(calcularRendimientoPeri(d).cvMaxPct).toBe(10.000000000000004);
+    expect(ev("3.A.8", d)).toBe("Conforme");
+  });
+
+  it("3.A.8 linealidad exactamente 10 % (10.000000000000004) → Conforme", () => {
+    const d = datos({
+      raysafeSetup: setup,
+      raysafeMediciones: [
+        ...disparos(1, tec(0.2), "dosis_medida_mgy", [4.5]),
+        ...disparos(2, tec(0.2), "dosis_medida_mgy", [5.5]),
+      ],
+    });
+    expect(calcularRendimientoPeri(d).linealidadMaxPct).toBe(10.000000000000004);
+    expect(ev("3.A.8", d)).toBe("Conforme");
+  });
+
+  it("3.A.3 fronteras inclusivas con artefacto: 19.999999999999996 cm y 6.000000000000001 cm → Conforme", () => {
+    const d = datos({
+      colimacion: rs({
+        distancia_foco_piel_min_cm: 19.999999999999996,
+        diametro_campo_medido_cm: 6.000000000000001,
+      }),
+    });
+    expect(ev("3.A.3", d)).toBe("Conforme");
+  });
+});

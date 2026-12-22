@@ -391,7 +391,7 @@ describe("caracterización calcularResultado24 — tiempo", () => {
     ]);
   });
 
-  it("frontera de exactitud: media 1.1 vs nominal 1 → desv 10.000000000000009 → no conforme", () => {
+  it("frontera de exactitud: media 1.1 vs nominal 1 → desv 10.000000000000009 → conforme", () => {
     expect(calcularResultado24(tiempos(1, 1, 1.1, 1.1, 1.1))).toStrictEqual([
       {
         grupoNumero: 1,
@@ -400,14 +400,15 @@ describe("caracterización calcularResultado24 — tiempo", () => {
         desvPct: 10.000000000000009,
         std: 0,
         cvPct: 0,
-        conformeExactitud: false,
+        // #268: límite inclusivo con tolerancia de coma flotante (antes No_conforme por 10.000000000000009)
+        conformeExactitud: true,
         conformeRepetibilidad: true,
-        conforme: false,
+        conforme: true,
       },
     ]);
   });
 
-  it("fronteras del 10 %: desv 10 exacto pasa, 10.5 no; CV 10.5 (y el 10.000000000000004 flotante) no pasan", () => {
+  it("fronteras del 10 %: desv 10 exacto pasa, 10.5 no; CV 10.000000000000004 flotante pasa, 10.5 no", () => {
     expect(calcularResultado24(tiempos(1, 10, 11, 11, 11))).toStrictEqual([
       {
         grupoNumero: 1,
@@ -443,8 +444,9 @@ describe("caracterización calcularResultado24 — tiempo", () => {
         std: 0.020000000000000004,
         cvPct: 10.000000000000004,
         conformeExactitud: true,
-        conformeRepetibilidad: false,
-        conforme: false,
+        // #268: límite inclusivo con tolerancia de coma flotante (antes No_conforme por 10.000000000000004)
+        conformeRepetibilidad: true,
+        conforme: true,
       },
     ]);
     expect(calcularResultado24(tiempos(1, 0.2, 0.179, 0.2, 0.221))).toStrictEqual([
@@ -695,7 +697,7 @@ describe("caracterización rendimiento27 — normalización a 100 cm y 80 kV", (
 });
 
 describe("caracterización calcularResultado27 — rendimiento, linealidad y repetibilidad", () => {
-  it("cuatro grupos de linealidad + repetibilidad grupo 3 (CV 5.000000000000004 → falla por flotante)", () => {
+  it("cuatro grupos de linealidad + repetibilidad grupo 3 (CV 5.000000000000004 → pasa: límite inclusivo)", () => {
     const r = calcularResultado27(
       [
         ...kermas(2, 80, 10, 1.0),
@@ -733,7 +735,8 @@ describe("caracterización calcularResultado27 — rendimiento, linealidad y rep
         stdRep: 0.10000000000000009,
         cvRep: 5.000000000000004,
       },
-      conformeRep: false,
+      // #268: límite inclusivo con tolerancia de coma flotante (antes No_conforme por 5.000000000000004)
+      conformeRep: true,
     });
   });
 

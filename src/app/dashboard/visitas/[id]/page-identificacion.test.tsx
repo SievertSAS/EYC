@@ -77,4 +77,14 @@ describe("VisitaWorkspacePage — identificación en la cabecera", () => {
     expect(await within(id).findByText("EYC-2026-050")).toBeInTheDocument();
     expect(within(id).queryByRole("link")).toBeNull();
   });
+
+  it("un informe borrado no cuenta: muestra el aviso de informe faltante y 'Sin informe'", async () => {
+    const { visita, informeId } = await sembrarAprobada({ conPdf: true });
+    await db.informes.update(informeId, { deleted_at: "2026-03-02T00:00:00Z" });
+
+    await renderizar(visita!.id!);
+
+    expect(await screen.findByText("Esta visita no tiene un informe generado")).toBeInTheDocument();
+    expect(await screen.findByText("Sin informe")).toBeInTheDocument();
+  });
 });

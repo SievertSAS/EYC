@@ -162,9 +162,11 @@ export default function VisitaWorkspacePage({ params }: { params: Promise<{ id: 
     const sede = ubicacion
       ? await db.sedes.get((await db.ubicaciones_rx.get(ubicacion.id!))?.sede_id ?? "")
       : undefined;
-    const informe = await db.informes.where("visita_id").equals(visitaId).first();
     // #265: número de solicitud + estado del informe (sin informe / sin PDF / oficial).
     const identificacion = (await cargarInformesDeVisitas([visita])).get(visitaId);
+    // Mismo informe que la etiqueta: ignora los borrados (antes `.first()` los
+    // contaba y ocultaba el aviso de informe faltante).
+    const informe = identificacion?.resumen.informe;
 
     // Module statuses y completitud
     const moduleStatuses = await getModuleStatuses(visitaId);

@@ -7,7 +7,6 @@ import { useDb } from "@/components/db-provider";
 import { useRole } from "@/components/role-provider";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Briefcase,
   Plus,
@@ -18,23 +17,16 @@ import {
   ArrowRight,
   Loader2,
   DollarSign,
-  Search,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SolicitudFormDialog } from "@/components/solicitud-form-dialog";
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@/components/ui/table";
+import { TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { RouteLoading } from "@/components/route-loading";
 import { VistaToggle } from "@/components/listas/vista-toggle";
 import { FiltrosBar, type CampoFiltro } from "@/components/listas/filtros-bar";
 import { KanbanBoard, KanbanCardLink } from "@/components/listas/kanban-board";
+import { CampoBusqueda, ListaLayout, TablaLista } from "@/components/listas/lista-layout";
 import { Paginacion } from "@/components/listas/paginacion";
 import { useFiltrosUrl, usePaginaUrl } from "@/hooks/use-filtros-url";
 import { paginar } from "@/lib/listas/paginacion";
@@ -238,16 +230,11 @@ function SolicitudesLista() {
   const tabActiva = PIPELINE_TABS.find((t) => t.id === activeTab)!;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">Solicitudes</h2>
-          <p className="text-slate-500 font-medium text-sm md:text-lg mt-1">
-            Pipeline de servicios
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+    <ListaLayout
+      titulo="Solicitudes"
+      descripcion="Pipeline de servicios"
+      acciones={
+        <>
           <VistaToggle value={filtros.vista} onChange={(vista) => actualizar({ vista })} />
           {canCreate && (
             <Button
@@ -259,23 +246,58 @@ function SolicitudesLista() {
               <span className="sm:hidden">Nueva</span>
             </Button>
           )}
-        </div>
-      </div>
-
-      {/* Buscador + filtros */}
-      <div className="space-y-3">
-        <div className="relative">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <Input
-            className="rounded-lg border-slate-200 focus:border-primary font-medium h-11 pl-10"
-            placeholder="Buscar por número, cliente, ubicación o técnico..."
-            value={filtros.q}
-            onChange={(e) => actualizar({ q: e.target.value })}
+        </>
+      }
+      altoFijo={!esKanban}
+      filtros={
+        <>
+          <FiltrosBar
+            campos={campos}
+            activos={activos}
+            onLimpiar={limpiarFiltros}
+            busqueda={
+              <CampoBusqueda
+                value={filtros.q}
+                onChange={(q) => actualizar({ q })}
+                placeholder="Buscar por número, cliente, ubicación o técnico..."
+              />
+            }
           />
-        </div>
-        <FiltrosBar campos={campos} activos={activos} onLimpiar={limpiarFiltros} />
-      </div>
-
+          {/* Pestañas del pipeline (en kanban las columnas ya son los estados) */}
+          {!esKanban && (
+            <div
+              className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1"
+              role="tablist"
+              aria-label="Filtro de solicitudes"
+            >
+              {PIPELINE_TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  onClick={() => actualizar({ estado: tab.id })}
+                  className={`px-3 sm:px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${
+                    activeTab === tab.id
+                      ? "bg-primary text-white shadow-md"
+                      : "bg-white text-slate-500 border border-slate-200 hover:bg-primary/5"
+                  }`}
+                >
+                  <span className="sm:hidden">{tab.short}</span>
+                  <span className="hidden sm:inline">{tab.label}</span>
+                  <span
+                    className={`ml-1.5 px-1.5 py-0.5 rounded-full text-xs ${
+                      activeTab === tab.id ? "bg-white/20" : "bg-slate-100"
+                    }`}
+                  >
+                    {counts[tab.id]}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      }
+    >
       {esKanban ? (
         <>
           {/* En kanban las columnas ya son los estados: la pestaña de estado no aplica. */}
@@ -368,37 +390,6 @@ function SolicitudesLista() {
         </>
       ) : (
         <>
-          {/* Pipeline tabs */}
-          <div
-            className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1"
-            role="tablist"
-            aria-label="Filtro de solicitudes"
-          >
-            {PIPELINE_TABS.map((tab) => (
-              <button
-                key={tab.id}
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                onClick={() => actualizar({ estado: tab.id })}
-                className={`px-3 sm:px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${
-                  activeTab === tab.id
-                    ? "bg-primary text-white shadow-md"
-                    : "bg-white text-slate-500 border border-slate-200 hover:bg-primary/5"
-                }`}
-              >
-                <span className="sm:hidden">{tab.short}</span>
-                <span className="hidden sm:inline">{tab.label}</span>
-                <span
-                  className={`ml-1.5 px-1.5 py-0.5 rounded-full text-xs ${
-                    activeTab === tab.id ? "bg-white/20" : "bg-slate-100"
-                  }`}
-                >
-                  {counts[tab.id]}
-                </span>
-              </button>
-            ))}
-          </div>
-
           {/* Lista */}
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
@@ -417,100 +408,92 @@ function SolicitudesLista() {
           ) : (
             <>
               {/* Tabla (escritorio) */}
-              <Card className="border border-slate-200 shadow-none rounded-lg bg-white overflow-hidden hidden md:block">
-                <CardContent className="p-0">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <EncabezadoOrdenable columna="numero" orden={orden} onOrdenar={ordenarPor}>
-                          N.º
-                        </EncabezadoOrdenable>
-                        <EncabezadoOrdenable columna="cliente" orden={orden} onOrdenar={ordenarPor}>
-                          Cliente
-                        </EncabezadoOrdenable>
-                        <EncabezadoOrdenable
-                          columna="ubicacion"
-                          orden={orden}
-                          onOrdenar={ordenarPor}
-                        >
-                          Ubicación
-                        </EncabezadoOrdenable>
-                        <EncabezadoOrdenable columna="tecnico" orden={orden} onOrdenar={ordenarPor}>
-                          Técnico
-                        </EncabezadoOrdenable>
-                        <EncabezadoOrdenable columna="fecha" orden={orden} onOrdenar={ordenarPor}>
-                          Fecha Estimada
-                        </EncabezadoOrdenable>
-                        <EncabezadoOrdenable columna="tipo" orden={orden} onOrdenar={ordenarPor}>
-                          Tipo
-                        </EncabezadoOrdenable>
-                        <EncabezadoOrdenable columna="estado" orden={orden} onOrdenar={ordenarPor}>
-                          Estado
-                        </EncabezadoOrdenable>
-                        <TableHead className="w-10" aria-label="Abrir" />
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {pag.items.map(({ solicitud, cliente, ubicacion, tecnico }) => {
-                        const estado = estadoPipeline(solicitud);
-                        const badge = PIPELINE_BADGE[estado];
+              <TablaLista
+                pagina={pag.pagina}
+                encabezado={
+                  <TableRow>
+                    <EncabezadoOrdenable columna="numero" orden={orden} onOrdenar={ordenarPor}>
+                      N.º
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="cliente" orden={orden} onOrdenar={ordenarPor}>
+                      Cliente
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="ubicacion" orden={orden} onOrdenar={ordenarPor}>
+                      Ubicación
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="tecnico" orden={orden} onOrdenar={ordenarPor}>
+                      Técnico
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="fecha" orden={orden} onOrdenar={ordenarPor}>
+                      Fecha Estimada
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="tipo" orden={orden} onOrdenar={ordenarPor}>
+                      Tipo
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="estado" orden={orden} onOrdenar={ordenarPor}>
+                      Estado
+                    </EncabezadoOrdenable>
+                    <TableHead className="w-10" aria-label="Abrir" />
+                  </TableRow>
+                }
+              >
+                {pag.items.map(({ solicitud, cliente, ubicacion, tecnico }) => {
+                  const estado = estadoPipeline(solicitud);
+                  const badge = PIPELINE_BADGE[estado];
 
-                        return (
-                          <TableRow
-                            key={solicitud.id}
-                            className="cursor-pointer group"
-                            onClick={() => abrir(solicitud.id!)}
+                  return (
+                    <TableRow
+                      key={solicitud.id}
+                      className="cursor-pointer group"
+                      onClick={() => abrir(solicitud.id!)}
+                    >
+                      <TableCell className="font-mono text-xs font-bold text-slate-500 whitespace-nowrap">
+                        {solicitud.numero_solicitud ?? "—"}
+                      </TableCell>
+                      <TableCell>
+                        <p className="font-medium text-slate-900 line-clamp-2 max-w-xs">
+                          {cliente?.nombre_cliente ?? "—"}
+                        </p>
+                      </TableCell>
+                      <TableCell className="text-slate-600">
+                        {ubicacion?.nombre_servicio ?? "—"}
+                      </TableCell>
+                      <TableCell className="text-slate-600 whitespace-nowrap">
+                        {tecnico ? tecnico.nombre.split(" ").slice(0, 2).join(" ") : "—"}
+                      </TableCell>
+                      <TableCell className="text-slate-600 whitespace-nowrap">
+                        {solicitud.fecha_estimada_visita ?? "—"}
+                      </TableCell>
+                      <TableCell>
+                        {solicitud.tipo_servicio ? (
+                          <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200 whitespace-nowrap">
+                            {solicitud.tipo_servicio.replace("_", " ")}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ${badge.bg} ${badge.text} border ${badge.border}`}
                           >
-                            <TableCell className="font-mono text-xs font-bold text-slate-500 whitespace-nowrap">
-                              {solicitud.numero_solicitud ?? "—"}
-                            </TableCell>
-                            <TableCell>
-                              <p className="font-medium text-slate-900 line-clamp-2 max-w-xs">
-                                {cliente?.nombre_cliente ?? "—"}
-                              </p>
-                            </TableCell>
-                            <TableCell className="text-slate-600">
-                              {ubicacion?.nombre_servicio ?? "—"}
-                            </TableCell>
-                            <TableCell className="text-slate-600 whitespace-nowrap">
-                              {tecnico ? tecnico.nombre.split(" ").slice(0, 2).join(" ") : "—"}
-                            </TableCell>
-                            <TableCell className="text-slate-600 whitespace-nowrap">
-                              {solicitud.fecha_estimada_visita ?? "—"}
-                            </TableCell>
-                            <TableCell>
-                              {solicitud.tipo_servicio ? (
-                                <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200 whitespace-nowrap">
-                                  {solicitud.tipo_servicio.replace("_", " ")}
-                                </span>
-                              ) : (
-                                <span className="text-slate-400">—</span>
-                              )}
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex items-center gap-1.5">
-                                <span
-                                  className={`px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ${badge.bg} ${badge.text} border ${badge.border}`}
-                                >
-                                  {PIPELINE_LABEL[estado]}
-                                </span>
-                                {solicitud.pago_recibido && (
-                                  <span className="px-1.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-600 border border-emerald-200">
-                                    <DollarSign className="w-3 h-3" />
-                                  </span>
-                                )}
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-primary transition-colors" />
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </CardContent>
-              </Card>
+                            {PIPELINE_LABEL[estado]}
+                          </span>
+                          {solicitud.pago_recibido && (
+                            <span className="px-1.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-600 border border-emerald-200">
+                              <DollarSign className="w-3 h-3" />
+                            </span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-primary transition-colors" />
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TablaLista>
 
               {/* Tarjetas (móvil) */}
               <div className="space-y-3 md:hidden">
@@ -597,6 +580,6 @@ function SolicitudesLista() {
 
       {/* Dialog */}
       <SolicitudFormDialog open={dialogOpen} onOpenChange={setDialogOpen} />
-    </div>
+    </ListaLayout>
   );
 }

@@ -132,6 +132,25 @@ describe("FiltrosBar", () => {
     expect(onLimpiar).toHaveBeenCalled();
   });
 
+  it("#291: búsqueda, selectores y fechas comparten una sola barra", () => {
+    render(
+      <FiltrosBar
+        campos={campos()}
+        activos={2}
+        onLimpiar={vi.fn()}
+        busqueda={<input placeholder="Buscar..." />}
+      />
+    );
+    const barra = screen.getByTestId("lista-toolbar");
+    expect(within(barra).getByPlaceholderText("Buscar...")).toBeInTheDocument();
+    expect(within(barra).getByRole("combobox", { name: /^Cliente/ })).toBeInTheDocument();
+    expect(within(barra).getByLabelText("Fecha desde")).toBeInTheDocument();
+    expect(within(barra).getByRole("radiogroup", { name: "Pago" })).toBeInTheDocument();
+    expect(within(barra).getByRole("button", { name: /Filtros.*2/ })).toBeInTheDocument();
+    // Los chips van fuera de la barra
+    expect(within(barra).queryByText("Cliente: Clínica Norte")).toBeNull();
+  });
+
   it("los inputs de fecha emiten el rango", () => {
     const onFechas = vi.fn();
     render(<FiltrosBar campos={campos({ onFechas })} activos={1} onLimpiar={vi.fn()} />);

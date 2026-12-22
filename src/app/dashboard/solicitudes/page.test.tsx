@@ -12,6 +12,7 @@ import { fijarUrl } from "@/test/search-params";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 let role: RoleContextValue = makeRole("coordinador");
+import { esperarLayoutDeTabla, esperarLayoutSinAltoFijo } from "@/test/lista-layout";
 vi.mock("@/components/db-provider", () => ({ useDb: () => ({ isReady: true }) }));
 vi.mock("@/components/role-provider", () => ({ useRole: () => role }));
 vi.mock("next/navigation", async () => {
@@ -161,5 +162,29 @@ describe("SolicitudesPage — orden por columna (#288)", () => {
     fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: "sol-2026-01" } });
     expect(await within(primeraFila()).findByText("SOL-2026-019")).toBeInTheDocument();
     expect(window.location.search).toBe("?q=sol-2026-01&orden=fecha&dir=desc");
+  });
+});
+
+describe("SolicitudesPage — layout (#291)", () => {
+  it("búsqueda y filtros en una barra; pestañas en la cabecera fija; solo la tabla hace scroll", async () => {
+    await sembrar();
+    render(<SolicitudesPage />);
+    await screen.findByRole("table");
+    const toolbar = esperarLayoutDeTabla();
+    expect(within(toolbar).getByPlaceholderText(/Buscar por número/)).toBeInTheDocument();
+    expect(within(toolbar).getAllByRole("combobox").length).toBeGreaterThan(0);
+    expect(
+      within(screen.getByTestId("lista-cabecera")).getByRole("tablist", {
+        name: /Filtro de solicitudes/,
+      })
+    ).toBeInTheDocument();
+  });
+
+  it("en kanban la página mantiene su scroll normal", async () => {
+    await sembrar();
+    fijarUrl("/dashboard/solicitudes?vista=kanban");
+    render(<SolicitudesPage />);
+    await screen.findByRole("region", { name: /^Por programar/ });
+    esperarLayoutSinAltoFijo();
   });
 });

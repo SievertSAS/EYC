@@ -6,12 +6,12 @@ import { db, noBorrado } from "@/lib/db";
 import { useDb } from "@/components/db-provider";
 import { useRole } from "@/components/role-provider";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { RouteLoading } from "@/components/route-loading";
 import { VistaToggle } from "@/components/listas/vista-toggle";
 import { FiltrosBar, type CampoFiltro } from "@/components/listas/filtros-bar";
 import { KanbanBoard, KanbanCardLink } from "@/components/listas/kanban-board";
 import { Paginacion } from "@/components/listas/paginacion";
+import { CampoBusqueda, ListaLayout, TablaLista } from "@/components/listas/lista-layout";
 import { useFiltrosUrl, usePaginaUrl } from "@/hooks/use-filtros-url";
 import { paginar } from "@/lib/listas/paginacion";
 import { EncabezadoOrdenable } from "@/components/listas/encabezado-ordenable";
@@ -50,17 +50,9 @@ import {
   ArrowRight,
   Loader2,
   User,
-  Search,
 } from "lucide-react";
 import { irAVisita } from "@/lib/visita-nav";
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@/components/ui/table";
+import { TableRow, TableHead, TableCell } from "@/components/ui/table";
 
 const nombreCorto = (nombre: string) => nombre.split(" ").slice(0, 2).join(" ");
 
@@ -313,36 +305,59 @@ function VisitasLista() {
   const tabActiva = TABS_VISITAS.find((t) => t.id === activeFilter)!;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">Visitas</h2>
-          <p className="text-slate-500 font-medium text-sm md:text-lg mt-1">
-            Servicios asignados y en progreso
-          </p>
-        </div>
-        <VistaToggle value={filtros.vista} onChange={(vista) => actualizar({ vista })} />
-      </div>
-
-      {/* Búsqueda + filtros */}
-      <div className="space-y-3">
-        <div className="relative max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <Input
-            value={filtros.q}
-            onChange={(e) => actualizar({ q: e.target.value })}
-            placeholder="Buscar por cliente, equipo o técnico…"
-            className="pl-9 rounded-lg border-slate-200 h-11"
+    <ListaLayout
+      titulo="Visitas"
+      descripcion="Servicios asignados y en progreso"
+      acciones={<VistaToggle value={filtros.vista} onChange={(vista) => actualizar({ vista })} />}
+      altoFijo={!esKanban}
+      filtros={
+        <>
+          <FiltrosBar
+            campos={campos}
+            activos={contarFiltrosVisitasActivos(filtros)}
+            onLimpiar={limpiarFiltros}
+            busqueda={
+              <CampoBusqueda
+                value={filtros.q}
+                onChange={(q) => actualizar({ q })}
+                placeholder="Buscar por cliente, equipo o técnico…"
+              />
+            }
           />
-        </div>
-        <FiltrosBar
-          campos={campos}
-          activos={contarFiltrosVisitasActivos(filtros)}
-          onLimpiar={limpiarFiltros}
-        />
-      </div>
-
+          {/* Pestañas de estado (en kanban las columnas ya son los estados) */}
+          {!esKanban && (
+            <div
+              className="flex gap-2 overflow-x-auto pb-1"
+              role="tablist"
+              aria-label="Filtro de visitas"
+            >
+              {TABS_VISITAS.map((tab) => (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={activeFilter === tab.id}
+                  onClick={() => actualizar({ estado: tab.id })}
+                  className={`px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
+                    activeFilter === tab.id
+                      ? "bg-primary text-white shadow-md"
+                      : "bg-white text-slate-500 border border-slate-200 hover:bg-primary/5"
+                  }`}
+                >
+                  {tab.label}
+                  <span
+                    className={`ml-1.5 px-1.5 py-0.5 rounded-full text-xs ${
+                      activeFilter === tab.id ? "bg-white/20" : "bg-slate-100"
+                    }`}
+                  >
+                    {counts[tab.id]}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      }
+    >
       {esKanban ? (
         <>
           {/* En kanban las columnas ya son los estados: la pestaña de estado no aplica. */}
@@ -426,36 +441,6 @@ function VisitasLista() {
         </>
       ) : (
         <>
-          {/* Filter tabs */}
-          <div
-            className="flex gap-2 overflow-x-auto pb-1"
-            role="tablist"
-            aria-label="Filtro de visitas"
-          >
-            {TABS_VISITAS.map((tab) => (
-              <button
-                key={tab.id}
-                role="tab"
-                aria-selected={activeFilter === tab.id}
-                onClick={() => actualizar({ estado: tab.id })}
-                className={`px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
-                  activeFilter === tab.id
-                    ? "bg-primary text-white shadow-md"
-                    : "bg-white text-slate-500 border border-slate-200 hover:bg-primary/5"
-                }`}
-              >
-                {tab.label}
-                <span
-                  className={`ml-1.5 px-1.5 py-0.5 rounded-full text-xs ${
-                    activeFilter === tab.id ? "bg-white/20" : "bg-slate-100"
-                  }`}
-                >
-                  {counts[tab.id]}
-                </span>
-              </button>
-            ))}
-          </div>
-
           {/* Lista de visitas */}
           {filteredVisitas.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
@@ -478,143 +463,126 @@ function VisitasLista() {
           ) : (
             <>
               {/* Tabla (escritorio) */}
-              <Card className="border border-slate-200 shadow-none rounded-lg bg-white overflow-hidden hidden md:block">
-                <CardContent className="p-0">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <EncabezadoOrdenable columna="cliente" orden={orden} onOrdenar={ordenarPor}>
-                          Cliente
-                        </EncabezadoOrdenable>
-                        <EncabezadoOrdenable
-                          columna="solicitud"
-                          orden={orden}
-                          onOrdenar={ordenarPor}
-                        >
-                          Solicitud / Informe
-                        </EncabezadoOrdenable>
-                        <EncabezadoOrdenable
-                          columna="ubicacion"
-                          orden={orden}
-                          onOrdenar={ordenarPor}
-                        >
-                          Ubicación
-                        </EncabezadoOrdenable>
-                        <EncabezadoOrdenable columna="equipo" orden={orden} onOrdenar={ordenarPor}>
-                          Equipo
-                        </EncabezadoOrdenable>
-                        <EncabezadoOrdenable columna="tecnico" orden={orden} onOrdenar={ordenarPor}>
-                          Técnico
-                        </EncabezadoOrdenable>
-                        <EncabezadoOrdenable columna="fecha" orden={orden} onOrdenar={ordenarPor}>
-                          Fecha
-                        </EncabezadoOrdenable>
-                        <EncabezadoOrdenable
-                          columna="progreso"
-                          orden={orden}
-                          onOrdenar={ordenarPor}
-                          className="text-center"
-                        >
-                          Progreso
-                        </EncabezadoOrdenable>
-                        <EncabezadoOrdenable columna="estado" orden={orden} onOrdenar={ordenarPor}>
-                          Estado
-                        </EncabezadoOrdenable>
-                        <TableHead className="w-10" aria-label="Abrir" />
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {pag.items.map(
-                        ({
-                          visita,
-                          equipo,
-                          ubicacion,
-                          sede,
-                          cliente,
-                          tecnico,
-                          completeness,
-                          identificacion,
-                        }) => {
-                          const estado = ESTADO_CONFIG[visita.estado_visita];
-                          const muestraProgreso = muestraProgresoEnTabla(visita.estado_visita);
+              <TablaLista
+                pagina={pag.pagina}
+                encabezado={
+                  <TableRow>
+                    <EncabezadoOrdenable columna="cliente" orden={orden} onOrdenar={ordenarPor}>
+                      Cliente
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="solicitud" orden={orden} onOrdenar={ordenarPor}>
+                      Solicitud / Informe
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="ubicacion" orden={orden} onOrdenar={ordenarPor}>
+                      Ubicación
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="equipo" orden={orden} onOrdenar={ordenarPor}>
+                      Equipo
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="tecnico" orden={orden} onOrdenar={ordenarPor}>
+                      Técnico
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="fecha" orden={orden} onOrdenar={ordenarPor}>
+                      Fecha
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable
+                      columna="progreso"
+                      orden={orden}
+                      onOrdenar={ordenarPor}
+                      className="text-center"
+                    >
+                      Progreso
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="estado" orden={orden} onOrdenar={ordenarPor}>
+                      Estado
+                    </EncabezadoOrdenable>
+                    <TableHead className="w-10" aria-label="Abrir" />
+                  </TableRow>
+                }
+              >
+                {pag.items.map(
+                  ({
+                    visita,
+                    equipo,
+                    ubicacion,
+                    sede,
+                    cliente,
+                    tecnico,
+                    completeness,
+                    identificacion,
+                  }) => {
+                    const estado = ESTADO_CONFIG[visita.estado_visita];
+                    const muestraProgreso = muestraProgresoEnTabla(visita.estado_visita);
 
-                          return (
-                            <TableRow
-                              key={visita.id}
-                              className="cursor-pointer group"
-                              onClick={() => irAVisita(visita.id!)}
-                            >
-                              <TableCell>
-                                <p className="font-medium text-slate-900 line-clamp-2 max-w-xs">
-                                  {cliente?.nombre_cliente ?? "Sin cliente"}
-                                </p>
-                              </TableCell>
-                              <TableCell>
-                                <IdentificacionVisita
-                                  identificacion={identificacion}
-                                  className="max-w-56"
-                                />
-                              </TableCell>
-                              <TableCell>
-                                <p className="text-slate-600 whitespace-nowrap">
-                                  {sede?.ciudad ?? "—"}
-                                </p>
-                                <p className="text-xs text-slate-400 line-clamp-1 max-w-48">
-                                  {ubicacion?.nombre_servicio ?? "—"}
-                                </p>
-                              </TableCell>
-                              <TableCell>
-                                <p className="text-slate-600 whitespace-nowrap">
-                                  {[equipo?.gen_marca, equipo?.gen_modelo]
-                                    .filter(Boolean)
-                                    .join(" ") || "—"}
-                                </p>
-                                {equipo?.tipo_equipo && (
-                                  <p className="text-xs text-slate-400">
-                                    {etiquetaTipoEquipo(equipo)}
-                                  </p>
-                                )}
-                              </TableCell>
-                              <TableCell className="text-slate-600 whitespace-nowrap">
-                                {tecnico ? (
-                                  <span className="flex items-center gap-1.5">
-                                    <User className="w-3.5 h-3.5 text-slate-400" />
-                                    {tecnico.nombre.split(" ").slice(0, 2).join(" ")}
-                                  </span>
-                                ) : (
-                                  <span className="text-slate-400">Sin asignar</span>
-                                )}
-                              </TableCell>
-                              <TableCell className="text-slate-600 whitespace-nowrap">
-                                {visita.fecha_visita ?? "Sin fecha"}
-                              </TableCell>
-                              <TableCell className="text-center">
-                                {muestraProgreso ? (
-                                  <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20 whitespace-nowrap">
-                                    {completeness.completed}/{completeness.total}
-                                  </span>
-                                ) : (
-                                  <span className="text-slate-400">—</span>
-                                )}
-                              </TableCell>
-                              <TableCell>
-                                <span
-                                  className={`px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ${estado.bgColor} ${estado.color} border ${estado.borderColor}`}
-                                >
-                                  {estado.label}
-                                </span>
-                              </TableCell>
-                              <TableCell>
-                                <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-primary transition-colors" />
-                              </TableCell>
-                            </TableRow>
-                          );
-                        }
-                      )}
-                    </TableBody>
-                  </Table>
-                </CardContent>
-              </Card>
+                    return (
+                      <TableRow
+                        key={visita.id}
+                        className="cursor-pointer group"
+                        onClick={() => irAVisita(visita.id!)}
+                      >
+                        <TableCell>
+                          <p className="font-medium text-slate-900 line-clamp-2 max-w-xs">
+                            {cliente?.nombre_cliente ?? "Sin cliente"}
+                          </p>
+                        </TableCell>
+                        <TableCell>
+                          <IdentificacionVisita
+                            identificacion={identificacion}
+                            className="max-w-56"
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <p className="text-slate-600 whitespace-nowrap">{sede?.ciudad ?? "—"}</p>
+                          <p className="text-xs text-slate-400 line-clamp-1 max-w-48">
+                            {ubicacion?.nombre_servicio ?? "—"}
+                          </p>
+                        </TableCell>
+                        <TableCell>
+                          <p className="text-slate-600 whitespace-nowrap">
+                            {[equipo?.gen_marca, equipo?.gen_modelo].filter(Boolean).join(" ") ||
+                              "—"}
+                          </p>
+                          {equipo?.tipo_equipo && (
+                            <p className="text-xs text-slate-400">{etiquetaTipoEquipo(equipo)}</p>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-slate-600 whitespace-nowrap">
+                          {tecnico ? (
+                            <span className="flex items-center gap-1.5">
+                              <User className="w-3.5 h-3.5 text-slate-400" />
+                              {tecnico.nombre.split(" ").slice(0, 2).join(" ")}
+                            </span>
+                          ) : (
+                            <span className="text-slate-400">Sin asignar</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-slate-600 whitespace-nowrap">
+                          {visita.fecha_visita ?? "Sin fecha"}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          {muestraProgreso ? (
+                            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20 whitespace-nowrap">
+                              {completeness.completed}/{completeness.total}
+                            </span>
+                          ) : (
+                            <span className="text-slate-400">—</span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ${estado.bgColor} ${estado.color} border ${estado.borderColor}`}
+                          >
+                            {estado.label}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-primary transition-colors" />
+                        </TableCell>
+                      </TableRow>
+                    );
+                  }
+                )}
+              </TablaLista>
 
               {/* Tarjetas (móvil) */}
               <div className="space-y-3 md:hidden">
@@ -709,6 +677,6 @@ function VisitasLista() {
           )}
         </>
       )}
-    </div>
+    </ListaLayout>
   );
 }

@@ -21,6 +21,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { normalizar, type OpcionFiltro } from "@/lib/listas/comun";
+import { ListaToolbar } from "./lista-layout";
 
 // ============================================================
 //  Barra de filtros combinables de un listado.
@@ -96,73 +97,79 @@ export function FiltrosBar({
   campos,
   activos,
   onLimpiar,
+  busqueda,
 }: {
   campos: CampoFiltro[];
   /** Cantidad de campos con filtro activo. */
   activos: number;
   onLimpiar: () => void;
+  /** Campo de búsqueda: encabeza la misma barra que los filtros (#291). */
+  busqueda?: React.ReactNode;
 }) {
   const [abierto, setAbierto] = useState(false);
   const chips = chipsDe(campos);
 
   return (
     <div className="space-y-2">
-      {/* Escritorio */}
-      <div className="hidden md:flex flex-wrap items-center gap-2">
-        {campos.map((c) => (
-          <ControlFiltro key={c.id} campo={c} />
-        ))}
-        {activos > 0 && (
-          <Button variant="ghost" className="h-9 text-slate-500" onClick={onLimpiar}>
-            Limpiar filtros
-          </Button>
-        )}
-      </div>
-
-      {/* Móvil */}
-      <div className="md:hidden">
-        <Button
-          variant="outline"
-          className="h-11 rounded-lg border-slate-200"
-          onClick={() => setAbierto(true)}
-          aria-label={activos > 0 ? `Filtros (${activos} activos)` : "Filtros"}
-        >
-          <SlidersHorizontal className="size-4" aria-hidden />
-          Filtros
+      <ListaToolbar>
+        {busqueda}
+        {/* Escritorio */}
+        <div className="hidden md:contents">
+          {campos.map((c) => (
+            <ControlFiltro key={c.id} campo={c} />
+          ))}
           {activos > 0 && (
-            <span className="rounded-full bg-primary px-1.5 text-xs text-white">{activos}</span>
+            <Button variant="ghost" className="h-9 text-slate-500" onClick={onLimpiar}>
+              Limpiar filtros
+            </Button>
           )}
-        </Button>
-        <Sheet open={abierto} onOpenChange={setAbierto}>
-          <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto">
-            <SheetHeader>
-              <SheetTitle>Filtros</SheetTitle>
-              <SheetDescription>Se combinan entre sí.</SheetDescription>
-            </SheetHeader>
-            <div className="flex flex-col gap-3 px-4">
-              {campos.map((c) => (
-                <div key={c.id} className="space-y-1">
-                  <p className="text-xs font-medium text-slate-500">{c.label}</p>
-                  <ControlFiltro campo={c} completo />
-                </div>
-              ))}
-            </div>
-            <SheetFooter className="flex-row">
-              <Button
-                variant="outline"
-                className="h-11 flex-1"
-                onClick={onLimpiar}
-                disabled={activos === 0}
-              >
-                Limpiar filtros
-              </Button>
-              <Button className="h-11 flex-1" onClick={() => setAbierto(false)}>
-                Ver resultados
-              </Button>
-            </SheetFooter>
-          </SheetContent>
-        </Sheet>
-      </div>
+        </div>
+
+        {/* Móvil */}
+        <div className="shrink-0 md:hidden">
+          <Button
+            variant="outline"
+            className="h-11 rounded-lg border-slate-200"
+            onClick={() => setAbierto(true)}
+            aria-label={activos > 0 ? `Filtros (${activos} activos)` : "Filtros"}
+          >
+            <SlidersHorizontal className="size-4" aria-hidden />
+            Filtros
+            {activos > 0 && (
+              <span className="rounded-full bg-primary px-1.5 text-xs text-white">{activos}</span>
+            )}
+          </Button>
+          <Sheet open={abierto} onOpenChange={setAbierto}>
+            <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto">
+              <SheetHeader>
+                <SheetTitle>Filtros</SheetTitle>
+                <SheetDescription>Se combinan entre sí.</SheetDescription>
+              </SheetHeader>
+              <div className="flex flex-col gap-3 px-4">
+                {campos.map((c) => (
+                  <div key={c.id} className="space-y-1">
+                    <p className="text-xs font-medium text-slate-500">{c.label}</p>
+                    <ControlFiltro campo={c} completo />
+                  </div>
+                ))}
+              </div>
+              <SheetFooter className="flex-row">
+                <Button
+                  variant="outline"
+                  className="h-11 flex-1"
+                  onClick={onLimpiar}
+                  disabled={activos === 0}
+                >
+                  Limpiar filtros
+                </Button>
+                <Button className="h-11 flex-1" onClick={() => setAbierto(false)}>
+                  Ver resultados
+                </Button>
+              </SheetFooter>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </ListaToolbar>
 
       {/* Chips de filtros activos */}
       {chips.length > 0 && (
@@ -271,7 +278,7 @@ function FiltroMultiple({
       <ComboboxTrigger
         aria-label={n > 0 ? `${campo.label} (${n} seleccionados)` : campo.label}
         disabled={items.length === 0}
-        className={`h-9 rounded-lg border-slate-200 bg-white ${completo ? "w-full" : "w-auto min-w-32"} ${
+        className={`h-9 rounded-lg border-slate-200 bg-white ${completo ? "w-full" : "w-auto"} ${
           n > 0 ? "border-primary/40 text-primary" : "text-slate-600"
         }`}
       >

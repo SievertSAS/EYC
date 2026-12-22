@@ -94,3 +94,11 @@ describe("escalonInferior", () => {
     expect(g(60)).toBe(2);
   });
 });
+
+describe("calcularChr — mínimo inclusivo con coma flotante (#268)", () => {
+  it("promedio exactamente 2.1 (calculado 2.0999999999999996) cumple el mínimo 2.1", () => {
+    const [r] = calcularChr([disparo(75, 2.09), disparo(75, 2.11), disparo(75, 2.1)], CFG_ESCALON);
+    expect(r.chrProm).toBe(2.0999999999999996);
+    expect(r.conforme).toBe(true);
+  });
+});

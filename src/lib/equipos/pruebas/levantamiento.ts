@@ -7,6 +7,7 @@
 //  para que un test de igualdad sea posible y para la captura de PERIAPICAL.
 // ============================================================
 
+import { menorOIgual } from "./comparar";
 import type { Veredicto } from "./tipos";
 
 export interface ConfigLevantamiento {
@@ -65,9 +66,10 @@ export function conceptoPunto(
   cfg: ConfigLevantamiento
 ): "Conforme" | "No_conforme" | undefined {
   if (dosis === undefined) return undefined;
-  if (tipoArea === "controlada") return dosis <= cfg.limiteControlada ? "Conforme" : "No_conforme";
+  if (tipoArea === "controlada")
+    return menorOIgual(dosis, cfg.limiteControlada) ? "Conforme" : "No_conforme";
   if (tipoArea === "supervisada")
-    return dosis <= cfg.limiteSupervisada ? "Conforme" : "No_conforme";
+    return menorOIgual(dosis, cfg.limiteSupervisada) ? "Conforme" : "No_conforme";
   return undefined;
 }
 

@@ -9,6 +9,7 @@
 import type { DisparoRaysafe, Veredicto } from "../tipos";
 import { agrupar, principales } from "./disparos";
 import { desvNominal, desviacion, promedio } from "../estadistica";
+import { menorOIgual } from "../comparar";
 
 export interface ConfigExactitud {
   /** Grupos de disparos RaySafe a evaluar; `null` = todos. */
@@ -69,8 +70,8 @@ export function calcularExactitud(
     const desvPct = desvNominal(medidos, nom);
     const std = desviacion(medidos);
     const cv = prom > 0 ? (std / prom) * 100 : 0;
-    const conformeExactitud = evaluaExactitud ? desvPct <= cfg.maxDesvPct : null;
-    const conformeRepetibilidad = cv <= cfg.maxCvPct;
+    const conformeExactitud = evaluaExactitud ? menorOIgual(desvPct, cfg.maxDesvPct) : null;
+    const conformeRepetibilidad = menorOIgual(cv, cfg.maxCvPct);
     return {
       grupoNumero: ms[0].grupo_numero!,
       kvNominal: campo.nominalEsKv || cfg.porKvYTiempo ? ms[0].kv_nominal : undefined,

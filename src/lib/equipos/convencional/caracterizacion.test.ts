@@ -391,7 +391,7 @@ describe("caracterización calcularResultado24 — tiempo", () => {
     ]);
   });
 
-  it("frontera de exactitud: media 1.1 vs nominal 1 → desv 10.000000000000009 → no conforme", () => {
+  it("frontera de exactitud: media 1.1 vs nominal 1 → desv 10.000000000000009 → conforme", () => {
     expect(calcularResultado24(tiempos(1, 1, 1.1, 1.1, 1.1))).toStrictEqual([
       {
         grupoNumero: 1,
@@ -400,14 +400,15 @@ describe("caracterización calcularResultado24 — tiempo", () => {
         desvPct: 10.000000000000009,
         std: 0,
         cvPct: 0,
-        conformeExactitud: false,
+        // #268: límite inclusivo con tolerancia de coma flotante (antes No_conforme por 10.000000000000009)
+        conformeExactitud: true,
         conformeRepetibilidad: true,
-        conforme: false,
+        conforme: true,
       },
     ]);
   });
 
-  it("fronteras del 10 %: desv 10 exacto pasa, 10.5 no; CV 10.5 (y el 10.000000000000004 flotante) no pasan", () => {
+  it("fronteras del 10 %: desv 10 exacto pasa, 10.5 no; CV 10.000000000000004 flotante pasa, 10.5 no", () => {
     expect(calcularResultado24(tiempos(1, 10, 11, 11, 11))).toStrictEqual([
       {
         grupoNumero: 1,
@@ -443,8 +444,9 @@ describe("caracterización calcularResultado24 — tiempo", () => {
         std: 0.020000000000000004,
         cvPct: 10.000000000000004,
         conformeExactitud: true,
-        conformeRepetibilidad: false,
-        conforme: false,
+        // #268: límite inclusivo con tolerancia de coma flotante (antes No_conforme por 10.000000000000004)
+        conformeRepetibilidad: true,
+        conforme: true,
       },
     ]);
     expect(calcularResultado24(tiempos(1, 0.2, 0.179, 0.2, 0.221))).toStrictEqual([

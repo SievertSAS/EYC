@@ -2,6 +2,7 @@
 //  Kind "chr": capa hemirreductora (CHR) promedio vs. mínimo por kV.
 // ============================================================
 
+import { mayorOIgual } from "../comparar";
 import { promedio } from "../estadistica";
 import type { DisparoRaysafe, Veredicto } from "../tipos";
 import { agrupar, principales } from "./disparos";
@@ -37,7 +38,7 @@ export function calcularChr(
       kvNominal: kv,
       chrProm,
       chrMin,
-      conforme: chrMin != null && chrProm >= chrMin,
+      conforme: chrMin != null && mayorOIgual(chrProm, chrMin),
     };
   });
 }

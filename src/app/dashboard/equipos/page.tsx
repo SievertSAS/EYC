@@ -31,11 +31,14 @@ import {
 } from "@/components/ui/table";
 import { etiquetaTipoEquipo, tipoEquipoVisible } from "@/lib/db/types";
 import { tiposFiltroEquipos } from "@/lib/listas/tipos-filtro-equipos";
-import type { Equipo } from "@/lib/db/types";
+import type { Cliente, Equipo, Sede, UbicacionRx } from "@/lib/db/types";
 import { formatFechaParcial } from "@/lib/fecha-parcial";
 import { EquipoFormDialog } from "@/components/equipo-form-dialog";
 import { Paginacion } from "@/components/listas/paginacion";
 import { paginar } from "@/lib/listas/paginacion";
+import { EncabezadoOrdenable } from "@/components/listas/encabezado-ordenable";
+import { useOrdenTabla } from "@/hooks/use-orden-tabla";
+import { ordenarFilas, type AccesoresOrden } from "@/lib/listas/ordenar";
 
 // ============================================================
 //  Inventario general de equipos — vista consolidada
@@ -43,6 +46,26 @@ import { paginar } from "@/lib/listas/paginacion";
 // ============================================================
 
 type FilterType = "todos" | string;
+
+interface FilaEquipo {
+  equipo: Equipo;
+  ubicacion?: UbicacionRx;
+  sede?: Sede;
+  cliente?: Cliente;
+}
+
+type ColumnaEquipo = "equipo" | "cliente" | "ubicacion" | "serie" | "fabricacion" | "tipo";
+
+// #288: la fecha de fabricación es parcial (YYYY, YYYY-MM o YYYY-MM-DD): el
+// orden de texto coincide con el cronológico.
+const ORDEN_EQUIPOS: AccesoresOrden<FilaEquipo, ColumnaEquipo> = {
+  equipo: (f) => [f.equipo.gen_marca, f.equipo.gen_modelo],
+  cliente: (f) => f.cliente?.nombre_cliente,
+  ubicacion: (f) => [f.ubicacion?.nombre_servicio, f.sede?.nombre_sede],
+  serie: (f) => f.equipo.gen_numero_serie,
+  fabricacion: (f) => f.equipo.gen_fecha_fabricacion,
+  tipo: (f) => (f.equipo.tipo_equipo ? etiquetaTipoEquipo(f.equipo) : null),
+};
 
 export default function EquiposPage() {
   const router = useRouter();
@@ -52,6 +75,8 @@ export default function EquiposPage() {
   const [search, setSearch] = useState("");
   const [tipoFilter, setTipoFilter] = useState<FilterType>("todos");
   const [pagina, setPagina] = useState(1);
+  // #288: cambiar el orden vuelve a la página 1, igual que los filtros.
+  const [orden, ordenarPor] = useOrdenTabla<ColumnaEquipo>({ onCambio: () => setPagina(1) });
   const [editEquipo, setEditEquipo] = useState<Equipo | undefined>();
   const [equipoDialogOpen, setEquipoDialogOpen] = useState(false);
 
@@ -108,7 +133,8 @@ export default function EquiposPage() {
     }
     return true;
   });
-  const pag = paginar(filtered, pagina);
+  // #288: el orden se aplica a toda la lista filtrada, antes de paginar.
+  const pag = paginar(ordenarFilas(filtered, orden, ORDEN_EQUIPOS), pagina);
 
   // Conteo por tipo
   const tipoCountMap = new Map<string, number>();
@@ -208,12 +234,24 @@ export default function EquiposPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Equipo</TableHead>
-                    <TableHead>Cliente</TableHead>
-                    <TableHead>Ubicación</TableHead>
-                    <TableHead>Serie</TableHead>
-                    <TableHead>Fabricación</TableHead>
-                    <TableHead>Tipo</TableHead>
+                    <EncabezadoOrdenable columna="equipo" orden={orden} onOrdenar={ordenarPor}>
+                      Equipo
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="cliente" orden={orden} onOrdenar={ordenarPor}>
+                      Cliente
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="ubicacion" orden={orden} onOrdenar={ordenarPor}>
+                      Ubicación
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="serie" orden={orden} onOrdenar={ordenarPor}>
+                      Serie
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="fabricacion" orden={orden} onOrdenar={ordenarPor}>
+                      Fabricación
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="tipo" orden={orden} onOrdenar={ordenarPor}>
+                      Tipo
+                    </EncabezadoOrdenable>
                     {canEditEquipo && <TableHead className="w-10" aria-label="Acciones" />}
                     <TableHead className="w-10" aria-label="Abrir" />
                   </TableRow>

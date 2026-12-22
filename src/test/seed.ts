@@ -12,7 +12,7 @@
 // tests de Tier 4 (visita-service / module-completeness), no acá.
 
 import { db } from "@/lib/db";
-import type { SyncStatus, TipoEquipo, EstadoVisita } from "@/lib/db/types";
+import type { SyncStatus, TipoEquipo, EstadoVisita, EstadoInforme } from "@/lib/db/types";
 import {
   makeCliente,
   makeSede,
@@ -88,3 +88,45 @@ export async function seedGraph(opts: SeedGraphOptions = {}) {
 }
 
 export type SeededGraph = Awaited<ReturnType<typeof seedGraph>>;
+
+export interface SeedInformeOptions {
+  id?: string;
+  numero?: string;
+  estado?: EstadoInforme;
+  /** `true` → la versión actual tiene `pdf_url` (informe oficial). */
+  conPdf?: boolean;
+}
+
+/** #265: informe (v1) + su versión para una visita ya sembrada. */
+export async function seedInforme(
+  visita: { id?: string; equipo_id?: string; ubicacion_id?: string },
+  opts: SeedInformeOptions = {}
+) {
+  const { id = `inf-${visita.id}`, numero = "EYC-2026-001", estado = "aprobado", conPdf } = opts;
+  const now = "2026-03-01T00:00:00Z";
+  await db.informes.add({
+    id,
+    visita_id: visita.id!,
+    equipo_id: visita.equipo_id ?? "eq",
+    ubicacion_id: visita.ubicacion_id ?? "ub",
+    numero_informe: numero,
+    version_actual: 1,
+    qr_token: `qr-${id}`,
+    fecha_emision: "2026-03-01",
+    fecha_vencimiento: "2028-03-01",
+    estado,
+    sync_status: "synced",
+    last_modified: now,
+  });
+  await db.informe_versiones.add({
+    id: `${id}-v1`,
+    informe_id: id,
+    numero_version: 1,
+    fecha_generacion: now,
+    estado: "aprobado",
+    ...(conPdf ? { pdf_url: `${id}/v1.pdf` } : {}),
+    sync_status: "synced",
+    last_modified: now,
+  });
+  return id;
+}

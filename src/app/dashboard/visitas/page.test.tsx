@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { db } from "@/lib/db";
 import { resetTestDb } from "@/test/db-reset";
 import { makeRole, type RoleContextValue } from "@/test/roles";
-import { seedGraph } from "@/test/seed";
+import { seedGraph, seedInforme } from "@/test/seed";
 import { fijarUrl } from "@/test/search-params";
 
 // ============================================================
@@ -126,5 +126,71 @@ describe("VisitasPage — vistas y filtros", () => {
     const card = await screen.findByRole("link", { name: /Abrir visita: Hospital Sur,/ });
     fireEvent.click(card);
     expect(irAVisita).toHaveBeenCalledWith(sur.visita!.id);
+  });
+});
+
+// #265: cada visita se identifica por su solicitud y el número/estado del informe.
+describe("VisitasPage — identificación de la visita y estado del informe", () => {
+  async function sembrarConInformes() {
+    const g = await sembrar();
+    await db.solicitudes.update(g.norte.solicitud!.id!, { numero_solicitud: "SOL-2026-001" });
+    await db.solicitudes.update(g.sur.solicitud!.id!, { numero_solicitud: "SOL-2026-002" });
+    await db.solicitudes.update(g.sur2.solicitud!.id!, { numero_solicitud: "SOL-2026-003" });
+    // sur: aprobado pero falló la subida del PDF; sur2: oficial; norte: sin informe
+    await seedInforme(g.sur.visita!, { numero: "EYC-2026-010" });
+    await seedInforme(g.sur2.visita!, { numero: "EYC-2026-011", conPdf: true });
+    return g;
+  }
+
+  function filaDe(t: HTMLElement, cliente: string) {
+    return within(t).getByText(cliente).closest("tr")!;
+  }
+
+  it("la tabla muestra número de solicitud, número de informe y estado por fila", async () => {
+    await sembrarConInformes();
+    render(<VisitasPage />);
+    const t = await screen.findByRole("table");
+
+    const norte = within(filaDe(t, "Clínica Norte"));
+    expect(await norte.findByText("SOL-2026-001")).toBeInTheDocument();
+    expect(norte.getByTestId("estado-informe-visita")).toHaveTextContent("Sin informe");
+    expect(norte.queryByTestId("numero-informe")).toBeNull();
+
+    const sur = within(filaDe(t, "Hospital Sur"));
+    expect(sur.getByText("SOL-2026-002")).toBeInTheDocument();
+    expect(sur.getByText("EYC-2026-010")).toBeInTheDocument();
+    expect(sur.getByTestId("estado-informe-visita")).toHaveTextContent("Aprobado — PDF pendiente");
+
+    const sur2 = within(filaDe(t, "Hospital Sur Dos"));
+    expect(sur2.getByText("SOL-2026-003")).toBeInTheDocument();
+    expect(sur2.getByText("EYC-2026-011")).toBeInTheDocument();
+    expect(sur2.getByTestId("estado-informe-visita")).toHaveTextContent("Oficial");
+    // Dentro de una fila clicable no hay enlaces anidados
+    expect(sur2.queryByRole("link")).toBeNull();
+  });
+
+  it("las tarjetas móviles muestran número de informe y estado", async () => {
+    await sembrarConInformes();
+    render(<VisitasPage />);
+    await screen.findByRole("table");
+    const tarjetas = screen
+      .getAllByTestId("identificacion-visita")
+      .filter((el) => !el.closest("table"));
+    const sur2 = tarjetas.find((el) => within(el).queryByText("EYC-2026-011"));
+    expect(sur2).toBeDefined();
+    expect(within(sur2!).getByText("SOL-2026-003")).toBeInTheDocument();
+    expect(within(sur2!).getByTestId("estado-informe-visita")).toHaveTextContent("Oficial");
+  });
+
+  it("las tarjetas del kanban muestran número de solicitud, informe y estado", async () => {
+    await sembrarConInformes();
+    fijarUrl("/dashboard/visitas?vista=kanban");
+    render(<VisitasPage />);
+    const card = await screen.findByRole("link", { name: /Abrir visita: Hospital Sur,/ });
+    expect(await within(card).findByText("SOL-2026-002")).toBeInTheDocument();
+    expect(within(card).getByText("EYC-2026-010")).toBeInTheDocument();
+    expect(within(card).getByTestId("estado-informe-visita")).toHaveTextContent(
+      "Aprobado — PDF pendiente"
+    );
   });
 });

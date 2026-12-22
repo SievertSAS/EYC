@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import type { ParametroConsola } from "@/lib/db/types";
 import { muestraParametro } from "@/lib/equipos/parametros-consola";
+import { mayor, mayorOIgual, menor, menorOIgual } from "../pruebas/comparar";
 import { promedio } from "../pruebas/estadistica";
 import { evaluarInspeccion } from "../pruebas/inspeccion";
 import { evaluarContraBase, type ResultadoBase } from "../pruebas/kerma-base";
@@ -65,7 +66,10 @@ function evaluar3A3(d: DatosEvalPeri): Veredicto {
   const dist = d.colimacion?.distancia_foco_piel_min_cm;
   const diam = d.colimacion?.diametro_campo_medido_cm;
   const { distanciaMinCm, diametroMaxCm } = CONFIG_PERI.colimacion;
-  if ((dist != null && dist < distanciaMinCm) || (diam != null && diam > diametroMaxCm)) {
+  if (
+    (dist != null && menor(dist, distanciaMinCm)) ||
+    (diam != null && mayor(diam, diametroMaxCm))
+  ) {
     return "No_conforme";
   }
   return dist != null && diam != null ? "Conforme" : undefined;
@@ -234,9 +238,9 @@ export function calcularRendimientoPeri(d: DatosEvalPeri): ResultadoRendimientoP
     cvMaxPct,
     linealidadMaxPct,
     conforme:
-      bloques.every((b) => b.rendimientoUgyMas >= cfg.minUgyMas) &&
-      cvMaxPct <= cfg.maxCvPct &&
-      linealidadMaxPct <= cfg.maxLinPct,
+      bloques.every((b) => mayorOIgual(b.rendimientoUgyMas, cfg.minUgyMas)) &&
+      menorOIgual(cvMaxPct, cfg.maxCvPct) &&
+      menorOIgual(linealidadMaxPct, cfg.maxLinPct),
   };
 }
 

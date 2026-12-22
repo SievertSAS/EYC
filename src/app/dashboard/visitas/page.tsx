@@ -28,6 +28,8 @@ import {
 import { etiquetaTipoEquipo, type TipoEquipo } from "@/lib/db/types";
 import { ESTADO_CONFIG } from "@/lib/workflow/visit-state-machine";
 import { getVisitCompletenessBulk } from "@/lib/workflow/module-completeness";
+import { cargarInformesDeVisitas } from "@/lib/informes/cargar-informes-visitas";
+import { IdentificacionVisita } from "@/components/identificacion-visita";
 import {
   ClipboardCheck,
   MapPin,
@@ -98,13 +100,16 @@ function VisitasLista() {
     ] as string[];
     const visitaIds = allVisitas.map((v) => v.id!);
 
-    const [equipos, ubicaciones, solicitudes, tecnicos, completenessMap] = await Promise.all([
-      db.equipos.bulkGet(equipoIds),
-      db.ubicaciones_rx.bulkGet(ubicacionIds),
-      db.solicitudes.bulkGet(solicitudIds),
-      db.usuarios.bulkGet(tecnicoIds),
-      getVisitCompletenessBulk(visitaIds),
-    ]);
+    const [equipos, ubicaciones, solicitudes, tecnicos, completenessMap, informesMap] =
+      await Promise.all([
+        db.equipos.bulkGet(equipoIds),
+        db.ubicaciones_rx.bulkGet(ubicacionIds),
+        db.solicitudes.bulkGet(solicitudIds),
+        db.usuarios.bulkGet(tecnicoIds),
+        getVisitCompletenessBulk(visitaIds),
+        // #265: informe + número de solicitud de todas las visitas, en lote.
+        cargarInformesDeVisitas(allVisitas),
+      ]);
 
     const equipoMap = new Map(equipoIds.map((id, i) => [id, equipos[i]]));
     const ubicacionMap = new Map(ubicacionIds.map((id, i) => [id, ubicaciones[i]]));
@@ -153,6 +158,7 @@ function VisitasLista() {
         cliente,
         tecnico,
         solicitud,
+        identificacion: informesMap.get(visita.id!),
         completeness: completenessMap.get(visita.id!) ?? {
           total: 0,
           completed: 0,
@@ -299,7 +305,16 @@ function VisitasLista() {
             })}
             getKey={(v) => v.visita.id!}
             textoVacio="Sin visitas"
-            renderItem={({ visita, equipo, ubicacion, sede, cliente, tecnico, completeness }) => {
+            renderItem={({
+              visita,
+              equipo,
+              ubicacion,
+              sede,
+              cliente,
+              tecnico,
+              completeness,
+              identificacion,
+            }) => {
               const nombreCliente = cliente?.nombre_cliente ?? "Sin cliente";
               const nombreEquipo =
                 [equipo?.gen_marca, equipo?.gen_modelo].filter(Boolean).join(" ") || "Sin equipo";
@@ -314,6 +329,7 @@ function VisitasLista() {
                   <p className="font-medium text-slate-900 text-sm leading-tight line-clamp-2">
                     {nombreCliente}
                   </p>
+                  <IdentificacionVisita identificacion={identificacion} className="mt-1.5" />
                   <div className="mt-2 space-y-1 text-xs text-slate-500">
                     <p className="flex items-center gap-1">
                       <MapPin className="w-3 h-3 shrink-0" />
@@ -409,6 +425,7 @@ function VisitasLista() {
                     <TableHeader>
                       <TableRow>
                         <TableHead>Cliente</TableHead>
+                        <TableHead>Solicitud / Informe</TableHead>
                         <TableHead>Ubicación</TableHead>
                         <TableHead>Equipo</TableHead>
                         <TableHead>Técnico</TableHead>
@@ -420,7 +437,16 @@ function VisitasLista() {
                     </TableHeader>
                     <TableBody>
                       {pag.items.map(
-                        ({ visita, equipo, ubicacion, sede, cliente, tecnico, completeness }) => {
+                        ({
+                          visita,
+                          equipo,
+                          ubicacion,
+                          sede,
+                          cliente,
+                          tecnico,
+                          completeness,
+                          identificacion,
+                        }) => {
                           const estado = ESTADO_CONFIG[visita.estado_visita];
                           const muestraProgreso =
                             visita.estado_visita !== "asignada" &&
@@ -437,6 +463,12 @@ function VisitasLista() {
                                 <p className="font-medium text-slate-900 line-clamp-2 max-w-xs">
                                   {cliente?.nombre_cliente ?? "Sin cliente"}
                                 </p>
+                              </TableCell>
+                              <TableCell>
+                                <IdentificacionVisita
+                                  identificacion={identificacion}
+                                  className="max-w-56"
+                                />
                               </TableCell>
                               <TableCell>
                                 <p className="text-slate-600 whitespace-nowrap">
@@ -502,7 +534,16 @@ function VisitasLista() {
               {/* Tarjetas (móvil) */}
               <div className="space-y-3 md:hidden">
                 {pag.items.map(
-                  ({ visita, equipo, ubicacion, sede, cliente, tecnico, completeness }) => {
+                  ({
+                    visita,
+                    equipo,
+                    ubicacion,
+                    sede,
+                    cliente,
+                    tecnico,
+                    completeness,
+                    identificacion,
+                  }) => {
                     const estado = ESTADO_CONFIG[visita.estado_visita];
                     return (
                       <a key={visita.id} href={`/dashboard/visitas/${visita.id}`}>
@@ -518,6 +559,9 @@ function VisitasLista() {
                                     {cliente?.nombre_cliente ?? "Sin cliente"}
                                   </p>
                                 </div>
+
+                                {/* #265: solicitud + informe */}
+                                <IdentificacionVisita identificacion={identificacion} />
 
                                 {/* Ubicación y equipo */}
                                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] sm:text-xs text-slate-500 font-medium">

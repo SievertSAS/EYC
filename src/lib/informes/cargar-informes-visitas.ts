@@ -50,7 +50,9 @@ export async function cargarInformesDeVisitas(
       (i) => versionesPorInforme.get(i.id ?? "") ?? []
     );
     mapa.set(visita.id, {
-      numeroSolicitud: visita.solicitud_id ? numeroPorSolicitud.get(visita.solicitud_id) : undefined,
+      numeroSolicitud: visita.solicitud_id
+        ? numeroPorSolicitud.get(visita.solicitud_id)
+        : undefined,
       resumen: resumirInformeVisita(propios, susVersiones),
     });
   }

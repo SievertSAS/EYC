@@ -74,7 +74,8 @@ export function agregarMultiple(params: URLSearchParams, clave: string, valores:
   for (const v of valores) params.append(clave, v);
 }
 
-const collator = new Intl.Collator("es", { sensitivity: "base" });
+/** Comparador de texto sin distinguir mayúsculas ni tildes (filtros y orden de columnas). */
+export const collator = new Intl.Collator("es", { sensitivity: "base" });
 
 /** Opciones únicas por `value`, sin vacíos, ordenadas por etiqueta (insensible a tildes). */
 export function opcionesDistintas(opciones: (OpcionFiltro | undefined)[]): OpcionFiltro[] {

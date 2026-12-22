@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { resetTestDb } from "@/test/db-reset";
 import { makeRole, type RoleContextValue } from "@/test/roles";
 import { seedGraph, seedInforme } from "@/test/seed";
+import { makeSolicitud, makeVisita } from "@/test/factories";
 import { fijarUrl } from "@/test/search-params";
 
 // ============================================================
@@ -192,5 +193,82 @@ describe("VisitasPage — identificación de la visita y estado del informe", ()
     expect(within(card).getByTestId("estado-informe-visita")).toHaveTextContent(
       "Aprobado — PDF pendiente"
     );
+  });
+});
+
+describe("VisitasPage — orden por columna (#288)", () => {
+  /**
+   * 26 visitas (2 páginas) con id fijo. Por defecto v-23 y v-25 quedan una en
+   * cada página; las dos comparten la solicitud más baja y se desempatan por
+   * número de informe. v-24 no tiene número de solicitud.
+   */
+  async function sembrarMuchas() {
+    const g = await seedGraph({ conVisita: false });
+    const baja = makeSolicitud(g.cliente.id!, {
+      id: "sol-baja",
+      numero_solicitud: "SOL-2025-999",
+      ubicacion_id: g.ubicacion.id,
+    });
+    const sinNumero = makeSolicitud(g.cliente.id!, { id: "sol-sin", ubicacion_id: g.ubicacion.id });
+    await db.solicitudes.bulkAdd([baja, sinNumero]);
+    await db.solicitudes.update(g.solicitud!.id!, { numero_solicitud: "SOL-2026-500" });
+    const visitas = Array.from({ length: 26 }, (_, i) => {
+      const n = String(i).padStart(2, "0");
+      const solicitud = i === 23 || i === 25 ? "sol-baja" : i === 24 ? "sol-sin" : g.solicitud!.id!;
+      return makeVisita(solicitud, {
+        id: `v-${n}`,
+        equipo_id: g.equipo.id,
+        ubicacion_id: g.ubicacion.id,
+        estado_visita: i === 25 ? "en_revision" : "asignada",
+        fecha_visita: `2026-05-${String(i + 1).padStart(2, "0")}`,
+      });
+    });
+    await db.visitas.bulkAdd(visitas);
+    await seedInforme(visitas[23], { id: "inf-23", numero: "EYC-2026-002" });
+    await seedInforme(visitas[25], { id: "inf-25", numero: "EYC-2026-001" });
+  }
+
+  const filas = () => within(tabla()).getAllByRole("row").slice(1);
+
+  it("Solicitud / Informe ordena por solicitud y luego informe, sobre toda la lista, y vuelve a la página 1", async () => {
+    await sembrarMuchas();
+    fijarUrl("/dashboard/visitas?pagina=2");
+    render(<VisitasPage />);
+    expect(await screen.findByText("Página 2 de 2")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /^Solicitud \/ Informe/ }));
+    expect(await screen.findByText("Página 1 de 2")).toBeInTheDocument();
+    expect(window.location.search).toBe("?orden=solicitud");
+    expect(within(filas()[0]).getByText("EYC-2026-001")).toBeInTheDocument();
+    expect(within(filas()[1]).getByText("EYC-2026-002")).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: /^Solicitud \/ Informe/ })).toHaveAttribute(
+      "aria-sort",
+      "ascending"
+    );
+
+    // Descendente: la visita sin número de solicitud sigue al final (página 2)
+    fireEvent.click(screen.getByRole("button", { name: /^Solicitud \/ Informe/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+    expect(await screen.findByText("Página 2 de 2")).toBeInTheDocument();
+    expect(within(filas().at(-1)!).getByTestId("numero-solicitud")).toHaveTextContent("—");
+  });
+
+  it("Estado sigue el orden del flujo de la visita", async () => {
+    await sembrarMuchas();
+    render(<VisitasPage />);
+    await screen.findByRole("table");
+    fireEvent.click(screen.getByRole("button", { name: /^Estado/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Estado/ }));
+    expect(within(filas()[0]).getByText("EYC-2026-001")).toBeInTheDocument();
+  });
+
+  it("solo la columna de abrir queda sin ordenar", async () => {
+    await sembrarMuchas();
+    render(<VisitasPage />);
+    await screen.findByRole("table");
+    const ordenables = screen
+      .getAllByRole("columnheader")
+      .filter((th) => th.hasAttribute("aria-sort"));
+    expect(ordenables).toHaveLength(8);
   });
 });

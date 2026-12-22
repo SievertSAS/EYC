@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { parsePagina } from "@/lib/listas/paginacion";
+import { PARAM_ORDEN, PARAM_SENTIDO } from "@/lib/listas/ordenar";
 
 /**
  * Estado de filtros/vista de un listado guardado en los query params.
@@ -30,8 +31,15 @@ export function useFiltrosUrl<T>(
     (cambio: Partial<T>) => {
       // Se parte de la URL vigente (no del render) para no perder cambios
       // encadenados antes de que React vuelva a renderizar.
-      const actual = parse(new URLSearchParams(window.location.search));
-      const nuevo = serializar({ ...actual, ...cambio }).toString();
+      const vigentes = new URLSearchParams(window.location.search);
+      const actual = parse(vigentes);
+      const params = serializar({ ...actual, ...cambio });
+      // #288: el orden de columnas no es un filtro, pero sobrevive a sus cambios.
+      for (const clave of [PARAM_ORDEN, PARAM_SENTIDO]) {
+        const valor = vigentes.get(clave);
+        if (valor) params.set(clave, valor);
+      }
+      const nuevo = params.toString();
       const { pathname, hash } = window.location;
       window.history.replaceState(null, "", `${pathname}${nuevo ? `?${nuevo}` : ""}${hash}`);
     },
@@ -45,7 +53,8 @@ export function useFiltrosUrl<T>(
  * Página actual de un listado en `?pagina=N`, junto a los filtros de
  * `useFiltrosUrl`. No hace falta resetearla a mano: `actualizar` reescribe la
  * query solo con lo que devuelve `serializar` (que no conoce `pagina`), así
- * que cualquier cambio de filtro, búsqueda, pestaña o vista vuelve a la 1.
+ * que cualquier cambio de filtro, búsqueda, pestaña o vista vuelve a la 1
+ * (el orden de columnas, en cambio, se conserva; ver `useOrdenUrl`).
  * La página 1 no se escribe en la URL.
  */
 export function usePaginaUrl(): [number, (pagina: number) => void] {

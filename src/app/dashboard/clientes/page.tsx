@@ -22,10 +22,31 @@ import {
 } from "@/components/ui/table";
 import { Paginacion } from "@/components/listas/paginacion";
 import { paginar } from "@/lib/listas/paginacion";
+import { EncabezadoOrdenable } from "@/components/listas/encabezado-ordenable";
+import { useOrdenTabla } from "@/hooks/use-orden-tabla";
+import { ordenarFilas, type AccesoresOrden } from "@/lib/listas/ordenar";
+import type { Cliente } from "@/lib/db/types";
 
 // ============================================================
 //  Lista de clientes con búsqueda
 // ============================================================
+
+interface FilaCliente {
+  cliente: Cliente;
+  sedes: number;
+  equipos: number;
+}
+
+type ColumnaCliente = "cliente" | "nit" | "naturaleza" | "sedes" | "equipos";
+
+// #288: el NIT son dígitos; se ordena por valor numérico cuando lo es.
+const ORDEN_CLIENTES: AccesoresOrden<FilaCliente, ColumnaCliente> = {
+  cliente: (f) => f.cliente.nombre_cliente,
+  nit: (f) => (/^\d+$/.test(f.cliente.nit ?? "") ? Number(f.cliente.nit) : f.cliente.nit),
+  naturaleza: (f) => f.cliente.naturaleza,
+  sedes: (f) => f.sedes,
+  equipos: (f) => f.equipos,
+};
 
 export default function ClientesPage() {
   const router = useRouter();
@@ -34,6 +55,8 @@ export default function ClientesPage() {
   const canCreate = hasPermission("clientes", "crear");
   const [search, setSearch] = useState("");
   const [pagina, setPagina] = useState(1);
+  // #288: cambiar el orden vuelve a la página 1, igual que la búsqueda.
+  const [orden, ordenarPor] = useOrdenTabla<ColumnaCliente>({ onCambio: () => setPagina(1) });
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const data = useLiveQuery(async () => {
@@ -94,7 +117,8 @@ export default function ClientesPage() {
           cliente.nit.includes(search)
       )
     : data;
-  const pag = paginar(filtered, pagina);
+  // #288: el orden se aplica a toda la lista filtrada, antes de paginar.
+  const pag = paginar(ordenarFilas(filtered, orden, ORDEN_CLIENTES), pagina);
 
   return (
     <div className="space-y-6">
@@ -156,11 +180,31 @@ export default function ClientesPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Cliente</TableHead>
-                    <TableHead>NIT</TableHead>
-                    <TableHead>Naturaleza</TableHead>
-                    <TableHead className="text-center">Sedes</TableHead>
-                    <TableHead className="text-center">Equipos</TableHead>
+                    <EncabezadoOrdenable columna="cliente" orden={orden} onOrdenar={ordenarPor}>
+                      Cliente
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="nit" orden={orden} onOrdenar={ordenarPor}>
+                      NIT
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="naturaleza" orden={orden} onOrdenar={ordenarPor}>
+                      Naturaleza
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable
+                      columna="sedes"
+                      orden={orden}
+                      onOrdenar={ordenarPor}
+                      className="text-center"
+                    >
+                      Sedes
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable
+                      columna="equipos"
+                      orden={orden}
+                      onOrdenar={ordenarPor}
+                      className="text-center"
+                    >
+                      Equipos
+                    </EncabezadoOrdenable>
                     <TableHead className="w-10" aria-label="Abrir" />
                   </TableRow>
                 </TableHeader>

@@ -14,6 +14,10 @@ import { KanbanBoard, KanbanCardLink } from "@/components/listas/kanban-board";
 import { Paginacion } from "@/components/listas/paginacion";
 import { useFiltrosUrl, usePaginaUrl } from "@/hooks/use-filtros-url";
 import { paginar } from "@/lib/listas/paginacion";
+import { EncabezadoOrdenable } from "@/components/listas/encabezado-ordenable";
+import { useOrdenUrl } from "@/hooks/use-orden-tabla";
+import { ordenarFilas, type AccesoresOrden } from "@/lib/listas/ordenar";
+import type { IdentificacionVisita as Identificacion } from "@/lib/informes/cargar-informes-visitas";
 import {
   FILTROS_VISITAS_VACIOS,
   TABS_VISITAS,
@@ -23,10 +27,17 @@ import {
   opcionesFiltrosVisitas,
   parseFiltrosVisitas,
   serializarFiltrosVisitas,
+  type FilaVisitaFiltrable,
   type TabVisitas,
 } from "@/lib/listas/filtros-visitas";
-import { etiquetaTipoEquipo, type TipoEquipo } from "@/lib/db/types";
-import { ESTADO_CONFIG } from "@/lib/workflow/visit-state-machine";
+import {
+  etiquetaTipoEquipo,
+  type EstadoVisita,
+  type Solicitud,
+  type TipoEquipo,
+  type UbicacionRx,
+} from "@/lib/db/types";
+import { ESTADO_CONFIG, ESTADO_ORDER } from "@/lib/workflow/visit-state-machine";
 import { getVisitCompletenessBulk } from "@/lib/workflow/module-completeness";
 import { cargarInformesDeVisitas } from "@/lib/informes/cargar-informes-visitas";
 import { IdentificacionVisita } from "@/components/identificacion-visita";
@@ -53,6 +64,49 @@ import {
 
 const nombreCorto = (nombre: string) => nombre.split(" ").slice(0, 2).join(" ");
 
+/** La tabla muestra el avance (n/total) solo mientras la visita está en curso. */
+const muestraProgresoEnTabla = (estado: EstadoVisita) =>
+  estado !== "asignada" && estado !== "aprobada" && estado !== "enviada";
+
+// #288: columnas ordenables de la tabla; el orden vive en la URL junto a los filtros.
+const COLUMNAS_ORDEN = [
+  "cliente",
+  "solicitud",
+  "ubicacion",
+  "equipo",
+  "tecnico",
+  "fecha",
+  "progreso",
+  "estado",
+] as const;
+type ColumnaVisita = (typeof COLUMNAS_ORDEN)[number];
+
+type FilaVisitaOrdenable = FilaVisitaFiltrable & {
+  ubicacion?: Pick<UbicacionRx, "nombre_servicio">;
+  solicitud?: Pick<Solicitud, "numero_solicitud">;
+  identificacion?: Identificacion;
+  completeness: { completed: number; percentage: number };
+};
+
+// Solicitud / Informe: por número de solicitud y luego de informe. Progreso:
+// solo donde la tabla lo muestra (si no, "—" = vacío). Estado: orden del flujo.
+const ORDEN_VISITAS: AccesoresOrden<FilaVisitaOrdenable, ColumnaVisita> = {
+  cliente: (f) => f.cliente?.nombre_cliente,
+  solicitud: (f) => [
+    f.identificacion?.numeroSolicitud ?? f.solicitud?.numero_solicitud,
+    f.identificacion?.resumen.numeroInforme,
+  ],
+  ubicacion: (f) => [f.sede?.ciudad, f.ubicacion?.nombre_servicio],
+  equipo: (f) => [f.equipo?.gen_marca, f.equipo?.gen_modelo],
+  tecnico: (f) => f.tecnico?.nombre,
+  fecha: (f) => f.visita.fecha_visita,
+  progreso: (f) =>
+    muestraProgresoEnTabla(f.visita.estado_visita)
+      ? [f.completeness.percentage, f.completeness.completed]
+      : null,
+  estado: (f) => ESTADO_ORDER.indexOf(f.visita.estado_visita),
+};
+
 // useSearchParams (filtros en la URL) exige un Suspense en páginas prerenderizadas.
 export default function VisitasPage() {
   return (
@@ -69,6 +123,9 @@ function VisitasLista() {
   const [filtrosUrl, actualizar] = useFiltrosUrl(parseFiltrosVisitas, serializarFiltrosVisitas);
   // `actualizar` descarta ?pagina: cualquier cambio de filtro vuelve a la página 1.
   const [pagina, setPagina] = usePaginaUrl();
+  // #288: cambiar el orden también vuelve a la página 1. Solo hay encabezados
+  // en la tabla: el kanban (agrupado por estado) mantiene su orden por defecto.
+  const [orden, ordenarPor] = useOrdenUrl(COLUMNAS_ORDEN);
   // El técnico solo ve sus visitas: un filtro de técnico en la URL no aplica.
   const filtros = useMemo(
     () => (esTecnico ? { ...filtrosUrl, tecnicos: [] } : filtrosUrl),
@@ -182,7 +239,9 @@ function VisitasLista() {
   // Búsqueda + filtros del panel (sin estado): base de los contadores y del kanban.
   const sinEstado = aplicarFiltrosVisitas(visitas, filtros, { ignorarEstado: true });
   const filteredVisitas = aplicarFiltrosVisitas(sinEstado, filtros);
-  const pag = paginar(filteredVisitas, pagina);
+  // #288: el orden se aplica a toda la lista filtrada, antes de paginar (las
+  // tarjetas móviles pintan la misma página, así que siguen el mismo orden).
+  const pag = paginar(ordenarFilas(filteredVisitas, orden, ORDEN_VISITAS), pagina);
   const hayFiltros = !!filtros.q.trim() || contarFiltrosVisitasActivos(filtros) > 0;
 
   // Contadores por pestaña: reflejan búsqueda y filtros, no la pestaña activa.
@@ -424,14 +483,43 @@ function VisitasLista() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Cliente</TableHead>
-                        <TableHead>Solicitud / Informe</TableHead>
-                        <TableHead>Ubicación</TableHead>
-                        <TableHead>Equipo</TableHead>
-                        <TableHead>Técnico</TableHead>
-                        <TableHead>Fecha</TableHead>
-                        <TableHead className="text-center">Progreso</TableHead>
-                        <TableHead>Estado</TableHead>
+                        <EncabezadoOrdenable columna="cliente" orden={orden} onOrdenar={ordenarPor}>
+                          Cliente
+                        </EncabezadoOrdenable>
+                        <EncabezadoOrdenable
+                          columna="solicitud"
+                          orden={orden}
+                          onOrdenar={ordenarPor}
+                        >
+                          Solicitud / Informe
+                        </EncabezadoOrdenable>
+                        <EncabezadoOrdenable
+                          columna="ubicacion"
+                          orden={orden}
+                          onOrdenar={ordenarPor}
+                        >
+                          Ubicación
+                        </EncabezadoOrdenable>
+                        <EncabezadoOrdenable columna="equipo" orden={orden} onOrdenar={ordenarPor}>
+                          Equipo
+                        </EncabezadoOrdenable>
+                        <EncabezadoOrdenable columna="tecnico" orden={orden} onOrdenar={ordenarPor}>
+                          Técnico
+                        </EncabezadoOrdenable>
+                        <EncabezadoOrdenable columna="fecha" orden={orden} onOrdenar={ordenarPor}>
+                          Fecha
+                        </EncabezadoOrdenable>
+                        <EncabezadoOrdenable
+                          columna="progreso"
+                          orden={orden}
+                          onOrdenar={ordenarPor}
+                          className="text-center"
+                        >
+                          Progreso
+                        </EncabezadoOrdenable>
+                        <EncabezadoOrdenable columna="estado" orden={orden} onOrdenar={ordenarPor}>
+                          Estado
+                        </EncabezadoOrdenable>
                         <TableHead className="w-10" aria-label="Abrir" />
                       </TableRow>
                     </TableHeader>
@@ -448,10 +536,7 @@ function VisitasLista() {
                           identificacion,
                         }) => {
                           const estado = ESTADO_CONFIG[visita.estado_visita];
-                          const muestraProgreso =
-                            visita.estado_visita !== "asignada" &&
-                            visita.estado_visita !== "aprobada" &&
-                            visita.estado_visita !== "enviada";
+                          const muestraProgreso = muestraProgresoEnTabla(visita.estado_visita);
 
                           return (
                             <TableRow

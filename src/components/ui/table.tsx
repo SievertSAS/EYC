@@ -7,9 +7,20 @@ import { cn } from "@/lib/utils";
 //  (mismo look que la matriz de permisos en Configuración)
 // ============================================================
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+function Table({
+  className,
+  containerProps,
+  ...props
+}: React.ComponentProps<"table"> & {
+  /** Props del contenedor con scroll (p. ej. para que también haga scroll vertical). */
+  containerProps?: React.ComponentProps<"div">;
+}) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div
+      data-slot="table-container"
+      {...containerProps}
+      className={cn("relative w-full overflow-x-auto", containerProps?.className)}
+    >
       <table
         data-slot="table"
         className={cn("w-full caption-bottom text-sm", className)}

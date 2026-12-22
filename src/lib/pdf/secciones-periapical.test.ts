@@ -237,3 +237,28 @@ describe("informe PERIAPICAL — visita sin datos de pruebas", () => {
     expect(t).toContain("PENDIENTE");
   });
 });
+
+describe("informe PERIAPICAL — #268 frontera de coma flotante", () => {
+  it("3.A.4 con CV exactamente 5 % (5.000000000000004): el concepto del PDF coincide con el evaluador (FAVORABLE)", async () => {
+    const visitaId = await sembrarPeriSintetica();
+    const grupo1 = (await db.conv_raysafe_mediciones.where("visita_id").equals(visitaId).toArray())
+      .filter((m) => m.grupo_numero === 1)
+      .sort((a, b) => a.toma_numero - b.toma_numero);
+    await Promise.all(
+      grupo1.map((m, i) =>
+        db.conv_raysafe_mediciones.update(m.id!, {
+          tiempo_nominal_s: 1,
+          tiempo_medido_s: [0.95, 1, 1.05][i],
+        })
+      )
+    );
+    const { cargarTablasPeri, evaluarConceptoPruebaPeri, calcularTiempoPeri } =
+      await import("@/lib/equipos/periapical/evaluacion");
+    const tablas = await cargarTablasPeri(visitaId);
+    expect(calcularTiempoPeri(tablas).map((r) => r.cvPct)).toContain(5.000000000000004);
+    expect(evaluarConceptoPruebaPeri("3.A.4", tablas)).toBe("Conforme");
+
+    const t = await textoPlano(visitaId);
+    expect(t).toContain("3.A.4.8. Concepto FAVORABLE");
+  });
+});

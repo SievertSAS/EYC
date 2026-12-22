@@ -2611,3 +2611,179 @@ describe("#190 — 2.4: exactitud 'No aplica' sin tiempo nominal; análisis y co
     });
   });
 });
+
+// ─── #268: en la frontera, el texto del PDF dice lo mismo que el evaluador ───
+
+describe("#268 — frontera de coma flotante: el PDF coincide con evaluacion.ts", () => {
+  async function ctxCapturaTodo(): Promise<{
+    ctx: InformeCtx;
+    tablas: TablaCapturada[];
+    parrafos: string[];
+  }> {
+    const { ctx, tablas } = await ctxConTablasCapturadas();
+    const parrafos: string[] = [];
+    ctx.addParagraph = (texto: string) => {
+      parrafos.push(texto);
+    };
+    return { ctx, tablas, parrafos };
+  }
+
+  const textoCelda = (c: unknown): string =>
+    typeof c === "string" ? c : String((c as { content?: unknown })?.content ?? "");
+
+  /** Veredicto que expresa el PDF: alguna celda "No conforme" o un párrafo de rechazo → No_conforme. */
+  function veredictoPdf(tablas: TablaCapturada[], parrafos: string[]): "Conforme" | "No_conforme" {
+    const celdas = tablas.flatMap((t) => t.body.flat().map(textoCelda));
+    const rechazo =
+      /supera|fuera del rango|por debajo del mínimo|superiores al criterio|no cumple/i;
+    return celdas.includes("No conforme") || parrafos.some((p) => rechazo.test(p))
+      ? "No_conforme"
+      : "Conforme";
+  }
+
+  const P = (o: Record<string, unknown>) => row({ visita_id: V, tipo_medicion: "principal", ...o });
+
+  const casos: { nombre: string; codigo: string; datos: Partial<DatosConvencional> }[] = [
+    {
+      nombre: "2.3 borde exactamente en 2 % (estricto) → No conforme en ambos",
+      codigo: "2.3",
+      datos: {
+        colimacion: row({
+          sid_cm: 120,
+          anodo_nominal: 20,
+          anodo_medido: 22.4,
+          catodo_nominal: 20,
+          catodo_medido: 20,
+          izquierda_nominal: 20,
+          izquierda_medido: 20,
+          derecha_nominal: 20,
+          derecha_medido: 20,
+          posicion_esfera: "Centro",
+        }),
+      },
+    },
+    {
+      nombre: "2.4 desviación exactamente 10 % → Conforme en ambos",
+      codigo: "2.4",
+      datos: {
+        raysafeMediciones: [1.1, 1.1].map((t, i) =>
+          P({
+            id: `t${i}`,
+            grupo_numero: 1,
+            toma_numero: i + 1,
+            tiempo_nominal_s: 1,
+            tiempo_medido_s: t,
+          })
+        ),
+      },
+    },
+    {
+      nombre: "2.7 repetibilidad CV exactamente 5 % → Conforme en ambos",
+      codigo: "2.7",
+      datos: {
+        raysafeMediciones: [2.0, 2.1, 1.9].map((d, i) =>
+          P({
+            id: `k${i}`,
+            grupo_numero: 3,
+            toma_numero: i + 1,
+            kv_nominal: 80,
+            mas_nominal: 20,
+            dosis_medida_mgy: d,
+          })
+        ),
+      },
+    },
+    {
+      nombre: "2.9 desviación EI exactamente 20 % → Conforme en ambos",
+      codigo: "2.9",
+      datos: { ddiMediciones: [row({ grupo: 1, toma_numero: 1, ei: 3.6, ei_base: 3 })] },
+    },
+    {
+      nombre: "2.10 CV EI exactamente 20 % → Conforme en ambos",
+      codigo: "2.10",
+      datos: {
+        ddiMediciones: [2.4, 3, 3.6].map((ei, i) => row({ grupo: 1, toma_numero: i + 1, ei })),
+      },
+    },
+    {
+      nombre: "2.11 uniformidad exactamente en la tolerancia → Conforme en ambos",
+      codigo: "2.11",
+      datos: {
+        uniformidadDetector: [row({ roi_0_vmp_ac: 7, roi_1_vmp_ac: 7.7, tolerancia_pct: 10 })],
+      },
+    },
+    {
+      nombre: "2.12 resolución exactamente 2.4 pl/mm con artefacto → Conforme en ambos",
+      codigo: "2.12",
+      datos: { resolucion: row({ pares_lineas_plmm: 2.3999999999999995 }) },
+    },
+    {
+      nombre: "2.15 CV(EI) exactamente 10 % → Conforme en ambos",
+      codigo: "2.15",
+      datos: { uniformidadCr: [6.3, 7, 7.7].map((ei, i) => row({ id: `u${i}`, ei })) },
+    },
+    {
+      nombre: "2.17 variación exactamente 50 % → Conforme en ambos",
+      codigo: "2.17",
+      datos: {
+        caeSetup: row({ mas_base_217: 0.7 }),
+        caeMediciones: [row({ toma_numero: 9, carga_mas: 1.05 })],
+      },
+    },
+    {
+      nombre: "2.18 rango exactamente 30 % → Conforme en ambos",
+      codigo: "2.18",
+      datos: {
+        caeMediciones: [2.55, 3, 3.45].map((m, i) => row({ toma_numero: i + 2, carga_mas: m })),
+      },
+    },
+    {
+      nombre: "2.19 CV exactamente 10 % → Conforme en ambos",
+      codigo: "2.19",
+      datos: {
+        caeMediciones: [6.3, 7, 7.7].map((m, i) =>
+          row({ toma_numero: [3, 9, 10][i], carga_mas: m })
+        ),
+      },
+    },
+    {
+      nombre: "2.20 variación exactamente 30 % → Conforme en ambos",
+      codigo: "2.20",
+      datos: {
+        caeSetup: row({ mas_base_60kv: 0.7 }),
+        caeMediciones: [row({ toma_numero: 1, carga_mas: 0.91 })],
+      },
+    },
+    {
+      nombre: "2.21 diferencia exactamente 0.01 mGy (estricto) → No conforme en ambos",
+      codigo: "2.21",
+      datos: {
+        raysafeMediciones: [
+          row({
+            id: "s1",
+            visita_id: V,
+            tipo_medicion: "sin_rejilla",
+            toma_numero: 1,
+            dosis_medida_mgy: 0.11,
+            dosis_base_mgy: 0.1,
+          }),
+        ],
+      },
+    },
+  ];
+
+  it.each(casos)("$nombre", async ({ codigo, datos }) => {
+    const conv = { ...(await recopilarDatosConv(V)), ...datos } as DatosConvencional;
+    const concepto = evaluarConceptoPrueba(codigo, conv as unknown as DatosEvalConv);
+    const { ctx, tablas, parrafos } = await ctxCapturaTodo();
+    renderResultadosSeccion(ctx, codigo, visitaFixture, conv, undefined);
+    expect(concepto === "Conforme" || concepto === "No_conforme").toBe(true);
+    expect(veredictoPdf(tablas, parrafos)).toBe(concepto);
+    // Y ningún párrafo dice lo contrario de la tabla.
+    const aceptacion =
+      /dentro del criterio|dentro de la tolerancia|dentro del rango|por encima del mínimo|cumple con/i;
+    if (concepto === "No_conforme") {
+      expect(parrafos.filter((p) => aceptacion.test(p))).toStrictEqual([]);
+    }
+  });
+});

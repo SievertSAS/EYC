@@ -53,6 +53,7 @@ import {
 } from "@/components/ui/combobox";
 import type { ConvInspeccionItem } from "@/lib/equipos/convencional/db/types";
 import { calcularWUsado } from "@/lib/equipos/convencional/carga-trabajo";
+import { menorOIgual } from "@/lib/equipos/pruebas/comparar";
 import {
   campoDeColumna,
   campoDesactualizado,
@@ -632,8 +633,9 @@ function GrupoAModuloInterno({ visitaId: id }: { visitaId: string }) {
     const dosis = i > 0 ? (msvH * (1 / 60) * t * u * w * semanasLaborales) / i : 0;
     const tipoArea = (merged.tipo_area ?? "") as string;
     let concepto: "Conforme" | "No_conforme" | undefined;
-    if (tipoArea === "controlada") concepto = dosis <= 5 ? "Conforme" : "No_conforme";
-    else if (tipoArea === "supervisada") concepto = dosis <= 0.5 ? "Conforme" : "No_conforme";
+    if (tipoArea === "controlada") concepto = menorOIgual(dosis, 5) ? "Conforme" : "No_conforme";
+    else if (tipoArea === "supervisada")
+      concepto = menorOIgual(dosis, 0.5) ? "Conforme" : "No_conforme";
 
     await updateAndSync("conv_mediciones", id, {
       ...fields,

@@ -160,15 +160,6 @@ export function textoFecha(v: string | null | undefined, fallback = "No aplica")
 const SIN_ACCIONES_CORRECTIVAS = "No se requieren acciones correctivas.";
 
 /**
- * Textos de una prueba "no ejecutada" sin motivo guardado (anteriores a #267):
- * se conservan tal cual para que los informes ya emitidos no cambien.
- */
-const LEYENDA_NO_EJECUTADA_LEGADO =
-  "La prueba aplica al equipo evaluado, pero no pudo ejecutarse durante la visita debido a la falla de un componente. Se documenta como pendiente de repetición una vez subsanada la falla.";
-const ACCION_NO_EJECUTADA_LEGADO =
-  "Corregir la falla del componente que impidió la ejecución de la prueba y reprogramar su realización en una visita posterior.";
-
-/**
  * Texto de "Acciones Correctivas" de una sección: prioriza lo que el usuario
  * guardó en el editor del pre-informe, luego el default del catálogo para
  * ese concepto (Conforme/No conforme), y por último un texto fijo.
@@ -1415,12 +1406,9 @@ export async function generarPreInforme(
 
       if (noEjecutada) {
         conceptoLabel = "NO EJECUTADA";
-        // #267: el motivo elegido decide leyenda y acción predeterminada. Sin
-        // motivo (filas anteriores) = falla de un componente, con el texto de
-        // siempre para que los informes ya emitidos no cambien.
-        const textos = seccion.motivo_no_ejecutada
-          ? textosNoEjecutada(seccion)
-          : { leyenda: LEYENDA_NO_EJECUTADA_LEGADO, accion: ACCION_NO_EJECUTADA_LEGADO };
+        // #267: el motivo elegido decide leyenda y acción predeterminada (sin
+        // motivo, filas anteriores = falla de un componente).
+        const textos = textosNoEjecutada(seccion);
         conceptoParrafo = textos.leyenda;
         accionesTexto = resolverAccionesTexto(
           seccion.acciones_correctivas,

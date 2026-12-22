@@ -183,10 +183,8 @@ describe("generarInformePeriapical — renderizado según el modo", () => {
 
 // #267: CONDICIONADO, motivo de la no ejecutada y aviso del concepto general.
 describe("generarInformePeriapical — #267 prueba no ejecutada", () => {
-  const LEYENDA_LEGADO =
-    "La prueba aplica al equipo evaluado, pero no pudo ejecutarse durante la visita debido a la falla de un componente. Se documenta como pendiente de repetición una vez subsanada la falla.";
-  const ACCION_LEGADO =
-    "Corregir la falla que impidió la ejecución de la prueba y reprogramar su realización en una visita posterior.";
+  // #267: sin motivo = falla de un componente, con los textos del módulo compartido.
+  const FALLA = MOTIVOS_NO_EJECUTADA.find((m) => m.id === "falla_componente")!;
 
   /** Todas las pruebas en No aplica salvo las indicadas. */
   async function pdfCon(
@@ -296,9 +294,9 @@ describe("generarInformePeriapical — #267 prueba no ejecutada", () => {
     );
   });
 
-  it("sin motivo: falla de un componente con el texto de siempre", async () => {
+  it("sin motivo: leyenda y acción de falla_componente", async () => {
     const texto = await pdfTextoCorrido((await pdfCon({ "3.A.4": noEjecutada() }))!);
-    expect(texto).toContain(LEYENDA_LEGADO);
-    expect(texto).toContain(ACCION_LEGADO);
+    expect(texto).toContain(FALLA.leyenda);
+    expect(texto).toContain(FALLA.accion);
   });
 });

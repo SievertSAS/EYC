@@ -1775,10 +1775,8 @@ describe("2.8 — concepto 'Referencia' cuando la prueba aplica", () => {
 // (no PENDIENTE), no bloquea la versión oficial (#243) y su motivo decide la
 // leyenda del Concepto y la acción correctiva predeterminada.
 describe("#267 — prueba no ejecutada: motivo y concepto CONDICIONADO", () => {
-  const LEYENDA_LEGADO =
-    "La prueba aplica al equipo evaluado, pero no pudo ejecutarse durante la visita debido a la falla de un componente. Se documenta como pendiente de repetición una vez subsanada la falla.";
-  const ACCION_LEGADO =
-    "Corregir la falla del componente que impidió la ejecución de la prueba y reprogramar su realización en una visita posterior.";
+  // #267: sin motivo = falla de un componente, con los textos del módulo compartido.
+  const FALLA = MOTIVOS_NO_EJECUTADA.find((m) => m.id === "falla_componente")!;
 
   /**
    * Visita CONVENCIONAL con todas las pruebas en No aplica salvo las indicadas
@@ -1917,9 +1915,9 @@ describe("#267 — prueba no ejecutada: motivo y concepto CONDICIONADO", () => {
     );
   });
 
-  it("sin motivo (filas anteriores): falla de un componente, con el texto de siempre", async () => {
+  it("sin motivo (filas anteriores): leyenda y acción de falla_componente", async () => {
     const texto = await pdfTextoCorrido((await pdfCon({ "2.12": noEjecutada() }))!);
-    expect(texto).toContain(LEYENDA_LEGADO);
-    expect(texto).toContain(ACCION_LEGADO);
+    expect(texto).toContain(FALLA.leyenda);
+    expect(texto).toContain(FALLA.accion);
   });
 });

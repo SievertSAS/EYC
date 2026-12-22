@@ -1,12 +1,7 @@
+import { textosNoEjecutada } from "@/lib/equipos/no-ejecutada";
 import { describe, expect, it } from "vitest";
 import { datosVacios } from "@/test/datos-periapical";
-import {
-  ACCION_NO_EJECUTADA,
-  analisisPredeterminado,
-  conceptoParrafo,
-  etiquetaConcepto,
-  textoAcciones,
-} from "./textos";
+import { analisisPredeterminado, conceptoParrafo, etiquetaConcepto, textoAcciones } from "./textos";
 
 const CODIGOS = ["3.A.1", "3.A.2", "3.A.3", "3.A.4", "3.A.5", "3.A.6", "3.A.7", "3.A.8", "3.A.9"];
 
@@ -88,7 +83,10 @@ describe("textoAcciones", () => {
     expect(textoAcciones("  Editado  ", cat, "No_conforme")).toBe("Editado");
     expect(textoAcciones(undefined, cat, "No_conforme")).toBe("Arreglar.");
     expect(textoAcciones(undefined, cat, "Conforme")).toBe("OK.");
-    expect(textoAcciones(undefined, cat, "No_favorable_no_ejecutada")).toBe(ACCION_NO_EJECUTADA);
+    // #267: sin motivo = acción de falla_componente del módulo compartido.
+    expect(textoAcciones(undefined, cat, "No_favorable_no_ejecutada")).toBe(
+      textosNoEjecutada({}).accion
+    );
     expect(textoAcciones(undefined, cat, undefined)).toBe("No se requieren acciones correctivas.");
     expect(textoAcciones(undefined, {}, "Conforme")).toBe("No se requieren acciones correctivas.");
   });

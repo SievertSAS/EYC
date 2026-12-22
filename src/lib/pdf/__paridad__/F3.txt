@@ -3456,9 +3456,9 @@ T* (\(mAs\)) Tj
 (falla) Tj
 (de) Tj
 (un) Tj
-(componente.) Tj
-(Se) Tj
-(documenta como pendiente de repetición una vez subsanada la falla.) Tj
+(componente) Tj
+(del) Tj
+(equipo. Se documenta como pendiente de repetición una vez subsanada la falla.) Tj
 (PRE-INFORME) Tj
 (FT-LEC-6c | PRE-INFORME | Generado: 15/11/2026) Tj
 (Página 18 de 29) Tj

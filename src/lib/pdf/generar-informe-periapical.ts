@@ -35,7 +35,8 @@ import { crearLienzo, type Lienzo } from "./lienzo-informe";
 import { tablaClaveValor } from "./informe-periapical/dibujo";
 import { dibujarEquipo } from "./informe-periapical/equipo";
 import { dibujarPruebas } from "./informe-periapical/secciones";
-import { etiquetaConcepto, textosPruebaNoEjecutada } from "./informe-periapical/textos";
+import { etiquetaConcepto } from "./informe-periapical/textos";
+import { textosNoEjecutada } from "@/lib/equipos/no-ejecutada";
 import { notasConceptoGeneral } from "./concepto-general-textos";
 import {
   COLOR_ALT_ROW,
@@ -465,7 +466,7 @@ function dibujarAccionesCorrectivas(l: Lienzo, c: Ctx, secciones: SeccionEfectiv
   const acciones = secciones.flatMap((s) => {
     if (s.efectivo !== "No_conforme" && s.efectivo !== "No_favorable_no_ejecutada") return [];
     const editado = c.datos.secciones.get(s.cat.codigo)?.acciones_correctivas?.trim();
-    const accionNoEjecutada = textosPruebaNoEjecutada(c.datos.secciones.get(s.cat.codigo)).accion;
+    const accionNoEjecutada = textosNoEjecutada(c.datos.secciones.get(s.cat.codigo) ?? {}).accion;
     const predeterminado =
       s.efectivo === "No_conforme"
         ? seccionConPlantilla(s.cat, c.plantilla).accionesNoConforme?.trim()

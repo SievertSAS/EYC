@@ -31,12 +31,35 @@ import {
 import { fechaIsoColombia } from "@/lib/fecha-informe";
 import { Paginacion } from "@/components/listas/paginacion";
 import { paginar } from "@/lib/listas/paginacion";
+import { EncabezadoOrdenable } from "@/components/listas/encabezado-ordenable";
+import { useOrdenTabla } from "@/hooks/use-orden-tabla";
+import { ordenarFilas, type AccesoresOrden } from "@/lib/listas/ordenar";
+import type { Cliente, Equipo, Informe } from "@/lib/db/types";
 
 // ============================================================
 //  Lista de informes con filtros
 // ============================================================
 
 type FilterTab = "todos" | "vigentes" | "vencidos";
+
+interface FilaInforme {
+  informe: Informe;
+  equipo?: Equipo;
+  cliente?: Cliente;
+}
+
+type ColumnaInforme = "informe" | "cliente" | "equipo" | "fecha" | "concepto" | "vigencia";
+
+// #288: "Vigencia" ordena por fecha de vencimiento (vencidos primero en
+// ascendente); el concepto no tiene un orden propio, va por su etiqueta.
+const ORDEN_INFORMES: AccesoresOrden<FilaInforme, ColumnaInforme> = {
+  informe: (f) => f.informe.numero_informe,
+  cliente: (f) => f.cliente?.nombre_cliente,
+  equipo: (f) => [f.equipo?.gen_marca, f.equipo?.gen_modelo],
+  fecha: (f) => f.informe.fecha_emision,
+  concepto: (f) => f.informe.concepto_general,
+  vigencia: (f) => f.informe.fecha_vencimiento,
+};
 
 // Normaliza para búsqueda insensible a mayúsculas y tildes
 const normalizar = (s: string) =>
@@ -52,6 +75,8 @@ export default function InformesPage() {
   const [activeFilter, setActiveFilter] = useState<FilterTab>("todos");
   const [search, setSearch] = useState("");
   const [pagina, setPagina] = useState(1);
+  // #288: cambiar el orden vuelve a la página 1, igual que la búsqueda.
+  const [orden, ordenarPor] = useOrdenTabla<ColumnaInforme>({ onCambio: () => setPagina(1) });
 
   const informes = useLiveQuery(async () => {
     if (!isReady) return undefined;
@@ -117,7 +142,8 @@ export default function InformesPage() {
         ].some((c) => c && normalizar(c).includes(q))
       )
     : porTab;
-  const pag = paginar(filtered, pagina);
+  // #288: el orden se aplica a toda la lista filtrada, antes de paginar.
+  const pag = paginar(ordenarFilas(filtered, orden, ORDEN_INFORMES), pagina);
 
   const counts = {
     todos: informes.length,
@@ -207,12 +233,24 @@ export default function InformesPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Informe</TableHead>
-                    <TableHead>Cliente</TableHead>
-                    <TableHead>Equipo</TableHead>
-                    <TableHead>Fecha de informe</TableHead>
-                    <TableHead>Concepto</TableHead>
-                    <TableHead>Vigencia</TableHead>
+                    <EncabezadoOrdenable columna="informe" orden={orden} onOrdenar={ordenarPor}>
+                      Informe
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="cliente" orden={orden} onOrdenar={ordenarPor}>
+                      Cliente
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="equipo" orden={orden} onOrdenar={ordenarPor}>
+                      Equipo
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="fecha" orden={orden} onOrdenar={ordenarPor}>
+                      Fecha de informe
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="concepto" orden={orden} onOrdenar={ordenarPor}>
+                      Concepto
+                    </EncabezadoOrdenable>
+                    <EncabezadoOrdenable columna="vigencia" orden={orden} onOrdenar={ordenarPor}>
+                      Vigencia
+                    </EncabezadoOrdenable>
                     <TableHead className="w-10" aria-label="Abrir" />
                   </TableRow>
                 </TableHeader>

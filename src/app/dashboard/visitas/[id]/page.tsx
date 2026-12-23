@@ -315,9 +315,7 @@ export default function VisitaWorkspacePage({ params }: { params: Promise<{ id: 
         <div className="animate-in fade-in slide-in-from-top-2 p-4 bg-amber-50 rounded-lg border border-amber-200 space-y-2">
           <div className="flex items-center gap-2">
             <MessageSquareWarning className="w-5 h-5 text-amber-600 flex-shrink-0" />
-            <span className="text-sm font-medium text-amber-800">
-              Devuelta para corrección
-            </span>
+            <span className="text-sm font-medium text-amber-800">Devuelta para corrección</span>
           </div>
           <p className="text-sm text-amber-700 font-medium ml-7">{visita.observaciones_revision}</p>
         </div>

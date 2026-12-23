@@ -76,6 +76,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { irAModulo } from "@/lib/modulo-nav";
+import { visitaCerrada } from "@/lib/workflow/permiso-captura";
+import { EnlaceAccion } from "./compartido/enlace-accion";
 
 // ─── Helpers ───
 
@@ -1049,8 +1051,10 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
     vacios = camposMaestrosVacios(cliente as Partial<Record<string, unknown>> | undefined, sede);
     setVaciosAlCargar({ clave: claveMaestros, campos: vacios });
   }
+  // #271: visita aprobada/enviada → todo de solo lectura (fieldset disabled).
+  const cerrada = visitaCerrada(visita.estado_visita);
   const completable = (tabla: TablaMaestra, campo: string) =>
-    vacios.has(`${tabla}.${campo}`)
+    !cerrada && vacios.has(`${tabla}.${campo}`)
       ? (v: string) => completarMaestro(tabla, { [campo]: v.trim() })
       : undefined;
   const refImagen = (sub: EquipoIdentificacion["subtabla"], refId?: string) =>
@@ -1169,15 +1173,22 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
   ];
   const totalProgress = Math.round(allValues.reduce((a, b) => a + b, 0) / allValues.length);
 
+  // #271: con la visita cerrada el fieldset deshabilita inputs, selects,
+  // "Crear nuevo", tubos e imágenes; "Volver al workspace" es un enlace
+  // (EnlaceAccion, #279) y sigue navegando.
   return (
-    <div className="space-y-6 pb-10">
-      <button
-        type="button"
+    <fieldset
+      disabled={cerrada}
+      data-testid={cerrada ? "info-solo-lectura" : undefined}
+      className="m-0 min-w-0 border-0 p-0 space-y-6 pb-10"
+    >
+      <EnlaceAccion
+        href={`/dashboard/visitas/${id}`}
         onClick={() => irAModulo(id)}
         className="flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-primary transition-colors"
       >
         <ArrowLeft className="w-4 h-4" /> Volver al workspace
-      </button>
+      </EnlaceAccion>
 
       {/* Header con progreso global */}
       <div className="space-y-3">
@@ -1207,6 +1218,20 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
           <ProgressBar percent={totalProgress} label="" />
         </div>
       </div>
+
+      {cerrada && (
+        <div
+          role="status"
+          data-testid="aviso-info-solo-lectura"
+          className="flex items-center gap-2 py-3 px-4 bg-amber-50 rounded-lg border border-amber-200"
+        >
+          <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+          <span className="text-sm font-bold text-amber-700">
+            Visita aprobada/enviada: solo lectura. Para corregir, reabre la visita (coordinador) o
+            solicita ajustes.
+          </span>
+        </div>
+      )}
 
       {/* 1. Información General */}
       <SectionCard
@@ -1873,6 +1898,6 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
           )}
         </SectionCard>
       )}
-    </div>
+    </fieldset>
   );
 }

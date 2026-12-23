@@ -420,7 +420,8 @@ describe("PreInformePeriModulo", () => {
 
     it("visita no en progreso: el botón PDF sigue habilitado", async () => {
       const visitaId = await sembrarVisita();
-      await db.visitas.update(visitaId, { estado_visita: "aprobada" });
+      // #271: en_revision (no "aprobada": cerrada solo ofrece el PDF oficial).
+      await db.visitas.update(visitaId, { estado_visita: "en_revision" });
       render(<PreInformePeriModulo visitaId={visitaId} />);
       await esperarFilas(visitaId, CATALOGO_SECCIONES_PERI.length);
       const boton = await screen.findByRole("button", { name: /generar informe/i });

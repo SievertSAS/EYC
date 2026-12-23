@@ -15,6 +15,7 @@ vi.mock("@/components/db-provider", () => ({ useDb: () => ({ isReady: true }) })
 vi.mock("@/components/role-provider", () => ({ useRole: () => role }));
 vi.mock("@/lib/pdf/generar-pre-informe", () => ({ generarPreInforme: vi.fn() }));
 vi.mock("@/lib/workflow/publicar-informe", () => ({ publicarVersionOficial: vi.fn() }));
+vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({}) }));
 
 import InformeDetailPage from "./page";
 
@@ -60,5 +61,30 @@ describe("InformeDetailPage — enlace a la visita", () => {
 
     expect(await screen.findByTestId("visita-del-informe")).toHaveTextContent("SOL-2026-060");
     expect(screen.queryByRole("link", { name: /Ver visita/ })).toBeNull();
+  });
+});
+
+describe("InformeDetailPage — PDF oficial (#271)", () => {
+  it("no ofrece regenerar el PDF: solo descargar el oficial guardado", async () => {
+    const { informeId } = await sembrar();
+    await renderizar(informeId);
+
+    expect(
+      await screen.findByRole("button", { name: /Descargar PDF oficial/i })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Regenerar/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Publicar versión oficial/i })).toBeNull();
+  });
+
+  it("versión sin PDF: Publicar para quien tiene permiso, sin descarga ni regenerar", async () => {
+    const g = await seedGraph({ estadoVisita: "aprobada" });
+    const informeId = await seedInforme(g.visita!, { numero: "EYC-2026-071" });
+    await renderizar(informeId);
+
+    expect(
+      await screen.findByRole("button", { name: /Publicar versión oficial/i })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Descargar PDF oficial/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Regenerar/i })).toBeNull();
   });
 });

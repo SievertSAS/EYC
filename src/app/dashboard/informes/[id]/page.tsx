@@ -17,8 +17,6 @@ import {
   Clock,
   QrCode,
   Hash,
-  Download,
-  RefreshCw,
   ShieldCheck,
   Loader2,
   AlertCircle,
@@ -26,9 +24,8 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 import Link from "next/link";
-import { generarPreInforme } from "@/lib/pdf/generar-pre-informe";
 import { publicarVersionOficial } from "@/lib/workflow/publicar-informe";
-import { resolverConceptoReferencia28 } from "@/lib/workflow/concepto-referencia-28";
+import { DescargarPdfOficialButton } from "@/components/pdf-oficial";
 import { fechaIsoColombia } from "@/lib/fecha-informe";
 
 // ============================================================
@@ -37,7 +34,7 @@ import { fechaIsoColombia } from "@/lib/fecha-informe";
 
 const MOTIVO_LABELS: Record<string, string> = {
   emision_inicial: "Emisión inicial",
-  correccion_fisico: "Corrección del físico",
+  correccion_fisico: "Corrección interna",
   correccion_cliente: "Corrección por cliente",
   actualizacion: "Actualización",
 };
@@ -161,24 +158,9 @@ export default function InformeDetailPage({ params }: { params: Promise<{ id: st
   const { informe, equipo, cliente, visita, solicitud, versiones, vigente } = data;
   const etiquetaVisita = solicitud?.numero_solicitud ?? "Visita";
   const versionActual = versiones.find((v) => v.numero_version === informe.version_actual);
-
-  async function handleRegenerar() {
-    if (!visita) return;
-    try {
-      // Un informe emitido antes del corte conserva su 2.8 "NO APLICA".
-      const conceptoReferencia28 = await resolverConceptoReferencia28(visita.id!);
-      const blob = await generarPreInforme(visita.id!, {
-        usuarioGeneradorId: role?.usuarioId,
-        conceptoReferencia28,
-      });
-      if (blob) {
-        const url = URL.createObjectURL(blob);
-        window.open(url, "_blank");
-      }
-    } catch (err) {
-      console.error("[Informe] Error al regenerar PDF:", err);
-    }
-  }
+  // #271: el PDF oficial es inmutable — con PDF solo se descarga; sin PDF
+  // (falló la subida) se publica. Nunca se regenera desde esta pantalla.
+  const tienePdfOficial = !!(versionActual?.pdf_hash || versionActual?.pdf_url);
 
   async function handlePublicar() {
     if (!informe.id || !visita?.id) return;
@@ -289,7 +271,7 @@ export default function InformeDetailPage({ params }: { params: Promise<{ id: st
 
           {/* Acciones */}
           <div className="flex flex-wrap gap-3 pt-2">
-            {!versionActual?.pdf_hash && puedePublicar && (
+            {!tienePdfOficial && puedePublicar && (
               <Button
                 onClick={handlePublicar}
                 disabled={publicando || !visita}
@@ -303,14 +285,12 @@ export default function InformeDetailPage({ params }: { params: Promise<{ id: st
                 Publicar versión oficial
               </Button>
             )}
-            <Button
-              onClick={handleRegenerar}
-              variant="outline"
-              className="rounded-lg font-medium border-slate-200"
-            >
-              <RefreshCw className="w-4 h-4 mr-2" />
-              Regenerar PDF (vista rápida)
-            </Button>
+            {versionActual?.pdf_url && (
+              <DescargarPdfOficialButton
+                ruta={versionActual.pdf_url}
+                className="rounded-lg font-medium"
+              />
+            )}
             {versionActual?.pdf_hash && (
               <a
                 href={`/verificar/${informe.qr_token}`}

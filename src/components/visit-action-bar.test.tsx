@@ -119,6 +119,34 @@ describe("VisitActionBar", () => {
     );
   });
 
+  it("#271: el coordinador puede reabrir una visita aprobada, con motivo obligatorio", async () => {
+    asRole("coordinador");
+    executeTransition.mockResolvedValue({ success: true, newState: "en_progreso" });
+    render(<VisitActionBar visitaId="v1" estadoVisita="aprobada" />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Reabrir visita/i }));
+    const textarea = await screen.findByPlaceholderText(/Describe el motivo/i);
+    expect(screen.getByRole("button", { name: /Confirmar/i })).toBeDisabled();
+
+    fireEvent.change(textarea, { target: { value: "Serial del tubo errado" } });
+    fireEvent.click(screen.getByRole("button", { name: /Confirmar/i }));
+    await waitFor(() =>
+      expect(executeTransition).toHaveBeenCalledWith(
+        "v1",
+        "reabrir",
+        "coordinador",
+        expect.objectContaining({ observaciones_revision: "Serial del tubo errado" })
+      )
+    );
+  });
+
+  it("#271: el programador no ve 'Reabrir visita' en una visita aprobada", () => {
+    asRole("programador");
+    render(<VisitActionBar visitaId="v1" estadoVisita="aprobada" />);
+    expect(screen.getByRole("button", { name: /Marcar como Enviado/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Reabrir visita/i })).toBeNull();
+  });
+
   it("muestra el estado terminal cuando no hay acciones (aprobada)", () => {
     asRole("tecnico");
     render(<VisitActionBar visitaId="v1" estadoVisita="aprobada" tecnicoId="u1" />);

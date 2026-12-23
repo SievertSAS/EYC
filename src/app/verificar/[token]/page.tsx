@@ -99,7 +99,9 @@ export default async function VerificarPage({ params }: { params: Promise<{ toke
 
   const hoy = fechaIsoColombia();
   const vencido = informe.fecha_vencimiento < hoy;
-  const enCorreccion = informe.estado === "correccion_cliente";
+  // #271: ajustes del cliente o visita reabierta por el coordinador.
+  const enCorreccion =
+    informe.estado === "correccion_cliente" || informe.estado === "correccion_fisica";
 
   const estadoBadge = vencido
     ? { label: "Vencido", icon: ShieldX, className: "bg-red-100 text-red-700 border-red-200" }

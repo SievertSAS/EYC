@@ -48,7 +48,7 @@ describe("RevisionPage — identificación de la visita", () => {
     expect(within(tarjetaCorregida).getByText("SOL-2026-021")).toBeInTheDocument();
     expect(within(tarjetaCorregida).getByText("EYC-2026-030")).toBeInTheDocument();
     expect(within(tarjetaCorregida).getByTestId("estado-informe-visita")).toHaveTextContent(
-      "En corrección (cliente)"
+      "En corrección"
     );
   });
 });

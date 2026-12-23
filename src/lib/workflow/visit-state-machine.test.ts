@@ -59,10 +59,17 @@ describe("getAvailableActions", () => {
   it("coordinador/programador can mark an approved visit as sent", () => {
     for (const role of ["coordinador", "programador"] as const) {
       const actions = getAvailableActions("aprobada", role);
-      expect(actions).toHaveLength(1);
       expect(actions[0].action).toBe("marcar_enviado");
       expect(actions[0].target).toBe("enviada");
     }
+    // #271: el coordinador además puede reabrir la visita aprobada.
+    expect(getAvailableActions("aprobada", "programador").map((a) => a.action)).toEqual([
+      "marcar_enviado",
+    ]);
+    expect(getAvailableActions("aprobada", "coordinador").map((a) => a.action)).toEqual([
+      "marcar_enviado",
+      "reabrir",
+    ]);
   });
 
   it("assigned tecnico can approve or return their own visit from en_revision", () => {

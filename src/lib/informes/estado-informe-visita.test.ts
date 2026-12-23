@@ -105,6 +105,14 @@ describe("resumirInformeVisita", () => {
     expect(r.estado).toBe("en_correccion");
   });
 
+  it("#271: estado correccion_fisica (visita reabierta) → en_correccion", () => {
+    const r = resumirInformeVisita(
+      [informe({ estado: "correccion_fisica" })],
+      [version({ pdf_url: "inf-1/v1.pdf" })]
+    );
+    expect(r.estado).toBe("en_correccion");
+  });
+
   it("vigente/vencido con PDF siguen siendo oficial", () => {
     for (const estado of ["vigente", "vencido"] as const) {
       const r = resumirInformeVisita([informe({ estado })], [version({ pdf_url: "x.pdf" })]);

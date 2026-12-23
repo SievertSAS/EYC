@@ -15,6 +15,7 @@ vi.mock("@/components/db-provider", () => ({ useDb: () => ({ isReady: true }) })
 vi.mock("@/components/role-provider", () => ({ useRole: () => role }));
 vi.mock("@/lib/pdf/generar-pre-informe", () => ({ generarPreInforme: vi.fn() }));
 vi.mock("@/lib/workflow/publicar-informe", () => ({ publicarVersionOficial: vi.fn() }));
+vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({}) }));
 
 import InformeDetailPage from "./page";
 
@@ -60,5 +61,48 @@ describe("InformeDetailPage — enlace a la visita", () => {
 
     expect(await screen.findByTestId("visita-del-informe")).toHaveTextContent("SOL-2026-060");
     expect(screen.queryByRole("link", { name: /Ver visita/ })).toBeNull();
+  });
+});
+
+describe("InformeDetailPage — PDF oficial (#271)", () => {
+  it("no ofrece regenerar el PDF: solo descargar el oficial guardado", async () => {
+    const { informeId } = await sembrar();
+    await renderizar(informeId);
+
+    expect(
+      await screen.findByRole("button", { name: /Descargar PDF oficial/i })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Regenerar/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Publicar versión oficial/i })).toBeNull();
+  });
+
+  it("versión sin PDF: Publicar para quien tiene permiso, sin descarga ni regenerar", async () => {
+    const g = await seedGraph({ estadoVisita: "aprobada" });
+    const informeId = await seedInforme(g.visita!, { numero: "EYC-2026-071" });
+    await renderizar(informeId);
+
+    expect(
+      await screen.findByRole("button", { name: /Publicar versión oficial/i })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Descargar PDF oficial/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Regenerar/i })).toBeNull();
+  });
+
+  it("historial: una versión por reapertura se etiqueta 'Corrección interna'", async () => {
+    const { informeId } = await sembrar();
+    await db.informes.update(informeId, { version_actual: 2 });
+    await db.informe_versiones.add({
+      id: `${informeId}-v2`,
+      informe_id: informeId,
+      numero_version: 2,
+      motivo_cambio: "correccion_fisico",
+      fecha_generacion: "2026-04-01",
+      estado: "aprobado",
+      sync_status: "synced",
+      last_modified: "2026-04-01",
+    });
+    await renderizar(informeId);
+
+    expect(await screen.findByText("Corrección interna")).toBeInTheDocument();
   });
 });

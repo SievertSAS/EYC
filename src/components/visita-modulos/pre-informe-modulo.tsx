@@ -33,6 +33,8 @@ import {
   Calculator,
 } from "lucide-react";
 import { irAModulo } from "@/lib/modulo-nav";
+import { PdfOficialVisita } from "@/components/pdf-oficial";
+import { visitaCerrada } from "@/lib/workflow/permiso-captura";
 import { logger } from "@/lib/logger";
 import { getCamposFaltantesInfo, type CampoFaltante } from "@/lib/workflow/module-completeness";
 import { CATALOGO_SECCIONES } from "@/lib/equipos/convencional/informe-secciones";
@@ -848,6 +850,7 @@ export function PreInformeModulo({ visitaId: id }: { visitaId: string }) {
   }
 
   const readOnly = data.visita.estado_visita !== "en_progreso";
+  const cerrada = visitaCerrada(data.visita.estado_visita);
 
   return (
     <div className="space-y-6 pb-10">
@@ -874,8 +877,9 @@ export function PreInformeModulo({ visitaId: id }: { visitaId: string }) {
         <div className="flex items-center gap-2 py-3 px-4 bg-amber-50 rounded-lg border border-amber-200">
           <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
           <span className="text-sm font-bold text-amber-700">
-            Informe en revisión o aprobado — solo lectura. Aún puedes generar y descargar el PDF
-            vigente.
+            {cerrada
+              ? "Visita aprobada o enviada — solo lectura. Descarga el PDF oficial publicado."
+              : "Informe en revisión — solo lectura. Aún puedes generar y descargar el PDF vigente."}
           </span>
         </div>
       )}
@@ -953,37 +957,43 @@ export function PreInformeModulo({ visitaId: id }: { visitaId: string }) {
         </CardContent>
       </Card>
 
-      {/* Botones de acción */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <Button
-          onClick={handleGenerar}
-          disabled={generating || stats.total === 0}
-          className="rounded-lg font-medium bg-primary hover:bg-primary/90 text-white h-12 px-6 flex-1"
-        >
-          {generating ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin mr-2" />
-              Generando PDF...
-            </>
-          ) : (
-            <>
-              <FileText className="w-4 h-4 mr-2" />
-              Generar Pre-Informe
-            </>
-          )}
-        </Button>
-
-        {pdfUrl && (
+      {/* Botones de acción — #271: cerrada → solo el PDF oficial guardado */}
+      {cerrada ? (
+        <div className="flex flex-col sm:flex-row gap-3">
+          <PdfOficialVisita visitaId={visitaId} />
+        </div>
+      ) : (
+        <div className="flex flex-col sm:flex-row gap-3">
           <Button
-            onClick={handleDescargar}
-            variant="outline"
-            className="rounded-lg font-medium border-slate-200 hover:bg-primary/5 h-12 px-6"
+            onClick={handleGenerar}
+            disabled={generating || stats.total === 0}
+            className="rounded-lg font-medium bg-primary hover:bg-primary/90 text-white h-12 px-6 flex-1"
           >
-            <Download className="w-4 h-4 mr-2" />
-            Descargar PDF
+            {generating ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                Generando PDF...
+              </>
+            ) : (
+              <>
+                <FileText className="w-4 h-4 mr-2" />
+                Generar Pre-Informe
+              </>
+            )}
           </Button>
-        )}
-      </div>
+
+          {pdfUrl && (
+            <Button
+              onClick={handleDescargar}
+              variant="outline"
+              className="rounded-lg font-medium border-slate-200 hover:bg-primary/5 h-12 px-6"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Descargar PDF
+            </Button>
+          )}
+        </div>
+      )}
 
       {/* Error */}
       {error && (

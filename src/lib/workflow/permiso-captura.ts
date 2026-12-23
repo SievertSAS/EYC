@@ -48,3 +48,13 @@ export function permisoPruebas({
 export function coordinadorPuedeHabilitar(estado: VisitaEjecucion["estado_visita"]): boolean {
   return estado === "en_progreso" || estado === "en_revision";
 }
+
+/**
+ * #271: visita aprobada o enviada = cerrada. Todo es de solo lectura
+ * (Información General incluida) y no se genera ningún PDF: se descarga el
+ * oficial publicado. Para corregir: "Reabrir visita" (coordinador) o
+ * "Solicitar ajustes (cliente)". `en_revision` NO cuenta como cerrada.
+ */
+export function visitaCerrada(estado: VisitaEjecucion["estado_visita"] | undefined): boolean {
+  return estado === "aprobada" || estado === "enviada";
+}

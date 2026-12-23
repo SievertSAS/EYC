@@ -9,7 +9,7 @@ import { getVisitCompleteness } from "./module-completeness";
 //  Funciones puras con gates de validación
 // ============================================================
 
-import type { RolUsuario } from "@/lib/db/types";
+import type { EstadoInforme, RolUsuario } from "@/lib/db/types";
 
 export type VisitAction =
   | "iniciar_visita"
@@ -17,7 +17,8 @@ export type VisitAction =
   | "aprobar"
   | "devolver"
   | "marcar_enviado"
-  | "solicitar_ajustes_cliente";
+  | "solicitar_ajustes_cliente"
+  | "reabrir";
 
 export interface ActionDefinition {
   action: VisitAction;
@@ -110,6 +111,20 @@ const TRANSITIONS: Record<EstadoVisita, ActionDefinition[]> = {
       variant: "primary",
       icon: "Send",
     },
+    {
+      // #271: corregir una visita aprobada sin editar datos de un informe
+      // emitido. Vuelve a captura y la re-aprobación emite la versión
+      // siguiente; el PDF oficial anterior se conserva.
+      action: "reabrir",
+      label: "Reabrir visita",
+      description: "Volver la visita a captura para corregirla — se emitirá una nueva versión",
+      target: "en_progreso",
+      roles: ["coordinador"],
+      hasGate: false,
+      requiereRazon: true,
+      variant: "warning",
+      icon: "RotateCcw",
+    },
   ],
   enviada: [
     {
@@ -171,6 +186,27 @@ export const ESTADO_CONFIG: Record<
     borderColor: "border-blue-200",
   },
 };
+
+/**
+ * Acciones que devuelven la visita a captura con un informe ya emitido, y el
+ * estado en que queda el informe. La re-aprobación crea la versión siguiente
+ * y usa este estado para su `motivo_cambio` (ver `crearInformeDesdeVisita`).
+ * #271: "reabrir" comparte los efectos de "solicitar_ajustes_cliente"; solo
+ * cambia el estado ("correccion_fisica", permitido por el CHECK de informes),
+ * que se sincroniza con el informe y distingue la corrección interna.
+ */
+const ESTADO_INFORME_EN_CORRECCION: Partial<Record<VisitAction, EstadoInforme>> = {
+  solicitar_ajustes_cliente: "correccion_cliente",
+  reabrir: "correccion_fisica",
+};
+
+/** Acciones que registran el motivo de devolución en la visita. */
+const ACCIONES_CON_OBSERVACIONES: VisitAction[] = [
+  "devolver",
+  ...(Object.keys(ESTADO_INFORME_EN_CORRECCION) as VisitAction[]),
+];
+
+export const ERROR_MOTIVO_REQUERIDO = "Debes escribir el motivo para realizar esta acción";
 
 // ─── Mapeo visita → solicitud pipeline ───
 
@@ -306,6 +342,11 @@ export async function executeTransition(
     };
   }
 
+  const motivo = extra?.observaciones_revision?.trim();
+  if (actionDef.requiereRazon && !motivo) {
+    return { success: false, error: ERROR_MOTIVO_REQUERIDO };
+  }
+
   // Ejecutar gate si aplica
   if (actionDef.hasGate) {
     const gateResult = await checkGate(visitaId, action);
@@ -323,11 +364,8 @@ export async function executeTransition(
   };
 
   // Si es devolución (interna o por cliente), guardar observaciones
-  if (
-    (action === "devolver" || action === "solicitar_ajustes_cliente") &&
-    extra?.observaciones_revision
-  ) {
-    updateData.observaciones_revision = extra.observaciones_revision;
+  if (ACCIONES_CON_OBSERVACIONES.includes(action) && motivo) {
+    updateData.observaciones_revision = extra?.observaciones_revision;
     updateData.devuelto_en = nowIso;
   }
 
@@ -341,13 +379,14 @@ export async function executeTransition(
   await db.transaction("rw", [db.visitas, db.solicitudes, db.informes], async () => {
     await editarRegistrandoCampos(db.visitas, visitaId, updateData);
 
-    if (action === "solicitar_ajustes_cliente") {
+    const estadoCorreccion = ESTADO_INFORME_EN_CORRECCION[action];
+    if (estadoCorreccion) {
       // Una visita tiene un solo informe (el versionado va en informe_versiones);
       // se ordena por número de versión por si acaso hubiera datos duplicados.
       const informes = await db.informes.where("visita_id").equals(visitaId).toArray();
       const informe = informes.sort((a, b) => (b.version_actual ?? 0) - (a.version_actual ?? 0))[0];
       if (informe?.id) {
-        await db.informes.update(informe.id, { estado: "correccion_cliente" });
+        await db.informes.update(informe.id, { estado: estadoCorreccion });
         informeAfectadoId = informe.id;
       }
     }

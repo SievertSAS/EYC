@@ -35,6 +35,8 @@ import { useSembrarUnaVez } from "./sembrar";
 import { sembrarPorDefecto } from "@/lib/supabase/siembra";
 import { textosNoEjecutada } from "@/lib/equipos/no-ejecutada";
 import { MotivoNoEjecutadaCampo } from "../compartido/motivo-no-ejecutada";
+import { PdfOficialVisita } from "@/components/pdf-oficial";
+import { visitaCerrada } from "@/lib/workflow/permiso-captura";
 
 // ============================================================
 //  Editor de secciones del pre-informe de PERIAPICAL (PR5, sin cablear).
@@ -423,6 +425,7 @@ export function PreInformePeriModulo({ visitaId }: { visitaId: string }) {
   }
 
   const readOnly = data.visita.estado_visita !== "en_progreso";
+  const cerrada = visitaCerrada(data.visita.estado_visita);
   const porCodigo = new Map(data.secciones.map((s) => [s.prueba_codigo, s]));
 
   return (
@@ -440,6 +443,15 @@ export function PreInformePeriModulo({ visitaId }: { visitaId: string }) {
           Revisa los conceptos automáticos y ajusta los textos de cada prueba.
         </p>
       </StepHeader>
+
+      {cerrada && (
+        <div className="flex items-center gap-2 py-3 px-4 bg-amber-50 rounded-lg border border-amber-200">
+          <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+          <span className="text-sm font-bold text-amber-700">
+            Visita aprobada o enviada — solo lectura. Descarga el PDF oficial publicado.
+          </span>
+        </div>
+      )}
 
       <Card>
         <CardContent
@@ -462,35 +474,42 @@ export function PreInformePeriModulo({ visitaId }: { visitaId: string }) {
         </CardContent>
       </Card>
 
-      <div className="flex flex-col sm:flex-row gap-3">
-        <Button
-          onClick={handleGenerar}
-          disabled={generando}
-          className="rounded-lg font-medium bg-primary hover:bg-primary/90 text-white h-12 px-6 flex-1"
-        >
-          {generando ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin mr-2" />
-              Generando PDF...
-            </>
-          ) : (
-            <>
-              <FileText className="w-4 h-4 mr-2" />
-              Generar informe
-            </>
-          )}
-        </Button>
-        {pdfUrl && (
+      {/* #271: cerrada → solo el PDF oficial guardado, no se genera nada */}
+      {cerrada ? (
+        <div className="flex flex-col sm:flex-row gap-3">
+          <PdfOficialVisita visitaId={visitaId} />
+        </div>
+      ) : (
+        <div className="flex flex-col sm:flex-row gap-3">
           <Button
-            onClick={handleDescargar}
-            variant="outline"
-            className="rounded-lg font-medium border-slate-200 hover:bg-primary/5 h-12 px-6"
+            onClick={handleGenerar}
+            disabled={generando}
+            className="rounded-lg font-medium bg-primary hover:bg-primary/90 text-white h-12 px-6 flex-1"
           >
-            <Download className="w-4 h-4 mr-2" />
-            Descargar PDF
+            {generando ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                Generando PDF...
+              </>
+            ) : (
+              <>
+                <FileText className="w-4 h-4 mr-2" />
+                Generar informe
+              </>
+            )}
           </Button>
-        )}
-      </div>
+          {pdfUrl && (
+            <Button
+              onClick={handleDescargar}
+              variant="outline"
+              className="rounded-lg font-medium border-slate-200 hover:bg-primary/5 h-12 px-6"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Descargar PDF
+            </Button>
+          )}
+        </div>
+      )}
 
       {errorPdf && (
         <div

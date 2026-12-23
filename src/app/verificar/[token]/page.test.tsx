@@ -114,4 +114,11 @@ describe("VerificarPage", () => {
     expect(screen.queryByRole("link", { name: /Ver PDF oficial/i })).toBeNull();
     expect(screen.getByText(/aún no publicado/i)).toBeInTheDocument();
   });
+
+  it("#271: informe reabierto (correccion_fisica) también se muestra 'En corrección'", async () => {
+    state.informe = { ...state.informe!, estado: "correccion_fisica" };
+    render(await VerificarPage({ params: Promise.resolve({ token: "tok-1" }) }));
+    expect(screen.getByText("En corrección")).toBeInTheDocument();
+    expect(screen.queryByText("Vigente")).toBeNull();
+  });
 });

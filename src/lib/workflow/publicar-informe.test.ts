@@ -199,4 +199,51 @@ describe("publicarVersionOficial", () => {
       expect(flag()).toBe(true);
     });
   });
+  describe("#271 — no sobrescribe un PDF oficial ya publicado", () => {
+    it("versión con pdf_hash → alreadyPublished sin generar ni subir nada", async () => {
+      const { visita, informeId, versionId } = await seedInforme();
+      await db.informe_versiones.update(versionId, { pdf_hash: "abc", pdf_url: "inf-1/v1.pdf" });
+
+      const result = await publicarVersionOficial(informeId, visita.id!);
+
+      expect(result).toEqual({ success: true, alreadyPublished: true });
+      expect(generarPreInforme).not.toHaveBeenCalled();
+      expect(storageUpload).not.toHaveBeenCalled();
+      expect(updateAndSync).not.toHaveBeenCalled();
+    });
+
+    it("versión solo con pdf_url (sin hash) → también se considera publicada", async () => {
+      const { visita, informeId, versionId } = await seedInforme();
+      await db.informe_versiones.update(versionId, { pdf_url: "inf-1/v1.pdf" });
+
+      const result = await publicarVersionOficial(informeId, visita.id!);
+
+      expect(result).toEqual({ success: true, alreadyPublished: true });
+      expect(storageUpload).not.toHaveBeenCalled();
+    });
+
+    it("sube con upsert:false", async () => {
+      const { visita, informeId } = await seedInforme();
+
+      await publicarVersionOficial(informeId, visita.id!);
+
+      expect(storageUpload).toHaveBeenCalledWith(
+        `${informeId}/v1.pdf`,
+        expect.any(Blob),
+        expect.objectContaining({ upsert: false })
+      );
+    });
+
+    it("Storage responde 409/Duplicate → alreadyPublished, no actualiza la versión", async () => {
+      const { visita, informeId } = await seedInforme();
+      storageUpload.mockResolvedValue({
+        error: { message: "The resource already exists", statusCode: "409", error: "Duplicate" },
+      });
+
+      const result = await publicarVersionOficial(informeId, visita.id!);
+
+      expect(result).toEqual({ success: true, alreadyPublished: true });
+      expect(updateAndSync).not.toHaveBeenCalled();
+    });
+  });
 });

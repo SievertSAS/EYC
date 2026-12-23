@@ -42,13 +42,28 @@ export function DescargarPdfOficialButton({
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function descargar() {
+  function descargar() {
+    // La pestaña se abre SÍNCRONA, dentro del clic: abrirla después del await
+    // de la URL firmada la bloquean los navegadores (Safari en particular).
+    const pestaña = window.open("", "_blank");
+    if (pestaña) pestaña.opener = null;
+    void cargarEn(pestaña);
+  }
+
+  async function cargarEn(pestaña: Window | null) {
     setCargando(true);
     setError(null);
     try {
       const r = await obtenerUrlPdfOficial(ruta);
-      if (r.ok) window.open(r.url, "_blank", "noopener");
-      else setError(r.error);
+      if (!r.ok) {
+        pestaña?.close();
+        setError(r.error);
+      } else if (pestaña) {
+        pestaña.location.href = r.url;
+      } else {
+        // Ventana bloqueada: se abre en la misma pestaña.
+        window.location.assign(r.url);
+      }
     } finally {
       setCargando(false);
     }

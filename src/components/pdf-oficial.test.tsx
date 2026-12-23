@@ -28,6 +28,11 @@ vi.mock("@/lib/workflow/publicar-informe", () => ({
 import { PdfOficialVisita } from "./pdf-oficial";
 
 const open = vi.fn();
+const pestañaFalsa = () => ({
+  opener: {} as unknown,
+  location: { href: "" },
+  close: vi.fn(),
+});
 
 beforeEach(async () => {
   await resetTestDb();
@@ -49,19 +54,28 @@ async function visitaAprobada(conPdf: boolean) {
 }
 
 describe("PdfOficialVisita", () => {
-  it("con PDF publicado: 'Descargar PDF oficial' abre la URL firmada del archivo guardado", async () => {
+  it("con PDF publicado: abre la pestaña en el mismo clic y luego carga la URL firmada", async () => {
     const { visitaId, informeId } = await visitaAprobada(true);
+    const pestaña = pestañaFalsa();
+    open.mockReturnValue(pestaña);
     render(<PdfOficialVisita visitaId={visitaId} />);
 
     fireEvent.click(await screen.findByRole("button", { name: /Descargar PDF oficial/i }));
+    // Síncrono, dentro del gesto del usuario (sin await): no lo bloquea el navegador.
+    expect(open).toHaveBeenCalledWith("", "_blank");
+    expect(pestaña.opener).toBeNull();
 
-    await waitFor(() => expect(open).toHaveBeenCalledWith("https://firmada", "_blank", "noopener"));
+    await waitFor(() => expect(pestaña.location.href).toBe("https://firmada"));
     expect(obtenerUrlPdfOficial).toHaveBeenCalledWith(`${informeId}/v1.pdf`);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(pestaña.close).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: /Publicar/i })).toBeNull();
   });
 
-  it("error al descargar (offline) → muestra el mensaje y no abre nada", async () => {
+  it("error al descargar (offline) → cierra la pestaña y muestra el mensaje", async () => {
     const { visitaId } = await visitaAprobada(true);
+    const pestaña = pestañaFalsa();
+    open.mockReturnValue(pestaña);
     obtenerUrlPdfOficial.mockResolvedValue({
       ok: false,
       motivo: "offline",
@@ -74,7 +88,31 @@ describe("PdfOficialVisita", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Necesitas conexión para descargar el PDF oficial"
     );
-    expect(open).not.toHaveBeenCalled();
+    expect(pestaña.close).toHaveBeenCalled();
+    expect(pestaña.location.href).toBe("");
+  });
+
+  it("si el navegador bloquea la pestaña (open → null), navega en la misma pestaña", async () => {
+    const { visitaId } = await visitaAprobada(true);
+    open.mockReturnValue(null);
+    const assign = vi.fn();
+    const original = window.location;
+    Object.defineProperty(window, "location", {
+      value: { ...original, assign },
+      writable: true,
+      configurable: true,
+    });
+    try {
+      render(<PdfOficialVisita visitaId={visitaId} />);
+      fireEvent.click(await screen.findByRole("button", { name: /Descargar PDF oficial/i }));
+      await waitFor(() => expect(assign).toHaveBeenCalledWith("https://firmada"));
+    } finally {
+      Object.defineProperty(window, "location", {
+        value: original,
+        writable: true,
+        configurable: true,
+      });
+    }
   });
 
   it("sin PDF y con permiso de publicar: 'PDF oficial pendiente' + Publicar", async () => {

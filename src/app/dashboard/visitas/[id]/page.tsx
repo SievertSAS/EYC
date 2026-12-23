@@ -316,7 +316,7 @@ export default function VisitaWorkspacePage({ params }: { params: Promise<{ id: 
           <div className="flex items-center gap-2">
             <MessageSquareWarning className="w-5 h-5 text-amber-600 flex-shrink-0" />
             <span className="text-sm font-medium text-amber-800">
-              Devuelta por el ingeniero revisor
+              Devuelta para corrección
             </span>
           </div>
           <p className="text-sm text-amber-700 font-medium ml-7">{visita.observaciones_revision}</p>

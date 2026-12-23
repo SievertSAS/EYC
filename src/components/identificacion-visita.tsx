@@ -20,7 +20,7 @@ const ESTILOS: Record<EstadoInformeVisita, { texto: string; clase: string; Icono
     Icono: CheckCircle2,
   },
   en_correccion: {
-    texto: "En corrección (cliente)",
+    texto: "En corrección",
     clase: "bg-blue-100 text-blue-700 border-blue-200",
     Icono: RotateCcw,
   },

@@ -11,13 +11,20 @@ describe("EstadoInformeVisitaBadge", () => {
     ["sin_informe", "Sin informe", "bg-slate-100"],
     ["aprobado_sin_pdf", "Aprobado — PDF pendiente", "bg-amber-100"],
     ["oficial", "Oficial", "bg-emerald-100"],
-    ["en_correccion", "En corrección (cliente)", "bg-blue-100"],
+    ["en_correccion", "En corrección", "bg-blue-100"],
   ] as const)("%s → %s", (estado, texto, clase) => {
     render(<EstadoInformeVisitaBadge estado={estado} />);
     const badge = screen.getByTestId("estado-informe-visita");
     expect(badge).toHaveTextContent(texto);
     expect(badge).toHaveAttribute("data-estado", estado);
     expect(badge.className).toContain(clase);
+  });
+});
+
+describe("#271 — en_correccion cubre ajustes del cliente y reapertura interna", () => {
+  it("la etiqueta es neutra: no menciona al cliente", () => {
+    render(<EstadoInformeVisitaBadge estado="en_correccion" />);
+    expect(screen.getByTestId("estado-informe-visita").textContent?.trim()).toBe("En corrección");
   });
 });
 

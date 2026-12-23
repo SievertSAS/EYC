@@ -17,7 +17,8 @@ export type VisitAction =
   | "aprobar"
   | "devolver"
   | "marcar_enviado"
-  | "solicitar_ajustes_cliente";
+  | "solicitar_ajustes_cliente"
+  | "reabrir";
 
 export interface ActionDefinition {
   action: VisitAction;
@@ -110,6 +111,20 @@ const TRANSITIONS: Record<EstadoVisita, ActionDefinition[]> = {
       variant: "primary",
       icon: "Send",
     },
+    {
+      // #271: corregir una visita aprobada sin editar datos de un informe
+      // emitido. Vuelve a captura y la re-aprobación emite la versión
+      // siguiente; el PDF oficial anterior se conserva.
+      action: "reabrir",
+      label: "Reabrir visita",
+      description: "Volver la visita a captura para corregirla — se emitirá una nueva versión",
+      target: "en_progreso",
+      roles: ["coordinador"],
+      hasGate: false,
+      requiereRazon: true,
+      variant: "warning",
+      icon: "RotateCcw",
+    },
   ],
   enviada: [
     {
@@ -171,6 +186,19 @@ export const ESTADO_CONFIG: Record<
     borderColor: "border-blue-200",
   },
 };
+
+/**
+ * Acciones que devuelven la visita a captura con un informe ya emitido: el
+ * informe pasa a "correccion_cliente" y la re-aprobación crea la versión
+ * siguiente. #271: "reabrir" comparte exactamente los efectos de
+ * "solicitar_ajustes_cliente".
+ */
+const ACCIONES_CORRECCION_INFORME: VisitAction[] = ["solicitar_ajustes_cliente", "reabrir"];
+
+/** Acciones que registran el motivo de devolución en la visita. */
+const ACCIONES_CON_OBSERVACIONES: VisitAction[] = ["devolver", ...ACCIONES_CORRECCION_INFORME];
+
+export const ERROR_MOTIVO_REQUERIDO = "Debes escribir el motivo para realizar esta acción";
 
 // ─── Mapeo visita → solicitud pipeline ───
 
@@ -306,6 +334,11 @@ export async function executeTransition(
     };
   }
 
+  const motivo = extra?.observaciones_revision?.trim();
+  if (actionDef.requiereRazon && !motivo) {
+    return { success: false, error: ERROR_MOTIVO_REQUERIDO };
+  }
+
   // Ejecutar gate si aplica
   if (actionDef.hasGate) {
     const gateResult = await checkGate(visitaId, action);
@@ -323,11 +356,8 @@ export async function executeTransition(
   };
 
   // Si es devolución (interna o por cliente), guardar observaciones
-  if (
-    (action === "devolver" || action === "solicitar_ajustes_cliente") &&
-    extra?.observaciones_revision
-  ) {
-    updateData.observaciones_revision = extra.observaciones_revision;
+  if (ACCIONES_CON_OBSERVACIONES.includes(action) && motivo) {
+    updateData.observaciones_revision = extra?.observaciones_revision;
     updateData.devuelto_en = nowIso;
   }
 
@@ -341,7 +371,7 @@ export async function executeTransition(
   await db.transaction("rw", [db.visitas, db.solicitudes, db.informes], async () => {
     await editarRegistrandoCampos(db.visitas, visitaId, updateData);
 
-    if (action === "solicitar_ajustes_cliente") {
+    if (ACCIONES_CORRECCION_INFORME.includes(action)) {
       // Una visita tiene un solo informe (el versionado va en informe_versiones);
       // se ordena por número de versión por si acaso hubiera datos duplicados.
       const informes = await db.informes.where("visita_id").equals(visitaId).toArray();

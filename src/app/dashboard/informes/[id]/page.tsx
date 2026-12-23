@@ -34,8 +34,8 @@ import { fechaIsoColombia } from "@/lib/fecha-informe";
 
 const MOTIVO_LABELS: Record<string, string> = {
   emision_inicial: "Emisión inicial",
-  correccion_fisico: "Corrección del físico",
-  correccion_cliente: "Corrección",
+  correccion_fisico: "Corrección interna",
+  correccion_cliente: "Corrección por cliente",
   actualizacion: "Actualización",
 };
 

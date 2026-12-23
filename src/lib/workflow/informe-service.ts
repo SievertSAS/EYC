@@ -11,6 +11,38 @@ import type { ConceptoGeneral } from "@/lib/equipos/types";
 //  Se ejecuta automáticamente cuando una visita es aprobada
 // ============================================================
 
+/** Largo máximo del motivo de reapertura copiado a `descripcion_cambio`. */
+const MAX_MOTIVO_DESCRIPCION = 200;
+
+/**
+ * #271: motivo de la versión nueva según cómo volvió la visita a captura. El
+ * estado del informe ("correccion_fisica" = reabierta por el coordinador) se
+ * fija al reabrir y viaja por sync, así sirve en otro dispositivo. El motivo
+ * escrito es el `observaciones_revision` de la visita (el último registrado).
+ */
+function motivoNuevaVersion(
+  estadoInforme: Informe["estado"],
+  observaciones: string | undefined | null
+): Pick<InformeVersion, "motivo_cambio" | "descripcion_cambio"> {
+  if (estadoInforme !== "correccion_fisica") {
+    return {
+      motivo_cambio: "correccion_cliente",
+      descripcion_cambio: "Nueva versión tras ajustes solicitados por el cliente",
+    };
+  }
+  const texto = (observaciones ?? "").trim().replace(/\s+/g, " ");
+  const motivo =
+    texto.length > MAX_MOTIVO_DESCRIPCION
+      ? `${texto.slice(0, MAX_MOTIVO_DESCRIPCION - 1).trimEnd()}…`
+      : texto;
+  return {
+    motivo_cambio: "correccion_fisico",
+    descripcion_cambio: motivo
+      ? `Nueva versión tras reabrir la visita: ${motivo}`
+      : "Nueva versión tras reabrir la visita",
+  };
+}
+
 /**
  * Genera el número secuencial del informe.
  * Formato: EYC-{AÑO}-{SEQ} (ej: EYC-2026-001)
@@ -83,8 +115,12 @@ export async function crearInformeDesdeVisita(
   const existente = await db.informes.where("visita_id").equals(visitaId).first();
 
   if (existente?.id) {
-    // Re-aprobación tras corrección por cliente: nueva versión, mismo informe
+    // Re-aprobación tras corrección (cliente o reapertura): nueva versión, mismo informe
     const nuevaVersionNum = existente.version_actual + 1;
+    const { motivo_cambio, descripcion_cambio } = motivoNuevaVersion(
+      existente.estado,
+      visita.observaciones_revision
+    );
     await db.informes.update(existente.id, {
       version_actual: nuevaVersionNum,
       concepto_general: conceptoGeneral,
@@ -99,8 +135,8 @@ export async function crearInformeDesdeVisita(
       id: randomUUID(),
       informe_id: existente.id,
       numero_version: nuevaVersionNum,
-      motivo_cambio: "correccion_cliente",
-      descripcion_cambio: "Nueva versión tras ajustes solicitados por el cliente",
+      motivo_cambio,
+      descripcion_cambio,
       generado_por_id: tecnicoId,
       revisado_por_id: ingenieroId,
       fecha_generacion: now.toISOString(),

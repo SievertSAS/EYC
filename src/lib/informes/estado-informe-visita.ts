@@ -6,7 +6,8 @@ import type { Informe, InformeVersion } from "@/lib/db/types";
 //  Reglas (sobre filas NO borradas, `deleted_at` nulo):
 //  - `sin_informe`: la visita no tiene informe.
 //  - `en_correccion`: el informe está en `correccion_cliente` (el cliente
-//    pidió ajustes y la visita volvió a captura). La versión anterior puede
+//    pidió ajustes) o `correccion_fisica` (#271: el coordinador reabrió la
+//    visita) y la visita volvió a captura. La versión anterior puede
 //    tener PDF, pero ya no es la que se va a entregar: no se muestra como
 //    oficial hasta que se re-apruebe (nueva versión) y se publique.
 //  - `oficial`: la versión ACTUAL (`numero_version === version_actual`)
@@ -48,7 +49,9 @@ export function resumirInformeVisita(
   );
   const base = { informe, versionActual, numeroInforme: informe.numero_informe };
 
-  if (informe.estado === "correccion_cliente") return { ...base, estado: "en_correccion" };
+  if (informe.estado === "correccion_cliente" || informe.estado === "correccion_fisica") {
+    return { ...base, estado: "en_correccion" };
+  }
   if (versionActual?.pdf_url) return { ...base, estado: "oficial" };
   return { ...base, estado: "aprobado_sin_pdf" };
 }

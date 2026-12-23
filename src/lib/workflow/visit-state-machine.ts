@@ -9,7 +9,7 @@ import { getVisitCompleteness } from "./module-completeness";
 //  Funciones puras con gates de validación
 // ============================================================
 
-import type { RolUsuario } from "@/lib/db/types";
+import type { EstadoInforme, RolUsuario } from "@/lib/db/types";
 
 export type VisitAction =
   | "iniciar_visita"
@@ -188,15 +188,23 @@ export const ESTADO_CONFIG: Record<
 };
 
 /**
- * Acciones que devuelven la visita a captura con un informe ya emitido: el
- * informe pasa a "correccion_cliente" y la re-aprobación crea la versión
- * siguiente. #271: "reabrir" comparte exactamente los efectos de
- * "solicitar_ajustes_cliente".
+ * Acciones que devuelven la visita a captura con un informe ya emitido, y el
+ * estado en que queda el informe. La re-aprobación crea la versión siguiente
+ * y usa este estado para su `motivo_cambio` (ver `crearInformeDesdeVisita`).
+ * #271: "reabrir" comparte los efectos de "solicitar_ajustes_cliente"; solo
+ * cambia el estado ("correccion_fisica", permitido por el CHECK de informes),
+ * que se sincroniza con el informe y distingue la corrección interna.
  */
-const ACCIONES_CORRECCION_INFORME: VisitAction[] = ["solicitar_ajustes_cliente", "reabrir"];
+const ESTADO_INFORME_EN_CORRECCION: Partial<Record<VisitAction, EstadoInforme>> = {
+  solicitar_ajustes_cliente: "correccion_cliente",
+  reabrir: "correccion_fisica",
+};
 
 /** Acciones que registran el motivo de devolución en la visita. */
-const ACCIONES_CON_OBSERVACIONES: VisitAction[] = ["devolver", ...ACCIONES_CORRECCION_INFORME];
+const ACCIONES_CON_OBSERVACIONES: VisitAction[] = [
+  "devolver",
+  ...(Object.keys(ESTADO_INFORME_EN_CORRECCION) as VisitAction[]),
+];
 
 export const ERROR_MOTIVO_REQUERIDO = "Debes escribir el motivo para realizar esta acción";
 
@@ -371,13 +379,14 @@ export async function executeTransition(
   await db.transaction("rw", [db.visitas, db.solicitudes, db.informes], async () => {
     await editarRegistrandoCampos(db.visitas, visitaId, updateData);
 
-    if (ACCIONES_CORRECCION_INFORME.includes(action)) {
+    const estadoCorreccion = ESTADO_INFORME_EN_CORRECCION[action];
+    if (estadoCorreccion) {
       // Una visita tiene un solo informe (el versionado va en informe_versiones);
       // se ordena por número de versión por si acaso hubiera datos duplicados.
       const informes = await db.informes.where("visita_id").equals(visitaId).toArray();
       const informe = informes.sort((a, b) => (b.version_actual ?? 0) - (a.version_actual ?? 0))[0];
       if (informe?.id) {
-        await db.informes.update(informe.id, { estado: "correccion_cliente" });
+        await db.informes.update(informe.id, { estado: estadoCorreccion });
         informeAfectadoId = informe.id;
       }
     }

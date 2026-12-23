@@ -126,7 +126,9 @@ describe("#271 — reabrir: ejecución", () => {
     expect(v?.estado_visita).toBe("en_progreso");
     expect(v?.observaciones_revision).toBe("Corregir serial del tubo");
     expect(v?.devuelto_en).toEqual(expect.any(String));
-    expect((await db.informes.get("inf-1"))?.estado).toBe("correccion_cliente");
+    // #271: estado propio (permitido por el CHECK) para distinguirla de los
+    // ajustes del cliente al re-aprobar; viaja por sync con el informe.
+    expect((await db.informes.get("inf-1"))?.estado).toBe("correccion_fisica");
     expect((await db.solicitudes.get(solicitud.id!))?.pipeline_estado).toBe("ejecucion");
     expect(pushSingle).toHaveBeenCalledWith("informes", "inf-1");
   });
@@ -148,7 +150,7 @@ describe("#271 — reabrir: ejecución", () => {
     const { visita } = await seedAprobadaConPdf();
     await executeTransition(visita.id!, "reabrir", "coordinador", {
       usuarioId: "c1",
-      observaciones_revision: "x",
+      observaciones_revision: "Serial del tubo errado",
     });
 
     const informe = await crearInformeDesdeVisita(visita.id!, "c1", "t1");
@@ -160,5 +162,42 @@ describe("#271 — reabrir: ejecución", () => {
     const versiones = await db.informe_versiones.where("informe_id").equals("inf-1").toArray();
     const v2 = versiones.find((v) => v.numero_version === 2);
     expect(v2?.pdf_url).toBeUndefined();
+    expect(v2?.motivo_cambio).toBe("correccion_fisico");
+    expect(v2?.descripcion_cambio).toBe(
+      "Nueva versión tras reabrir la visita: Serial del tubo errado"
+    );
+  });
+
+  it("re-aprobar tras reabrir: un motivo largo se recorta en la descripción", async () => {
+    const { visita } = await seedAprobadaConPdf();
+    await executeTransition(visita.id!, "reabrir", "coordinador", {
+      usuarioId: "c1",
+      observaciones_revision: "a".repeat(500),
+    });
+
+    await crearInformeDesdeVisita(visita.id!, "c1", "t1");
+
+    const versiones = await db.informe_versiones.where("informe_id").equals("inf-1").toArray();
+    const desc = versiones.find((v) => v.numero_version === 2)?.descripcion_cambio ?? "";
+    expect(desc.length).toBeLessThanOrEqual(240);
+    expect(desc.startsWith("Nueva versión tras reabrir la visita: aaa")).toBe(true);
+    expect(desc.endsWith("…")).toBe(true);
+  });
+
+  it("solicitar ajustes del cliente sigue usando correccion_cliente en informe y versión", async () => {
+    const { visita } = await seedAprobadaConPdf();
+    await db.visitas.update(visita.id!, { estado_visita: "enviada" });
+    await executeTransition(visita.id!, "solicitar_ajustes_cliente", "coordinador", {
+      usuarioId: "c1",
+      observaciones_revision: "El cliente pide otro formato",
+    });
+    expect((await db.informes.get("inf-1"))?.estado).toBe("correccion_cliente");
+
+    await crearInformeDesdeVisita(visita.id!, "c1", "t1");
+
+    const versiones = await db.informe_versiones.where("informe_id").equals("inf-1").toArray();
+    const v2 = versiones.find((v) => v.numero_version === 2);
+    expect(v2?.motivo_cambio).toBe("correccion_cliente");
+    expect(v2?.descripcion_cambio).toBe("Nueva versión tras ajustes solicitados por el cliente");
   });
 });

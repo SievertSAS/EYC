@@ -1,7 +1,14 @@
 import { db } from "@/lib/db";
 import { getPackage, getDefaultModules } from "@/lib/equipos/registry";
 import type { EstadoPruebasModulo, ModuloVisita } from "@/lib/equipos/types";
-import type { Cliente, UbicacionRx, Equipo, Tubo, CategoriaUbicacion } from "@/lib/db/types";
+import {
+  tipoDePaquete,
+  type Cliente,
+  type UbicacionRx,
+  type Equipo,
+  type Tubo,
+  type CategoriaUbicacion,
+} from "@/lib/db/types";
 import {
   aplicaCategoriaUbicacion,
   areasFlotantesCompletas,
@@ -67,8 +74,9 @@ async function getModulosForVisita(visitaId: string): Promise<ModuloVisita[]> {
 
   if (visita.equipo_id) {
     const equipo = await db.equipos.get(visita.equipo_id);
-    if (equipo?.tipo_equipo) {
-      const pkg = getPackage(equipo.tipo_equipo);
+    const tipo = tipoDePaquete(equipo);
+    if (tipo) {
+      const pkg = getPackage(tipo);
       if (pkg) return pkg.modulos.filter((m) => m.id !== "pre-informe" && m.id !== "info");
     }
   }
@@ -85,7 +93,8 @@ async function estadoPruebasDeVisita(
 ): Promise<{ modulos: ModuloVisita[]; estado: Record<string, EstadoPruebasModulo> }> {
   const visita = await db.visitas.get(visitaId);
   const equipo = visita?.equipo_id ? await db.equipos.get(visita.equipo_id) : undefined;
-  const pkg = equipo?.tipo_equipo ? getPackage(equipo.tipo_equipo) : undefined;
+  const tipo = tipoDePaquete(equipo);
+  const pkg = tipo ? getPackage(tipo) : undefined;
   return {
     modulos: pkg?.modulos ?? [],
     estado: (await pkg?.estadoPruebasPorModulo?.(visitaId)) ?? {},

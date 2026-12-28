@@ -12,6 +12,8 @@ import { PERIAPICAL_PACKAGE, PERIAPICAL_PORTATIL_PACKAGE } from "./periapical";
 const PACKAGES: Partial<Record<TipoEquipo, EquipmentPackage>> = {
   CONVENCIONAL: CONVENCIONAL_PACKAGE,
   PERIAPICAL: PERIAPICAL_PACKAGE,
+  // LEGACY (#295): el periapical portátil es PERIAPICAL + tipo_instalacion
+  // 'portatil'. Se mantiene para filas viejas / dispositivos sin sincronizar.
   PERIAPICAL_PORTATIL: PERIAPICAL_PORTATIL_PACKAGE,
   // CT: CT_PACKAGE,
   // MAMOGRAFO: MAMOGRAFO_PACKAGE,
@@ -82,6 +84,9 @@ export function getPackage(tipoEquipo: TipoEquipo): EquipmentPackage | undefined
   return PACKAGES[tipoEquipo];
 }
 
+/** Alias legacy que ya no se ofrecen en los selectores (#295). */
+const TIPOS_LEGACY: readonly TipoEquipo[] = ["PERIAPICAL_PORTATIL"];
+
 /**
  * Paquete de un tipo para resolver la plantilla. Tras registrar PERIAPICAL* coincide
  * con `getPackage`; se conserva como punto de entrada estable de los consumidores.
@@ -147,6 +152,8 @@ export function getPackagedEquipmentTypes(): TipoEquipo[] {
  * Tipos para los selectores de equipo/plantilla: solo los que tienen paquete,
  * más el tipo actual del equipo que se edita (un equipo con tipo sin paquete,
  * p. ej. VARIOS_RX o el RX_PORTATIL retirado #187, sigue mostrando el suyo).
+ * Los alias legacy (PERIAPICAL_PORTATIL, #295) nunca se ofrecen: el formulario
+ * los normaliza a PERIAPICAL + portátil.
  * Vive aquí y no en `db/types` porque ese módulo no puede importar el registro
  * sin crear un ciclo (registry -> convencional -> db -> types).
  */
@@ -154,8 +161,10 @@ export function tiposEquipoSeleccionables(
   actual?: string,
   empaquetados: readonly TipoEquipo[] = getPackagedEquipmentTypes()
 ): TipoEquipo[] {
-  const tipos = [...empaquetados];
-  const actualFueraDePaquete = TIPOS_EQUIPO.find((t) => t === actual && !tipos.includes(t));
+  const tipos = empaquetados.filter((t) => !TIPOS_LEGACY.includes(t));
+  const actualFueraDePaquete = TIPOS_EQUIPO.find(
+    (t) => t === actual && !empaquetados.includes(t) && !TIPOS_LEGACY.includes(t)
+  );
   return actualFueraDePaquete ? [...tipos, actualFueraDePaquete] : tipos;
 }
 

@@ -72,7 +72,7 @@ export const TIPOS_EQUIPO = [
   "MAMOGRAFO",
   "PANORAMICO",
   "PERIAPICAL",
-  "PERIAPICAL_PORTATIL",
+  "PERIAPICAL_PORTATIL", // legacy (#295): hoy es PERIAPICAL + tipo_instalacion 'portatil'
   "RX_PORTATIL",
   "ARCOENC",
   "FLUOROSCOPIOS",
@@ -93,7 +93,7 @@ export const TIPO_LABELS: Record<TipoEquipo, string> = {
   MAMOGRAFO: "Mamógrafo",
   PANORAMICO: "Panorámico",
   PERIAPICAL: "Periapical",
-  PERIAPICAL_PORTATIL: "Periapical Portátil",
+  PERIAPICAL_PORTATIL: "Periapical Portátil", // legacy (#295): PERIAPICAL + portátil
   RX_PORTATIL: "Rayos X Portátil",
   ARCOENC: "Arco en C",
   FLUOROSCOPIOS: "Fluoroscopio",
@@ -130,17 +130,70 @@ type EquipoConTipo = {
   tipo_instalacion?: TipoInstalacion | null;
 };
 
+// ─── Periapical: un solo tipo con selector Fijo/Portátil (#295) ───
+// `PERIAPICAL_PORTATIL` es un alias LEGACY: filas viejas y dispositivos que
+// todavía no sincronizaron la migración 064. Se sigue entendiendo en todos
+// lados, pero ya no se ofrece al crear/editar.
+
+/** `true` para PERIAPICAL y el legacy PERIAPICAL_PORTATIL. */
+export function esTipoPeriapical(tipo: string | null | undefined): boolean {
+  return tipo === "PERIAPICAL" || tipo === "PERIAPICAL_PORTATIL";
+}
+
+/** Variante portátil del periapical: el legacy, o PERIAPICAL marcado portátil. */
+export function esPeriapicalPortatil(equipo: EquipoConTipo | undefined): boolean {
+  return (
+    equipo?.tipo_equipo === "PERIAPICAL_PORTATIL" ||
+    (equipo?.tipo_equipo === "PERIAPICAL" && esPortatil(equipo))
+  );
+}
+
 /**
- * Tipo con el que se agrupa/filtra un equipo en listados: un CONVENCIONAL
- * portátil se muestra como `RX_PORTATIL` (junto a los legacy de ese tipo).
+ * Tipo con el que se busca el paquete del equipo (`getPackage`): la variante
+ * periapical portátil se resuelve por `tipo_instalacion` y comparte paquete con
+ * el legacy. Hoy ambos paquetes son idénticos al fijo (supuesto 19).
  */
-export function tipoEquipoVisible(equipo: EquipoConTipo | undefined): TipoEquipo | undefined {
-  if (equipo?.tipo_equipo === "CONVENCIONAL" && esPortatil(equipo)) return "RX_PORTATIL";
+export function tipoDePaquete(equipo: EquipoConTipo | undefined): TipoEquipo | undefined {
+  if (esPeriapicalPortatil(equipo)) return "PERIAPICAL_PORTATIL";
   return equipo?.tipo_equipo ?? undefined;
 }
 
-/** Texto del tipo de equipo en UI e informe ("RAYOS X PORTÁTIL" para el portátil). */
+/** Tipos que capturan `tipo_instalacion` y `parametros_consola` en el formulario. */
+export function capturaInstalacionYConsola(tipo: string | null | undefined): boolean {
+  return tipo === "CONVENCIONAL" || tipo === "PERIAPICAL";
+}
+
+/** Tipo e instalación con el alias legacy resuelto (PERIAPICAL_PORTATIL → PERIAPICAL + portátil). */
+export function normalizarTipoEquipo(equipo: EquipoConTipo | undefined): {
+  tipo_equipo: TipoEquipo | undefined;
+  tipo_instalacion: TipoInstalacion | undefined;
+} {
+  if (equipo?.tipo_equipo === "PERIAPICAL_PORTATIL") {
+    return { tipo_equipo: "PERIAPICAL", tipo_instalacion: "portatil" };
+  }
+  return {
+    tipo_equipo: equipo?.tipo_equipo ?? undefined,
+    tipo_instalacion: equipo?.tipo_instalacion ?? undefined,
+  };
+}
+
+/**
+ * Tipo con el que se agrupa/filtra un equipo en listados: un CONVENCIONAL
+ * portátil se muestra como `RX_PORTATIL` (junto a los legacy de ese tipo); el
+ * periapical (fijo, portátil o legacy) es un solo grupo `PERIAPICAL` (#295).
+ */
+export function tipoEquipoVisible(equipo: EquipoConTipo | undefined): TipoEquipo | undefined {
+  if (equipo?.tipo_equipo === "CONVENCIONAL" && esPortatil(equipo)) return "RX_PORTATIL";
+  if (equipo?.tipo_equipo === "PERIAPICAL_PORTATIL") return "PERIAPICAL";
+  return equipo?.tipo_equipo ?? undefined;
+}
+
+/**
+ * Texto del tipo de equipo en UI e informe ("RAYOS X PORTÁTIL" para el
+ * portátil convencional, "PERIAPICAL PORTÁTIL" para el periapical portátil).
+ */
 export function etiquetaTipoEquipo(equipo: EquipoConTipo | undefined): string | undefined {
+  if (esPeriapicalPortatil(equipo)) return "PERIAPICAL PORTÁTIL";
   const tipo = tipoEquipoVisible(equipo);
   if (tipo === "RX_PORTATIL") return "RAYOS X PORTÁTIL";
   return tipo?.replace(/_/g, " ");
@@ -289,12 +342,12 @@ export interface Equipo extends Partial<SyncFields> {
   distancia_foco_paciente?: number;
   bucky?: "Si" | "No" | "No_aplica";
   /**
-   * Fijo o portátil (#187). Solo se captura en el CONVENCIONAL; en la base es
+   * Fijo o portátil (#187). Se captura en el CONVENCIONAL y el PERIAPICAL (#295); en la base es
    * NOT NULL DEFAULT 'fijo', así que `undefined` en Dexie equivale a fijo.
    */
   tipo_instalacion?: TipoInstalacion;
   /**
-   * Parámetros nominales que muestra la consola (#189). Solo CONVENCIONAL.
+   * Parámetros nominales que muestra la consola (#189). CONVENCIONAL y PERIAPICAL (#295).
    * `null`/`undefined` = sin definir (equipos existentes); nunca `[]` guardado.
    */
   parametros_consola?: ParametroConsola[] | null;

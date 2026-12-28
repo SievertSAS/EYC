@@ -41,6 +41,7 @@ const MODULOS_POR_TIPO: Partial<Record<TipoEquipo, Record<string, ModuloComponen
     "grupo-c": PeriGrupoCModulo,
     "pre-informe": PreInformePeriModulo,
   },
+  // Legacy (#295): hoy el portátil es PERIAPICAL + tipo_instalacion 'portatil'.
   PERIAPICAL_PORTATIL: {
     "grupo-a": PeriGrupoAModulo,
     "grupo-b": PeriGrupoBModulo,

@@ -11,7 +11,7 @@ import {
   assertCanCreateVisitFor,
   NoPackageError,
 } from "./registry";
-import { TIPOS_EQUIPO } from "@/lib/db/types";
+import { TIPOS_EQUIPO, tipoDePaquete } from "@/lib/db/types";
 
 describe("registry — paquetes por tipo de equipo", () => {
   it("CONVENCIONAL y los dos periapicales tienen paquete hoy", () => {
@@ -105,11 +105,14 @@ describe("registry — hooks de los paquetes registrados", () => {
 });
 
 describe("tiposEquipoSeleccionables — selector de tipos con paquete", () => {
-  it("ofrece solo los tipos con paquete (CONVENCIONAL y periapicales)", () => {
-    expect(tiposEquipoSeleccionables()).toEqual([
+  it("ofrece solo los tipos con paquete, sin el alias legacy PERIAPICAL_PORTATIL (#295)", () => {
+    expect(tiposEquipoSeleccionables()).toEqual(["CONVENCIONAL", "PERIAPICAL"]);
+  });
+
+  it("#295: editar un legacy PERIAPICAL_PORTATIL tampoco lo vuelve a ofrecer", () => {
+    expect(tiposEquipoSeleccionables("PERIAPICAL_PORTATIL")).toEqual([
       "CONVENCIONAL",
       "PERIAPICAL",
-      "PERIAPICAL_PORTATIL",
     ]);
   });
 
@@ -117,16 +120,12 @@ describe("tiposEquipoSeleccionables — selector de tipos con paquete", () => {
     const tipos = tiposEquipoSeleccionables("VARIOS_RX");
     expect(tipos).toContain("CONVENCIONAL");
     expect(tipos).toContain("VARIOS_RX");
-    expect(tipos).toHaveLength(4);
+    expect(tipos).toHaveLength(3);
   });
 
   it("un equipo legacy RX_PORTATIL sigue mostrando su tipo al editarlo (#187)", () => {
     expect(tiposEquipoSeleccionables("RX_PORTATIL")).toContain("RX_PORTATIL");
-    expect(tiposEquipoSeleccionables("CONVENCIONAL")).toEqual([
-      "CONVENCIONAL",
-      "PERIAPICAL",
-      "PERIAPICAL_PORTATIL",
-    ]);
+    expect(tiposEquipoSeleccionables("CONVENCIONAL")).toEqual(["CONVENCIONAL", "PERIAPICAL"]);
   });
 
   it("un tipo recién registrado aparece sin tocar el selector", () => {
@@ -135,5 +134,25 @@ describe("tiposEquipoSeleccionables — selector de tipos con paquete", () => {
       "CT",
     ]);
     expect(tiposEquipoSeleccionables("CT", ["CONVENCIONAL", "CT"])).toEqual(["CONVENCIONAL", "CT"]);
+  });
+});
+
+describe("tipoDePaquete — variante periapical por tipo de instalación (#295)", () => {
+  it("el portátil nuevo y el legacy resuelven el mismo paquete portátil", () => {
+    const portatil = getPackage("PERIAPICAL_PORTATIL");
+    const nuevo = tipoDePaquete({ tipo_equipo: "PERIAPICAL", tipo_instalacion: "portatil" });
+    expect(getPackage(nuevo!)).toBe(portatil);
+    expect(getPackage(tipoDePaquete({ tipo_equipo: "PERIAPICAL_PORTATIL" })!)).toBe(portatil);
+  });
+
+  it("el fijo y los demás tipos resuelven su propio paquete", () => {
+    expect(tipoDePaquete({ tipo_equipo: "PERIAPICAL", tipo_instalacion: "fijo" })).toBe(
+      "PERIAPICAL"
+    );
+    expect(tipoDePaquete({ tipo_equipo: "CONVENCIONAL", tipo_instalacion: "portatil" })).toBe(
+      "CONVENCIONAL"
+    );
+    expect(tipoDePaquete({ tipo_equipo: "CT" })).toBe("CT");
+    expect(tipoDePaquete(undefined)).toBeUndefined();
   });
 });

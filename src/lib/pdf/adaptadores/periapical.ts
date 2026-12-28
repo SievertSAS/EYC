@@ -1,9 +1,9 @@
-// Adaptador PDF del paquete PERIAPICAL (y PERIAPICAL_PORTATIL). Se carga con
+// Adaptador PDF del paquete PERIAPICAL (fijo/portátil y el legacy PERIAPICAL_PORTATIL). Se carga con
 // import() dinámico desde `adaptadores-pdf.ts`; nunca importa jsPDF. El render
 // vive en `generar-informe-periapical.ts` (también dinámico).
 import { resolverFirmanteGeneracion } from "../firmante-generacion";
 import { db } from "@/lib/db";
-import { CONFIGURACION_INFORME_ID, type Equipo } from "@/lib/db/types";
+import { CONFIGURACION_INFORME_ID, esPeriapicalPortatil, type Equipo } from "@/lib/db/types";
 import {
   CATALOGO_SECCIONES_PERI,
   CATALOGO_SECCIONES_PERI_PORTATIL,
@@ -151,10 +151,10 @@ export async function recopilarDatos(
     contactosVisita,
     responsableVisita,
     tablas,
-    catalogo:
-      equipo?.tipo_equipo === "PERIAPICAL_PORTATIL"
-        ? CATALOGO_SECCIONES_PERI_PORTATIL
-        : CATALOGO_SECCIONES_PERI,
+    // #295: la variante portátil se resuelve por tipo de instalación (o el legacy).
+    catalogo: esPeriapicalPortatil(equipo)
+      ? CATALOGO_SECCIONES_PERI_PORTATIL
+      : CATALOGO_SECCIONES_PERI,
     secciones,
     evidencias,
     tubos,

@@ -34,16 +34,12 @@ describe("PlantillasPage", () => {
     expect(screen.queryByRole("button", { name: /Guardar borrador/i })).toBeNull();
   });
 
-  it("el selector de tipo ofrece solo los tipos con paquete", async () => {
+  it("el selector de tipo ofrece solo los tipos con paquete, sin el legacy PERIAPICAL_PORTATIL (#295)", async () => {
     render(<PlantillasPage />);
     const campo = (await screen.findByText("Tipo de equipo")).parentElement!;
     fireEvent.click(within(campo).getByRole("combobox"));
     const opciones = await screen.findAllByRole("option");
-    expect(opciones.map((o) => o.textContent)).toEqual([
-      "Convencional",
-      "Periapical",
-      "Periapical Portátil",
-    ]);
+    expect(opciones.map((o) => o.textContent)).toEqual(["Convencional", "Periapical"]);
   });
 
   it("sin versiones publicadas, precarga los textos del sistema y lo indica", async () => {

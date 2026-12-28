@@ -704,6 +704,9 @@ export function PreInformeModulo({ visitaId: id }: { visitaId: string }) {
   const seccionesInicializadasRef = useRef<string | null>(null);
   useEffect(() => {
     if (!data || data.secciones.length > 0) return;
+    // #214: con la visita aprobada o enviada el servidor rechaza escribir sus
+    // datos; sembrar dejaría filas "fallidas" en el dispositivo.
+    if (visitaCerrada(data.visita.estado_visita)) return;
     if (seccionesInicializadasRef.current === visitaId) return;
     seccionesInicializadasRef.current = visitaId;
     const now = new Date().toISOString();

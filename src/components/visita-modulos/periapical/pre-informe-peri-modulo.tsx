@@ -343,7 +343,11 @@ export function PreInformePeriModulo({ visitaId }: { visitaId: string }) {
       logger.error("peri:pre-informe", "No se pudo sembrar las secciones", e)
     );
   }, [faltantes, visitaId]);
-  useSembrarUnaVez(visitaId, faltantes.length > 0, sembrar);
+  // #214: con la visita aprobada o enviada no se siembra (el servidor rechaza
+  // escribir sus datos y las filas quedarían "fallidas").
+  const puedeSembrarSecciones =
+    faltantes.length > 0 && !!data && !visitaCerrada(data.visita.estado_visita);
+  useSembrarUnaVez(visitaId, puedeSembrarSecciones, sembrar);
 
   // ─── Textos de la plantilla vigente (respaldo: plantilla v0 del paquete) ───
   const tipo = data?.tipo;

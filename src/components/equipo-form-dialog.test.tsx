@@ -410,10 +410,6 @@ describe("EquipoFormDialog", () => {
 
   it("al editar un equipo de un tipo sin paquete conserva su tipo y ningún otro no empaquetado", async () => {
     const equipo = await seedEquipo({ tipo_equipo: "VARIOS_RX" });
-    expect(await opcionesDelTipo(equipo)).toEqual([
-      "Convencional",
-      "Periapical",
-      "Varios RX",
-    ]);
+    expect(await opcionesDelTipo(equipo)).toEqual(["Convencional", "Periapical", "Varios RX"]);
   });
 });

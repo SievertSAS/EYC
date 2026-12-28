@@ -177,6 +177,9 @@ class FakeQueryBuilder implements PromiseLike<FakeQueryResult> {
     if (failure?.throws) throw Object.assign(new Error(failure.error.message), failure.error);
     if (failure) return { data: null, error: failure.error };
 
+    const rechazo = this.client._rechazoVisitaCerrada(this.table, this.upsertRows ?? []);
+    if (rechazo) return { data: null, error: rechazo };
+
     const cfg = this.client._tableConfig(this.table);
     this.client.upsertCalls.push({
       table: this.table,
@@ -232,9 +235,16 @@ class FakeQueryBuilder implements PromiseLike<FakeQueryResult> {
 
     this.client.updateCalls.push({ table: this.table, patch: { ...this.updatePatch } });
     const cfg = this.client._tableConfig(this.table);
+    const rechazo = this.client._rechazoVisitaCerrada(
+      this.table,
+      cfg.rows.filter((row) => this.matches(row)).map((row) => ({ ...row, ...this.updatePatch }))
+    );
+    if (rechazo) return { data: null, error: rechazo };
     const written: FakeRow[] = [];
     cfg.rows = cfg.rows.map((row) => {
       if (!this.matches(row)) return row;
+      // RLS RESTRICTIVE de la 063: la fila de una visita cerrada no es visible al UPDATE.
+      if (this.client._filaDeVisitaCerrada(this.table, row)) return row;
       const merged: FakeRow = {
         ...row,
         ...this.updatePatch,
@@ -424,6 +434,67 @@ export class FakeSupabaseClient {
     if (!fn) return;
     this.beforeUpdateHooks.delete(table);
     await fn();
+  }
+
+  private tablasDatosVisita?: Set<string>;
+
+  /**
+   * Simula la migración 063 (#214): con la visita del servidor aprobada o
+   * enviada, en `tablas` un INSERT/upsert → 42501 (RLS) y un UPDATE no toca
+   * filas; en `visitas`, cambiar algo que no sea una transición → 42501
+   * 'visita_cerrada' (trigger). Las transiciones de rol no se simulan.
+   */
+  simularVisitaCerrada(tablas: Iterable<string>): void {
+    this.tablasDatosVisita = new Set(tablas);
+  }
+
+  private visitaCerradaEnServidor(visitaId: unknown): boolean {
+    const v = this._tableConfig("visitas").rows.find((r) => r.id === visitaId);
+    return (
+      !!v && !v.deleted_at && (v.estado_visita === "aprobada" || v.estado_visita === "enviada")
+    );
+  }
+
+  /** @internal usado por FakeQueryBuilder */
+  _filaDeVisitaCerrada(table: string, row: FakeRow): boolean {
+    return !!this.tablasDatosVisita?.has(table) && this.visitaCerradaEnServidor(row.visita_id);
+  }
+
+  /** @internal usado por FakeQueryBuilder: error que devolvería el servidor, o null. */
+  _rechazoVisitaCerrada(table: string, rows: FakeRow[]): FakeSupabaseError | null {
+    if (!this.tablasDatosVisita) return null;
+    if (this.tablasDatosVisita.has(table)) {
+      const existentes = this._tableConfig(table).rows;
+      const cerrada = rows.some(
+        (row) =>
+          this.visitaCerradaEnServidor(row.visita_id) ||
+          this.visitaCerradaEnServidor(existentes.find((r) => r.id === row.id)?.visita_id)
+      );
+      return cerrada
+        ? {
+            code: "42501",
+            message: `new row violates row-level security policy for table "${table}"`,
+          }
+        : null;
+    }
+    if (table !== "visitas") return null;
+    const libres = new Set(["last_modified", "sync_status"]);
+    const transicion = new Set(["estado_visita", "observaciones_revision", "devuelto_en"]);
+    for (const row of rows) {
+      const actual = this._tableConfig("visitas").rows.find((r) => r.id === row.id);
+      if (!actual || !this.visitaCerradaEnServidor(actual.id)) continue;
+      const hayTransicion =
+        row.estado_visita !== undefined && row.estado_visita !== actual.estado_visita;
+      const cambiada = Object.keys(row).some(
+        (k) =>
+          !k.startsWith("_") &&
+          !libres.has(k) &&
+          !(hayTransicion && transicion.has(k)) &&
+          (row[k] ?? null) !== (actual[k] ?? null)
+      );
+      if (cambiada) return { code: "42501", message: "visita_cerrada" };
+    }
+    return null;
   }
 
   /** Controla si `auth.getUser()` devuelve un usuario autenticado. */

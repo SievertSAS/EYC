@@ -8,6 +8,12 @@ import type { EntityTable } from "dexie";
 import { isDue, recordFailure, recordSuccess } from "./sync-retry";
 import { withSyncLock } from "./sync-lock";
 import {
+  ERROR_SERVIDOR_VISITA_CERRADA,
+  MENSAJE_VISITA_CERRADA,
+  TABLAS_DATOS_VISITA,
+  estadoCerrado,
+} from "./visita-cerrada";
+import {
   CAMPO_SEMILLA,
   claveLogica,
   configSemilla,
@@ -471,6 +477,127 @@ const semillasEnVuelo = new Set<string>();
  * push en vuelo se encarga de los cambios que lleguen mientras tanto).
  */
 async function subirRegistro(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  localTable: string,
+  remoteTable: string,
+  dexieTable: EntityTable<SyncableRecord, "id">,
+  record: SyncableRecord
+): Promise<boolean> {
+  try {
+    // #214: el cambio de estado que cierra la visita sube DESPUÉS de sus datos
+    // pendientes; si no, el servidor (063) los rechazaría por visita cerrada.
+    if (localTable === "visitas" && estadoCerrado(record.estado_visita)) {
+      await subirDatosPendientesDeVisita(supabase, record.id as string);
+    }
+    return await subirRegistroSinOrden(supabase, localTable, remoteTable, dexieTable, record);
+  } catch (err) {
+    throw (await errorVisitaCerrada(supabase, localTable, record, err)) ?? err;
+  }
+}
+
+const DATOS_VISITA = new Set(TABLAS_DATOS_VISITA);
+
+/**
+ * Sube los datos pendientes de una visita antes de su cierre (aprobar /
+ * marcar enviada). Un dato que no pudo subir por un error transitorio (o con
+ * reintento programado) frena el cierre: lanza y la visita queda pendiente
+ * para el próximo push. Un error permanente no lo frena: ese dato ya no
+ * subiría y queda "failed" a la vista en Sincronización.
+ */
+async function subirDatosPendientesDeVisita(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  visitaId: string
+): Promise<void> {
+  let sinSubir = 0;
+  for (const { local, remote } of SYNC_TABLES) {
+    if (!DATOS_VISITA.has(local)) continue;
+    const tabla = getDexieTable(local);
+    if (!tabla) continue;
+    const pendientes = await tabla
+      .where("sync_status")
+      .equals("pending")
+      .filter((r) => r.visita_id === visitaId)
+      .toArray();
+    for (const fila of pendientes) {
+      const id = fila.id as string;
+      const retry = await db.sync_retry.get([local, id]);
+      if (retry && !isDue(retry)) {
+        sinSubir++;
+        continue;
+      }
+      try {
+        if (await subirRegistro(supabase, local, remote, tabla, fila)) {
+          await recordSuccess(local, id);
+        } else {
+          sinSubir++;
+        }
+      } catch (err) {
+        if ((await recordFailure(local, id, err)) === "failed") {
+          await tabla.update(id, { sync_status: "failed" as SyncStatus });
+        } else {
+          sinSubir++;
+        }
+        logger.warn(
+          "sync:visita-cerrada",
+          `${local}#${id.slice(0, 8)} no subió antes del cierre`,
+          err
+        );
+      }
+    }
+  }
+  if (sinSubir > 0) {
+    throw new Error(
+      `Quedan ${sinSubir} cambio(s) de la visita sin subir; el cambio de estado se subirá después de ellos.`
+    );
+  }
+}
+
+/**
+ * 42501 por visita cerrada (#214, migración 063) → mismo código (permanente,
+ * "failed") con un mensaje claro para Sincronización. En `visitas` lo marca
+ * el trigger ('visita_cerrada'); en los datos, la RLS da el 42501 genérico,
+ * así que se confirma leyendo el estado de la visita en el servidor (el
+ * local puede no saber todavía que la aprobaron). Otro 42501 no se toca.
+ */
+async function errorVisitaCerrada(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  localTable: string,
+  record: SyncableRecord,
+  error: unknown
+): Promise<{ code: string; message: string; details?: string } | undefined> {
+  const original = error as { code?: string; message?: string; details?: string } | null;
+  if (original?.code !== "42501") return undefined;
+  let cerrada = false;
+  if (localTable === "visitas") {
+    cerrada = original.message === ERROR_SERVIDOR_VISITA_CERRADA;
+  } else if (DATOS_VISITA.has(localTable) && typeof record.visita_id === "string") {
+    const { data, error: errLectura } = await supabase
+      .from("visitas")
+      .select("estado_visita, deleted_at")
+      .eq("id", record.visita_id);
+    if (errLectura) {
+      logger.warn(
+        "sync:visita-cerrada",
+        `No se pudo leer el estado de la visita ${record.visita_id.slice(0, 8)}; se conserva el error`,
+        errLectura
+      );
+      return undefined;
+    }
+    const visita = (data as { estado_visita?: string; deleted_at?: string | null }[] | null)?.[0];
+    cerrada = !!visita && !visita.deleted_at && estadoCerrado(visita.estado_visita);
+  }
+  if (!cerrada) return undefined;
+  return {
+    code: "42501",
+    message: MENSAJE_VISITA_CERRADA,
+    details: [original.message, original.details].filter(Boolean).join(" — ") || undefined,
+  };
+}
+
+async function subirRegistroSinOrden(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: any,
   localTable: string,

@@ -321,6 +321,23 @@ describe("module-completeness — #189 parámetros nominales de la consola", () 
     expect(faltantes.map((f) => f.campo)).not.toContain(CAMPO);
   });
 
+  it("#295: el periapical (fijo, portátil o legacy) no lo requiere aunque lo capture", async () => {
+    for (const [tipoEquipo, tipo_instalacion] of [
+      ["PERIAPICAL", "fijo"],
+      ["PERIAPICAL", "portatil"],
+      ["PERIAPICAL_PORTATIL", "fijo"],
+    ] as const) {
+      await resetTestDb();
+      const { visita, equipo } = await seedGraph({ tipoEquipo });
+      await db.equipos.update(equipo.id!, { tipo_instalacion, parametros_consola: null });
+      const v = await db.visitas.get(visita!.id!);
+      expect(
+        (await getCamposFaltantesInfo(v!)).map((f) => f.campo),
+        `${tipoEquipo}/${tipo_instalacion}`
+      ).not.toContain(CAMPO);
+    }
+  });
+
   it("marcar un parámetro sube el % del módulo Info", async () => {
     const { visita, equipo } = await seedGraph({ tipoEquipo: "CONVENCIONAL" });
     const antes = (await getModuleStatuses(visita!.id!)).info.percentage;

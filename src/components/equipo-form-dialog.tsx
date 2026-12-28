@@ -8,6 +8,8 @@ import { tiposEquipoSeleccionables } from "@/lib/equipos/registry";
 import {
   TIPO_LABELS,
   SISTEMAS_ADQUISICION,
+  capturaInstalacionYConsola,
+  normalizarTipoEquipo,
   type Equipo,
   type Tubo,
   type Colimador,
@@ -155,19 +157,21 @@ export function EquipoFormDialog({
   onSaved,
 }: EquipoFormDialogProps) {
   const isEdit = !!equipo;
+  // #295: un legacy PERIAPICAL_PORTATIL se edita (y se guarda) como PERIAPICAL + portátil.
+  const tipoNormalizado = normalizarTipoEquipo(equipo);
 
   // ─── Equipo fields ───
-  const [tipoEquipo, setTipoEquipo] = useState<string>(equipo?.tipo_equipo ?? "");
+  const [tipoEquipo, setTipoEquipo] = useState<string>(tipoNormalizado.tipo_equipo ?? "");
   const [sistemaAdq, setSistemaAdq] = useState(equipo?.sistema_adquisicion ?? "");
   const [distanciaFoco, setDistanciaFoco] = useState(
     equipo?.distancia_foco_paciente?.toString() ?? ""
   );
   const [bucky, setBucky] = useState(equipo?.bucky ?? "");
-  // #187: solo CONVENCIONAL. Sin valor = fijo (default de la base).
+  // #187/#295: CONVENCIONAL y PERIAPICAL. Sin valor = fijo (default de la base).
   const [tipoInstalacion, setTipoInstalacion] = useState<TipoInstalacion>(
-    equipo?.tipo_instalacion ?? "fijo"
+    tipoNormalizado.tipo_instalacion ?? "fijo"
   );
-  // #189: solo CONVENCIONAL. Sin valor = sin definir (equipos existentes).
+  // #189/#295: CONVENCIONAL y PERIAPICAL. Sin valor = sin definir (equipos existentes).
   const [parametrosConsola, setParametrosConsola] = useState<ParametroConsola[]>(
     equipo?.parametros_consola ?? []
   );
@@ -252,11 +256,12 @@ export function EquipoFormDialog({
   // la transición de apertura — ver useReseedOnOpen (#11).
   useReseedOnOpen(open, () => {
     void (async () => {
-      setTipoEquipo(equipo?.tipo_equipo ?? "");
+      const normalizado = normalizarTipoEquipo(equipo);
+      setTipoEquipo(normalizado.tipo_equipo ?? "");
       setSistemaAdq(equipo?.sistema_adquisicion ?? "");
       setDistanciaFoco(equipo?.distancia_foco_paciente?.toString() ?? "");
       setBucky(equipo?.bucky ?? "");
-      setTipoInstalacion(equipo?.tipo_instalacion ?? "fijo");
+      setTipoInstalacion(normalizado.tipo_instalacion ?? "fijo");
       setParametrosConsola(equipo?.parametros_consola ?? []);
       setGenMarca(equipo?.gen_marca ?? "");
       setGenModelo(equipo?.gen_modelo ?? "");
@@ -346,13 +351,13 @@ export function EquipoFormDialog({
         distancia_foco_paciente: parseDecimal(distanciaFoco),
         bucky: (bucky as Equipo["bucky"]) || undefined,
         // Otros tipos no lo capturan: se conserva lo que haya (la base pone 'fijo').
-        tipo_instalacion:
-          tipoEquipo === "CONVENCIONAL" ? tipoInstalacion : equipo?.tipo_instalacion,
+        tipo_instalacion: capturaInstalacionYConsola(tipoEquipo)
+          ? tipoInstalacion
+          : equipo?.tipo_instalacion,
         // #189: misma regla. Selección vacía → null (sin definir).
-        parametros_consola:
-          tipoEquipo === "CONVENCIONAL"
-            ? normalizarParametrosConsola(parametrosConsola)
-            : equipo?.parametros_consola,
+        parametros_consola: capturaInstalacionYConsola(tipoEquipo)
+          ? normalizarParametrosConsola(parametrosConsola)
+          : equipo?.parametros_consola,
         gen_marca: genMarca || undefined,
         gen_modelo: genModelo || undefined,
         gen_numero_serie: genSerie || undefined,
@@ -568,7 +573,7 @@ export function EquipoFormDialog({
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {tiposEquipoSeleccionables(equipo?.tipo_equipo).map((tipo) => (
+                  {tiposEquipoSeleccionables(tipoNormalizado.tipo_equipo).map((tipo) => (
                     <SelectItem key={tipo} value={tipo}>
                       {TIPO_LABELS[tipo] ?? tipo}
                     </SelectItem>
@@ -577,7 +582,7 @@ export function EquipoFormDialog({
               </Select>
             </div>
 
-            {tipoEquipo === "CONVENCIONAL" && (
+            {capturaInstalacionYConsola(tipoEquipo) && (
               <div className="space-y-2">
                 <Label className="text-xs font-medium text-slate-600">Tipo de instalación</Label>
                 <div>
@@ -593,7 +598,7 @@ export function EquipoFormDialog({
               </div>
             )}
 
-            {tipoEquipo === "CONVENCIONAL" && (
+            {capturaInstalacionYConsola(tipoEquipo) && (
               <div className="space-y-2">
                 <Label className="text-xs font-medium text-slate-600">
                   Parámetros nominales que muestra la consola

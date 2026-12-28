@@ -26,7 +26,9 @@ export const PERIAPICAL_PACKAGE: EquipmentPackage = {
 };
 
 /**
- * Paquete de PERIAPICAL_PORTATIL: mismo catálogo y plantilla que PERIAPICAL
+ * LEGACY (#295): el periapical portátil es PERIAPICAL + `tipo_instalacion =
+ * 'portatil'`; este paquete lo resuelven `tipoDePaquete` y el alias
+ * `PERIAPICAL_PORTATIL` de filas viejas. Mismo catálogo y plantilla que PERIAPICAL
  * (supuesto 19). NO está registrado en `PACKAGES`. Su `generarInforme` es el
  * mismo hook sin uso (devuelve `null`, como CONVENCIONAL): el PDF se genera por
  * `generarPreInforme`.

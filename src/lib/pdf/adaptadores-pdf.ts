@@ -37,6 +37,7 @@ const ADAPTADORES: Partial<Record<TipoEquipo, () => Promise<AdaptadorPdf>>> = {
   // Resolución independiente del registro (PACKAGES): el PDF sigue generable
   // aunque el tipo no esté registrado o se revierta su registro.
   PERIAPICAL: () => import("./adaptadores/periapical"),
+  // Legacy (#295): hoy el portátil es PERIAPICAL + tipo_instalacion 'portatil'.
   PERIAPICAL_PORTATIL: () => import("./adaptadores/periapical"),
 };
 

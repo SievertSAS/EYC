@@ -175,6 +175,16 @@ describe("PreInformePeriModulo", () => {
       expect(rows.map((r) => r.prueba_codigo).sort()).toEqual(["3.A.1", "3.A.2", "3.A.3"]);
     });
 
+    it("#295: PERIAPICAL + portátil siembra desde el catálogo portátil, como el legacy", async () => {
+      const { visita, equipo } = await seedGraph({ tipoEquipo: "PERIAPICAL" });
+      await db.equipos.update(equipo.id!, { tipo_instalacion: "portatil" });
+      render(<PreInformePeriModulo visitaId={visita!.id!} />);
+      await esperarFilas(visita!.id!, 3);
+      await new Promise((r) => setTimeout(r, 100));
+      const rows = await filas(visita!.id!);
+      expect(rows.map((r) => r.prueba_codigo).sort()).toEqual(["3.A.1", "3.A.2", "3.A.3"]);
+    });
+
     it("PERIAPICAL siembra el catálogo fijo completo", async () => {
       const visitaId = await sembrarVisita("PERIAPICAL");
       render(<PreInformePeriModulo visitaId={visitaId} />);

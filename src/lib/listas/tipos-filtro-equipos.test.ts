@@ -22,4 +22,12 @@ describe("tiposFiltroEquipos — chips del filtro de equipos", () => {
       "CT",
     ]);
   });
+
+  it("#295: un solo chip Periapical para el fijo, el portátil y el legacy PERIAPICAL_PORTATIL", () => {
+    const periFijo = { tipo_equipo: "PERIAPICAL", tipo_instalacion: "fijo" } as const;
+    const periPortatil = { tipo_equipo: "PERIAPICAL", tipo_instalacion: "portatil" } as const;
+    const legacy = { tipo_equipo: "PERIAPICAL_PORTATIL" } as const;
+    expect(tiposFiltroEquipos([periFijo, periPortatil, legacy])).toEqual(["PERIAPICAL"]);
+    expect(tiposFiltroEquipos([legacy])).toEqual(["PERIAPICAL"]);
+  });
 });

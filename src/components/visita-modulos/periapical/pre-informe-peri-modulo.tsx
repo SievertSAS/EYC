@@ -24,6 +24,7 @@ import { irAModulo } from "@/lib/modulo-nav";
 import { Alert, StepHeader } from "@/components/visita-modulos/compartido";
 import type { PlantillaBase } from "@/lib/plantillas/textos-base";
 import type { TextosPrueba } from "@/lib/plantillas/types";
+import { esPeriapicalPortatil } from "@/lib/db/types";
 import { PERIAPICAL_PACKAGE } from "@/lib/equipos/periapical";
 import {
   CATALOGO_SECCIONES_PERI,
@@ -54,11 +55,12 @@ const NO_EJECUTADA = "No_favorable_no_ejecutada";
 
 type CatalogoSeccion = (typeof CATALOGO_SECCIONES_PERI)[number];
 
-/** El portátil comparte los códigos pero tiene su propio catálogo. */
-function catalogoDeTipo(tipo: string | null | undefined): readonly CatalogoSeccion[] {
-  return tipo === "PERIAPICAL_PORTATIL"
-    ? CATALOGO_SECCIONES_PERI_PORTATIL
-    : CATALOGO_SECCIONES_PERI;
+/**
+ * El portátil comparte los códigos pero tiene su propio catálogo. Se resuelve
+ * por tipo de instalación o por el legacy PERIAPICAL_PORTATIL (#295).
+ */
+function catalogoPeri(portatil: boolean): readonly CatalogoSeccion[] {
+  return portatil ? CATALOGO_SECCIONES_PERI_PORTATIL : CATALOGO_SECCIONES_PERI;
 }
 
 function etiquetaConcepto(
@@ -319,7 +321,11 @@ export function PreInformePeriModulo({ visitaId }: { visitaId: string }) {
     };
   }, [isReady, visitaId]);
 
-  const catalogo = useMemo(() => catalogoDeTipo(data?.tipo), [data?.tipo]);
+  const portatil = esPeriapicalPortatil({
+    tipo_equipo: data?.tipo,
+    tipo_instalacion: data?.tipoInstalacion,
+  });
+  const catalogo = useMemo(() => catalogoPeri(portatil), [portatil]);
 
   // ─── Siembra: solo las secciones que faltan, una a una ───
   const faltantes = useMemo(() => {

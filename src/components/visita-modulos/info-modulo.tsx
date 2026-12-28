@@ -12,9 +12,15 @@ import {
 } from "@/lib/contactos/contactos-visita";
 import { CARGO_LABELS, ContactoFormDialog } from "@/components/contacto-form-dialog";
 import { editarRegistrandoCampos } from "@/lib/db/campos-pendientes";
-import { SISTEMAS_ADQUISICION, esPortatil } from "@/lib/db/types";
+import {
+  SISTEMAS_ADQUISICION,
+  capturaInstalacionYConsola,
+  esPortatil,
+  normalizarTipoEquipo,
+} from "@/lib/db/types";
 import type {
   Contacto,
+  Equipo,
   EquipoIdentificacion,
   ParametroConsola,
   Sede,
@@ -841,11 +847,21 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
     pushSingle("equipos", id);
   }
 
+  /**
+   * #295: al editar instalación o consola, un legacy PERIAPICAL_PORTATIL se
+   * guarda como PERIAPICAL + portátil (el tipo de instalación elegido lo pisa).
+   */
+  function tipoLegacyNormalizado(): Partial<Pick<Equipo, "tipo_equipo" | "tipo_instalacion">> {
+    const equipo = data?.equipo;
+    return equipo?.tipo_equipo === "PERIAPICAL_PORTATIL" ? normalizarTipoEquipo(equipo) : {};
+  }
+
   /** #187: el portátil no tiene Bucky — se deja en "No" si aún no se había capturado. */
   async function saveTipoInstalacion(tipo: TipoInstalacion) {
     const equipo = data?.equipo;
     if (!equipo?.id) return;
     await db.equipos.update(equipo.id, {
+      ...tipoLegacyNormalizado(),
       tipo_instalacion: tipo,
       ...(tipo === "portatil" && !equipo.bucky ? { bucky: "No" as const } : {}),
       sync_status: "pending",
@@ -859,6 +875,7 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
     const id = data?.equipo?.id;
     if (!id) return;
     await db.equipos.update(id, {
+      ...tipoLegacyNormalizado(),
       parametros_consola: normalizarParametrosConsola(sel),
       sync_status: "pending",
       last_modified: now(),
@@ -1102,6 +1119,10 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
     visita.radiografias_por_semana,
   ]);
 
+  // #295: un legacy PERIAPICAL_PORTATIL se muestra como PERIAPICAL + portátil.
+  const tipoEquipoNormalizado = normalizarTipoEquipo(equipo);
+  const capturaInstalacion = capturaInstalacionYConsola(tipoEquipoNormalizado.tipo_equipo);
+
   const progGenerador = computeProgress([
     equipo?.gen_marca,
     equipo?.gen_numero_serie,
@@ -1122,7 +1143,7 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
     tubos[0]?.tiempo_s,
     tubos[0]?.foco_fino_mm,
     // #187: la mayoría de portátiles solo tiene foco fino — no cuenta como faltante.
-    ...(esPortatil(equipo) ? [] : [tubos[0]?.foco_grueso_mm]),
+    ...(esPortatil(tipoEquipoNormalizado) ? [] : [tubos[0]?.foco_grueso_mm]),
   ]);
 
   const progColimador = computeProgress([
@@ -1131,7 +1152,8 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
     equipo?.sistema_adquisicion,
     equipo?.filtracion_inherente_mmal,
     equipo?.filtracion_anadida_mmal,
-    // #189: requerido solo en el CONVENCIONAL.
+    // #189: requerido solo en el CONVENCIONAL. El PERIAPICAL lo captura (#295)
+    // pero no lo exige: no bloquear visitas periapicales abiertas; física decidirá.
     ...(equipo?.tipo_equipo === "CONVENCIONAL"
       ? [parametrosConsolaDefinidos(equipo.parametros_consola) ? 1 : undefined]
       : []),
@@ -1669,13 +1691,16 @@ export function InfoModulo({ visitaId: id }: { visitaId: string }) {
         subtitle="Características del colimador e imágenes"
         progress={progColimador}
       >
-        {equipo?.tipo_equipo === "CONVENCIONAL" && (
+        {equipo && capturaInstalacion && (
           <div className="space-y-1.5">
             <p className="text-xs font-medium text-slate-600">Tipo de instalación</p>
-            <TipoInstalacionToggle value={equipo.tipo_instalacion} onChange={saveTipoInstalacion} />
+            <TipoInstalacionToggle
+              value={tipoEquipoNormalizado.tipo_instalacion}
+              onChange={saveTipoInstalacion}
+            />
           </div>
         )}
-        {equipo?.tipo_equipo === "CONVENCIONAL" && (
+        {equipo && capturaInstalacion && (
           <div className="space-y-1.5">
             <p className="text-xs font-medium text-slate-600">
               Parámetros nominales que muestra la consola

@@ -30,7 +30,13 @@ import { UbicacionFormDialog } from "@/components/ubicacion-form-dialog";
 import { EquipoFormDialog } from "@/components/equipo-form-dialog";
 import { HistorialCambiosCliente } from "@/components/historial-cambios-cliente";
 import { puedeVerAuditoria } from "@/lib/auditoria/historial";
-import type { Sede, UbicacionRx, Equipo, Contacto } from "@/lib/db/types";
+import {
+  esPeriapicalPortatil,
+  type Sede,
+  type UbicacionRx,
+  type Equipo,
+  type Contacto,
+} from "@/lib/db/types";
 
 // ============================================================
 //  Detalle de cliente con tabs: Info, Contactos, Sedes
@@ -43,6 +49,7 @@ const TIPO_EQUIPO_LABELS: Record<string, string> = {
   MAMOGRAFO: "Mamógrafo",
   PANORAMICO: "Panorámico",
   PERIAPICAL: "Periapical",
+  // También el PERIAPICAL marcado portátil (#295, ver `esPeriapicalPortatil`).
   PERIAPICAL_PORTATIL: "Periapical Portátil",
   RX_PORTATIL: "RX Portátil",
   ARCOENC: "Arco en C",
@@ -593,8 +600,10 @@ export default function ClienteDetailPage({ params }: { params: Promise<{ id: st
                                             </div>
                                             <p className="text-xs text-slate-400 font-medium">
                                               {equipo.tipo_equipo
-                                                ? (TIPO_EQUIPO_LABELS[equipo.tipo_equipo] ??
-                                                  equipo.tipo_equipo)
+                                                ? esPeriapicalPortatil(equipo)
+                                                  ? TIPO_EQUIPO_LABELS.PERIAPICAL_PORTATIL
+                                                  : (TIPO_EQUIPO_LABELS[equipo.tipo_equipo] ??
+                                                    equipo.tipo_equipo)
                                                 : "Tipo no definido"}
                                               {equipo.gen_numero_serie
                                                 ? ` • S/N: ${equipo.gen_numero_serie}`

@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import type { Informe, InformeVersion } from "@/lib/db/types";
+import { tipoDePaquete, type Informe, type InformeVersion } from "@/lib/db/types";
 import { randomUUID } from "@/lib/uuid";
 import { fechasDelInforme } from "@/lib/fecha-informe";
 import { pushSingle } from "@/lib/supabase/sync-engine";
@@ -78,7 +78,8 @@ async function determinarConceptoGeneral(visitaId: string): Promise<ConceptoGene
   const visita = await db.visitas.get(visitaId);
   const equipo = visita?.equipo_id ? await db.equipos.get(visita.equipo_id) : undefined;
 
-  const pkg = equipo?.tipo_equipo ? getPackage(equipo.tipo_equipo) : undefined;
+  const tipo = tipoDePaquete(equipo);
+  const pkg = tipo ? getPackage(tipo) : undefined;
   if (pkg?.evaluarConceptoGeneral) return pkg.evaluarConceptoGeneral(visitaId);
 
   const pruebas = await db.prueba_resultados.where("visita_id").equals(visitaId).toArray();

@@ -28,7 +28,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { TIPO_LABELS, type TipoEquipo, type TipoInstalacion } from "@/lib/db/types";
-import { getPackagedEquipmentTypes } from "@/lib/equipos/registry";
+import { tiposEquipoSeleccionables } from "@/lib/equipos/registry";
 import { TipoInstalacionToggle } from "@/components/tipo-instalacion-toggle";
 import { contenidoDe, resolverPlantilla, versionesPublicadas } from "@/lib/plantillas/resolver";
 import {
@@ -127,7 +127,8 @@ export default function PlantillasPage() {
             <SelectValue>{(v) => TIPO_LABELS[v as TipoEquipo] ?? (v as string)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {getPackagedEquipmentTypes().map((t) => (
+            {/* #295: sin el alias legacy PERIAPICAL_PORTATIL (usa la plantilla de PERIAPICAL). */}
+            {tiposEquipoSeleccionables().map((t) => (
               <SelectItem key={t} value={t}>
                 {TIPO_LABELS[t]}
               </SelectItem>

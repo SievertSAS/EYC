@@ -54,7 +54,7 @@ describe("etiquetaTipoEquipo", () => {
   });
 
   it("otros tipos: guiones bajos a espacios, como antes", () => {
-    expect(etiquetaTipoEquipo({ tipo_equipo: "PERIAPICAL_PORTATIL" })).toBe("PERIAPICAL PORTATIL");
+    expect(etiquetaTipoEquipo({ tipo_equipo: "CT_DENTAL" })).toBe("CT DENTAL");
     expect(etiquetaTipoEquipo({ tipo_equipo: "CT" })).toBe("CT");
   });
 

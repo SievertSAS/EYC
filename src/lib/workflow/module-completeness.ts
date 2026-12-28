@@ -239,6 +239,8 @@ const INFO_CAMPOS: {
   },
   // #189: qué parámetros deja ver la consola. Solo CONVENCIONAL (fijo y
   // portátil); los equipos existentes quedan sin definir hasta completarlo.
+  // #295: el PERIAPICAL también lo captura, pero NO se exige: no bloquear las
+  // visitas periapicales abiertas (física puede decidir exigirlo después).
   {
     campo: "equipo.parametros_consola",
     label: "Parámetros nominales que muestra la consola",

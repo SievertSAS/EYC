@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
+import { db } from "@/lib/db";
 import { resetTestDb } from "@/test/db-reset";
 import { makeRole } from "@/test/roles";
 import { seedGraph, seedInforme } from "@/test/seed";
@@ -77,3 +78,30 @@ describe.each(CASOS)("pre-informe $tipo — PDF oficial (#271)", ({ tipo, Modulo
     });
   }
 });
+
+// #214: con la visita aprobada o enviada el servidor rechaza cualquier escritura
+// de sus datos; abrir el pre-informe no debe crear secciones por defecto (que
+// quedarían "fallidas" en Sincronización). En progreso sigue sembrando.
+describe.each(CASOS)(
+  "pre-informe $tipo — no siembra con la visita cerrada (#214)",
+  ({ tipo, Modulo }) => {
+    const secciones = (visitaId: string) =>
+      db.conv_informe_secciones.where("visita_id").equals(visitaId).count();
+
+    for (const estado of ["aprobada", "enviada"] as const) {
+      it(`${estado}: no crea secciones`, async () => {
+        const visitaId = await sembrar(tipo, estado);
+        render(<Modulo visitaId={visitaId} />);
+        await screen.findByRole("button", { name: /Descargar PDF oficial/i });
+        await new Promise((r) => setTimeout(r, 50));
+        expect(await secciones(visitaId)).toBe(0);
+      });
+    }
+
+    it("en progreso: sí crea las secciones", async () => {
+      const { visita } = await seedGraph({ tipoEquipo: tipo, estadoVisita: "en_progreso" });
+      render(<Modulo visitaId={visita!.id!} />);
+      await vi.waitFor(async () => expect(await secciones(visita!.id!)).toBeGreaterThan(0));
+    });
+  }
+);
